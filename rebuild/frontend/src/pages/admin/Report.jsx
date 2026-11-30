@@ -1,14 +1,14 @@
 import { useTranslation } from "react-i18next";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { PATHS } from "../../constants/paths";
+import "./Report.css";
+import LoadingSpinner from "../../components/LoadingSpinner";
 import { getVisitsByCountry, getSalesByCountry, getMonthlyVisitsByCountry, getMonthlySalesByCountry } from "../../apis/admin";
 import { useAnalysisFilter } from "../../components/analysisFilters";
 import { monthlyCountryData, useChatDataset } from "../../components/chatDatasets";
 import MonthPicker from "../../components/MonthPicker";
-import LoadingSpinner from "../../components/LoadingSpinner";
-import LineChart from "../../components/LineChart";
-import { PATHS } from "../../constants/paths";
-import "./Report.css";
+const LineChart = lazy(() => import("../../components/LineChart.jsx"));
 
 const number = (value, digits = 0) => Number(value).toLocaleString("ko-KR", { maximumFractionDigits: digits });
 const total = (rows, key) => rows.reduce((sum, row) => sum + Number(row[key] || 0), 0);
@@ -107,10 +107,12 @@ export default function AdminReport() {
         <Ranking title={t("국가별 방문 순위")} rows={visitRows} valueKey="tourist_cnt" sum={visits} scale={1} unit="명" />
         <Ranking title={t("국가별 소비 순위")} rows={salesRows} valueKey="sales_amt" sum={sales} scale={100000000} unit="억원" />
       </div>
+      <Suspense fallback={<div className="analysis-report__state"><LoadingSpinner /></div>}>
       <div className="analysis-report__columns analysis-report__trends">
         <section><h2>월별 방문 추이 <small>상위 5개 국가</small></h2><LineChart title="월별 방문 추이" showTitle={false} responsive height={280} series={monthlySeries(result.visitTrend, "tourist_cnt", visitLeaders.slice(0, 5).map((row) => ({ code: row.country_cd, name: row.country_nm })))} scale={10000} yTitle="방문객 수 (만 명)" unit="명" xAxis={{ tickangle: 0, nticks: 5 }} /></section>
         <section><h2>월별 소비 추이 <small>상위 5개 국가</small></h2><LineChart title="월별 소비 추이" showTitle={false} responsive height={280} series={monthlySeries(result.salesTrend, "sales_amt", salesLeaders.slice(0, 5).map((row) => ({ code: row.country_cd, name: row.country_nm })))} scale={100000000} yTitle="소비금액 (억원)" unit="원" xAxis={{ tickangle: 0, nticks: 5 }} /></section>
       </div>
+      </Suspense>
       <footer className="analysis-report__footer"><p>{t("부산 전체 · 방문은 구·군 합산으로 중복될 수 있습니다. 관광소비액은 일반 관광소비 기준입니다.")}</p><Link to={PATHS.ADMIN_COUNTRIES}>{t("방문 및 소비 상세 보기 →")}</Link></footer>
     </>}
   </article>;

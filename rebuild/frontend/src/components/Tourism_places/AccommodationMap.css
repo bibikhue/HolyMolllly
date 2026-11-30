@@ -1,0 +1,59 @@
+.accommodation-icon {
+  background: transparent;
+  border: 0;
+}
+
+.accommodation-icon > span {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 2px solid rgb(255 255 255 / 80%);
+  border-radius: 50%;
+  box-shadow: 0 1px 5px rgb(20 41 72 / 24%);
+  opacity: 0.75;
+}
+
+.accommodation-icon--hotel > span {
+  background: #2878b5;
+}
+
+.accommodation-icon--other > span {
+  background: #e88735;
+}
+
+.accommodation-icon svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: #fff;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.bus-stop-cluster-icon {
+  background: transparent;
+  border: 0;
+}
+
+.bus-stop-cluster-icon > span {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: rgb(40 120 181 / 50%);
+  box-shadow: 0 1px 5px rgb(20 41 72 / 24%);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.bus-stop-map-popup span {
+  display: block;
+  margin-top: 4px;
+  color: #5a6b82;
+  font-size: 12px;
+}

@@ -1,0 +1,4 @@
+.tourist-attraction-popup { display: grid; gap: 4px; max-width: 240px; color: #34495e; }
+.tourist-attraction-popup strong { color: #18324b; }
+.tourist-attraction-popup span { color: #2878b5; font-size: 12px; }
+.tourist-attraction-popup p { margin: 3px 0 0; font-size: 12px; line-height: 1.45; }

@@ -1,33 +1,36 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { Routes, Route, Navigate, useNavigate } from "react-router-dom";
 
 import "./App.css";
 
-import Home from "./pages/Home";
-import FAQ from "./pages/info/FAQ";
-import About from "./pages/info/About";
-import AnalysisScope from "./pages/info/AnalysisScope";
-import DataSources from "./pages/info/DataSources";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
-import Chatbot from "./components/Chatbot";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Login from "./pages/Login";
-import Admin from "./pages/admin";
-import CountryStatistics from "./pages/admin/CountryStatistics";
-import AdminReport from "./pages/admin/Report";
-import AdminForecast from "./pages/admin/Forecast";
-import Owners from "./pages/owners";
-import OwnersStatistics from "./pages/owners/Statistics";
-import WeeklyEvents from "./pages/owners/WeeklyEvents";
-import Visitors from "./pages/visitors";
-import VisitorsStays from "./pages/visitors/Stays";
-import VisitorsAttractions from "./pages/visitors/Attractions";
-import VisitorsRecommendedCourses from "./pages/visitors/RecommendedCourses";
+import LoadingSpinner from "./components/LoadingSpinner";
 import { PATHS } from "./constants/paths";
 import { getCurrentUser, logout } from "./apis/auth";
 import useGraphContext from "./components/useGraphContext";
 import { AnalysisFiltersContext, initialAnalysisFilters } from "./components/analysisFilters";
+
+const Home = lazy(() => import("./pages/home/index.jsx"));
+const Chatbot = lazy(() => import("./components/Chatbot.jsx"));
+const FAQ = lazy(() => import("./pages/info/FAQ.jsx"));
+const About = lazy(() => import("./pages/info/About/index.jsx"));
+const AnalysisScope = lazy(() => import("./pages/info/AnalysisScope.jsx"));
+const DataSources = lazy(() => import("./pages/info/DataSources.jsx"));
+const Admin = lazy(() => import("./pages/admin/index.jsx"));
+const CountryStatistics = lazy(() => import("./pages/admin/CountryStatistics.jsx"));
+const AdminReport = lazy(() => import("./pages/admin/Report.jsx"));
+const AdminForecast = lazy(() => import("./pages/admin/Forecast.jsx"));
+const Owners = lazy(() => import("./pages/owners/index.jsx"));
+const OwnersStatistics = lazy(() => import("./pages/owners/Statistics.jsx"));
+const WeeklyEvents = lazy(() => import("./pages/owners/WeeklyEvents.jsx"));
+const Calendar = lazy(() => import("./pages/calendar/Calendar.jsx"));
+const Visitors = lazy(() => import("./pages/visitors/index.jsx"));
+const VisitorsStays = lazy(() => import("./pages/visitors/Stays.jsx"));
+const VisitorsAttractions = lazy(() => import("./pages/visitors/Attractions.jsx"));
+const VisitorsRecommendedCourses = lazy(() => import("./pages/visitors/RecommendedCourses.jsx"));
 
 function App() {
   const [filters, setFilters] = useState(initialAnalysisFilters);
@@ -78,6 +81,7 @@ function App() {
     <AnalysisFiltersContext value={filterContext}>
       <Header onNavigate={handleNavigate} isLoggedIn={Boolean(authenticatedUser)} onLogout={handleLogout} />
       <main>
+        <Suspense fallback={<LoadingSpinner label={"\uD654\uBA74\uC744 \uBD88\uB7EC\uC624\uB294 \uC911\uC785\uB2C8\uB2E4."} />}>
         <Routes>
           <Route path={PATHS.HOME} element={<Home />} />
           <Route path={PATHS.FAQ} element={<FAQ />} />
@@ -103,6 +107,7 @@ function App() {
           <Route path={PATHS.OWNERS_VISIT} element={<Navigate to={PATHS.OWNERS_PATTERNS} replace />} />
           <Route path={PATHS.OWNERS_SALES} element={<Navigate to={`${PATHS.OWNERS_PATTERNS}?metric=sales`} replace />} />
           <Route path={PATHS.OWNERS_WEEKLY_EVENTS} element={<WeeklyEvents />} />
+          <Route path={PATHS.CALENDAR} element={<Calendar />} />
           <Route path={PATHS.VISITORS} element={<Visitors />} />
           <Route path={PATHS.VISITORS_STAYS} element={<VisitorsStays />} />
           <Route
@@ -114,9 +119,12 @@ function App() {
             element={<VisitorsRecommendedCourses />}
           />
         </Routes>
+        </Suspense>
       </main>
       <Footer />
-      <Chatbot graphContext={graphContext} refreshGraphContext={refreshGraphContext} isAuthenticated={Boolean(authenticatedUser)} onRequireLogin={() => { setLoginPurpose("planning"); setIsLoginOpen(true); }} />
+      <Suspense fallback={null}>
+        <Chatbot graphContext={graphContext} refreshGraphContext={refreshGraphContext} isAuthenticated={Boolean(authenticatedUser)} onRequireLogin={() => { setLoginPurpose("planning"); setIsLoginOpen(true); }} />
+      </Suspense>
       {isLoginOpen && (
         <Login
           requireAdmin={loginPurpose === "admin"}

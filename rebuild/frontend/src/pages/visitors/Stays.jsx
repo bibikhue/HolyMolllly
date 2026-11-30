@@ -3,7 +3,7 @@ import { lazy, Suspense } from "react";
 import MapLoading from "../../components/Map/MapLoading.jsx";
 import "./Stays.css";
 
-const Subway = lazy(() => import("../../components/public_TransPort/Subway.jsx"));
+const StaysMap = lazy(() => import("../../components/Tourism_places/StaysMap.jsx"));
 
 function VisitorsStays() {
   const { t } = useTranslation();
@@ -16,7 +16,7 @@ function VisitorsStays() {
       </header>
       <div className="stays-page__map-card">
         <Suspense fallback={<MapLoading />}>
-          <Subway />
+          <StaysMap />
         </Suspense>
       </div>
     </section>

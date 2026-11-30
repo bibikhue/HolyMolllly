@@ -1,14 +1,7 @@
 import { useTranslation } from "react-i18next";
 import LoadingSpinner from "../../components/LoadingSpinner";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import DonutChart from "../../components/DonutChart";
-import LineChart from "../../components/LineChart";
-import BoxPlot from "../../components/BoxPlot";
-import CountryMonthlySpend from "./CountryMonthlySpend";
-import CountryDistrictVisits from "./CountryDistrictVisits";
-import CountryIndustrySpend from "./CountryIndustrySpend";
-import AgeDistrictVisits from "./AgeDistrictVisits";
 import MonthPicker from "../../components/MonthPicker";
 import CountryTypes from "./CountryTypes";
 import { CHART_COLORS } from "../../constants/charts";
@@ -16,6 +9,14 @@ import { getMonthlyVisitsByCountry, getVisitsByCountry, getSalesByCountry, getMo
 import "./Visits.css";
 import { useAnalysisFilter } from "../../components/analysisFilters";
 import { distributionSummary, monthlyCountryData, useChatDataset } from "../../components/chatDatasets";
+
+const DonutChart = lazy(() => import("../../components/DonutChart.jsx"));
+const LineChart = lazy(() => import("../../components/LineChart.jsx"));
+const BoxPlot = lazy(() => import("../../components/BoxPlot.jsx"));
+const CountryMonthlySpend = lazy(() => import("./CountryMonthlySpend.jsx"));
+const CountryDistrictVisits = lazy(() => import("./CountryDistrictVisits.jsx"));
+const CountryIndustrySpend = lazy(() => import("./CountryIndustrySpend.jsx"));
+const AgeDistrictVisits = lazy(() => import("./AgeDistrictVisits.jsx"));
 
 // Match src/visualization/02_국가별_누적_관광소비.py: 원 → 억원.
 const formatEok = (value) => (value / 100000000).toLocaleString("ko-KR", { maximumFractionDigits: 0 });
@@ -124,6 +125,7 @@ function StatisticsPanel({ metric, period, active, view, onBoundsChange }) {
   return (
     <div className="country-statistics-panel" hidden={!active}>
       <div hidden={view !== "basic"}>
+      <Suspense fallback={<LoadingSpinner label="차트를 불러오는 중입니다." />}>
       <div className="admin-visits__overview">
       <div className="admin-visits__card admin-visits__summary" aria-busy={isLoading}>
         {isLoading && <LoadingSpinner label={`${config.name} 통계를 불러오는 중입니다.`} />}
@@ -156,6 +158,7 @@ function StatisticsPanel({ metric, period, active, view, onBoundsChange }) {
           <LineChart title={`${config.trend} (상위 10개 국가)`} showTitle={false} series={monthlySeries} scale={config.scale} yTitle={config.yTitle} unit={config.unit} formatValue={config.formatValue} responsive height={monthlyHeight} xAxis={{ tickangle: 0, title: { text: metric === "sales" ? "월별 소비금액(상위 10개 국가)" : "월별 방문객 수(상위 10개 국가)" } }} yAxis={{ range: [0, metric === "sales" ? 500 : 200], dtick: metric === "sales" ? 100 : 50, fixedrange: true }} />
         </div>
       )}
+      </Suspense>
       </div>
       <div className={`country-statistics-details country-statistics-details--${metric}`} hidden={view !== "detail"}>
       {result && metric === "sales" && (
