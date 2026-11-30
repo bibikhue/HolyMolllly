@@ -1,1 +1,3 @@
-`nl2sql` is copied from [MohamedElghobary/nl2sql-py](https://github.com/MohamedElghobary/nl2sql-py), commit `f4c242ec5aff5af86325e6a1587941966e45741e` (package metadata declares MIT). ChocoDB uses its OpenAI provider and adds `GeminiProvider` for SQL generation. ChocoDB handles database inspection separately.
+SQL generation adapted from [MohamedElghobary/nl2sql-py](https://github.com/MohamedElghobary/nl2sql-py), commit `f4c242ec5aff5af86325e6a1587941966e45741e` (package metadata declares MIT).
+
+The active chatbot uses OpenAI SQL generation. GeminiProvider is also retained with its model listing, SQL generation, and query explanation methods for optional use; the chatbot does not currently select Gemini. `services/planning_nl2sql.py` supplies the schema and project rules; `OpenAIProvider` uses the shared `services.chatbot.request_response` transport. Schema inspection, SQL validation, and bounded read-only execution are handled by `repositories/planning_sql.py`.
