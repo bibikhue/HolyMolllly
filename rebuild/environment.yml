@@ -38,6 +38,7 @@ dependencies:
       - langchain-core
       - langchain-huggingface==0.3.0
       - faiss-cpu==1.14.3
+      - google-auth
       - transformers>=4.41,<5
       - torch
       - holidays

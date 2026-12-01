@@ -3,7 +3,7 @@ import uvicorn
 from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from routes import ages, auth, calendar, chatbot, countries, file, genders, industries, sidos, sigungu, stays
+from routes import ages, auth, calendar, chatbot, countries, file, genders, industries, recommended_courses, sidos, sigungu, stays
 from services.health import check_db
 
 
@@ -31,6 +31,7 @@ api_router.include_router(genders.router)
 api_router.include_router(ages.router)
 api_router.include_router(file.router, prefix="/file")
 api_router.include_router(stays.router)
+api_router.include_router(recommended_courses.router)
 api_router.include_router(calendar.router)
 api_router.add_api_route(
     "/health", check_db, methods=["GET"], tags=["상태 확인"],

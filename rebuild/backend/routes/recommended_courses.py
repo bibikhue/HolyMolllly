@@ -1,0 +1,18 @@
+from fastapi import APIRouter
+
+from controllers import recommended_courses
+
+
+router = APIRouter(tags=["여행객 추천 코스"])
+router.add_api_route(
+    "/visitors/recommended-courses/options",
+    recommended_courses.get_options,
+    methods=["GET"],
+    summary="테마 코스 검색 필터 조회",
+)
+router.add_api_route(
+    "/visitors/recommended-courses",
+    recommended_courses.search,
+    methods=["POST"],
+    summary="구군·테마 메타데이터와 FAISS 기반 코스 검색",
+)

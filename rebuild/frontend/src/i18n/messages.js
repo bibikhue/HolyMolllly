@@ -19,6 +19,31 @@ export const messages = `부산 관광 나침반|Busan Tourism Compass|釜山観
 교통이 편리한 숙박시설|Stays near Transit|交通に便利な宿泊施設|交通便利的住宿|交通便利的住宿
 관광지 및 체험형 시설|Attractions & Experiences|観光スポット・体験施設|景点与体验设施|景點與體驗設施
 추천 코스|Suggested Itineraries|おすすめコース|推荐路线|推薦路線
+부산 테마 코스 찾기|Find a Busan themed course|釜山のテーマ別コースを探す|查找釜山主题路线|查找釜山主題路線
+구군과 여행 테마를 고르고 원하는 여행 방식을 적어 보세요.|Choose a district and theme, then describe your travel style.|地区とテーマを選び、希望する旅のスタイルを入力してください。|选择地区和主题，再描述您的旅行方式。|選擇地區與主題，再描述您的旅行方式。
+구군|District|地区|地区|地區
+전체 구군|All districts|すべての地区|所有地区|所有地區
+여행 테마|Trip theme|旅行テーマ|旅行主题|旅行主題
+전체 테마|All themes|すべてのテーマ|所有主题|所有主題
+원하는 여행을 적어 주세요|Describe the trip you want|希望する旅行を入力してください|描述您想要的旅行|描述您想要的旅行
+예: 해운대구에서 바다 풍경을 보며 걷는 도보여행 코스|Example: A walking route with ocean views in Haeundae|例：海雲台で海の景色を楽しむ散歩コース|示例：在海云台欣赏海景的徒步路线|範例：在海雲台欣賞海景的步行路線
+코스 찾기|Find courses|查找路线|查找路线|尋找路線
+코스 찾는 중…|Searching courses…|コースを検索中…|正在搜索路线…|正在搜尋路線…
+첫 검색은 로컬 검색 인덱스를 준비하느라 조금 더 걸릴 수 있습니다.|The first search may take longer while the local index is prepared.|初回検索ではローカル検索インデックスの準備に時間がかかる場合があります。|首次搜索可能需要一些时间来准备本地索引。|首次搜尋可能需要一些時間來準備本機索引。
+추천 코스|Recommended courses|おすすめコース|推荐路线|推薦路線
+검색 조건에 맞는 코스를 찾지 못했습니다. 구군이나 테마를 넓혀 다시 검색해 보세요.|No courses matched. Try widening the district or theme.|条件に合うコースが見つかりません。地区やテーマを広げてください。|没有找到符合条件的路线。请扩大地区或主题范围。|找不到符合條件的路線。請擴大地區或主題範圍。
+장소|Places|場所|地点|地點
+주소|Address|住所|地址|地址
+교통 안내|Getting there|アクセス|交通信息|交通資訊
+운영 시간|Hours|営業時間|开放时间|開放時間
+홈페이지 열기|Visit website|ウェブサイト|打开网站|開啟網站
+관광 통계 참고 (NL2SQL)|Tourism data context (NL2SQL)|観光統計の参考（NL2SQL）|旅游统计参考（NL2SQL）|觀光統計參考（NL2SQL）
+함께 보는 관광 통계|Additional tourism statistics|参考観光統計|补充旅游统计|補充觀光統計
+질문 관련 관광 통계|Tourism statistics for your question|質問に関連する観光統計|与问题相关的旅游统计|與問題相關的觀光統計
+관광 통계를 조회하지 못해 CSV 코스 검색 결과만 표시합니다.|Tourism statistics are unavailable; showing CSV course matches only.|観光統計を取得できないため、CSVのコース検索結果のみ表示しています。|无法查询旅游统计数据，仅显示 CSV 路线搜索结果。|無法查詢旅遊統計資料，僅顯示 CSV 路線搜尋結果。
+참고할 관광 통계 결과가 없어 코스 정보만 표시합니다.|No matching tourism statistics were found; showing course information only.|参考できる観光統計がないため、コース情報のみ表示します。|没有找到可参考的旅游统计数据，仅显示路线信息。|沒有找到可參考的觀光統計資料，僅顯示路線資訊。
+관광 통계를 조회하지 못해 코스 정보를 먼저 표시합니다.|Could not retrieve tourism statistics; showing course information.|観光統計を取得できないため、コース情報を表示します。|无法查询旅游统计数据，先显示路线信息。|無法查詢觀光統計資料，先顯示路線資訊。
+코스 정보 출처: 부산 테마 여행 CSV|Course source: Busan themed trip CSV|コース情報：釜山テーマ旅行CSV|路线来源：釜山主题旅行 CSV|路線來源：釜山主題旅行 CSV
 국가별 특성 유형화|Country Profiles|国別の特性分類|国家特征分类|國家特徵分類
 프로젝트 소개|About the Project|プロジェクト紹介|项目介绍|專案介紹
 분석 범위 안내|Analysis Scope|分析範囲のご案内|分析范围说明|分析範圍說明

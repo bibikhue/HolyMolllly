@@ -122,3 +122,13 @@ python main.py
 DB 설정은 저장소 루트의 `.env`에서 `MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_DATABASE`, `DB_PORT`를 읽습니다. `DB_HOST`를 쓰지 않으면 `127.0.0.1`에 연결합니다.
 
 `GET /api/health`는 DB 연결 상태를 확인합니다. 서비스에서는 `from db import get_connection` 후 `with get_connection() as connection:` 형태로 SQLAlchemy Core 연결을 사용합니다. 블록이 정상 종료되면 커밋, 예외가 나면 롤백되고 연결은 `QueuePool`로 반환됩니다. 기본 연결 5개와 추가 연결 최대 15개로 동시 연결 상한은 20개입니다.
+
+## 여행객 추천 코스
+
+`busan_theme_trip.csv`의 각 행을 하나의 문서로 바꾸고, `GUGUN_NM`(구군)과 `CATE2_NM`(도보여행/이색여행)을 메타데이터로 사용합니다. 검색은 구군·테마를 먼저 정확히 필터링한 뒤 로컬 FAISS 인덱스에서 질문과 비슷한 코스를 찾습니다. 설명 생성에는 검색된 CSV 코스만 전달하며, 운영 정보나 장소를 만들어내지 않도록 제한합니다.
+
+원본 CSV는 Google Drive에 둘 수 있습니다. Drive 파일 ID를 `BUSAN_THEME_TRIP_DRIVE_FILE_ID`에 설정하세요. 비공개 파일이면 읽기 권한을 가진 서비스 계정의 ADC를 설정하고 `GOOGLE_APPLICATION_CREDENTIALS`에 해당 자격 증명 파일 경로를 지정합니다. 누구나 링크로 볼 수 있는 공개 CSV라면 인증 파일 없이 Drive 다운로드 경로를 사용할 수 있습니다. 개발 중에는 `BUSAN_THEME_TRIP_CSV_PATH`로 로컬 CSV를 지정할 수도 있습니다.
+
+서버 프로세스가 처음 CSV를 요청할 때 원본을 로컬 `.runtime/theme-courses/`에 내려받고 인덱스를 만듭니다. 임베딩 모델은 첫 검색 때 모델 저장소에서 내려받으므로 최초 실행 시 네트워크가 필요합니다. CSV를 Drive에서 교체한 뒤 백엔드 프로세스를 재시작하면 파일 해시를 비교해 인덱스를 다시 만듭니다. `.runtime/`은 Git에 추가하지 않습니다.
+
+`POST /api/visitors/recommended-courses`는 `question`, `district`, `theme`, `limit`, `language`를 받습니다. 질문에 구군과 테마가 적혀 있으면 메타데이터 필터를 자동으로 추출하며, 선택값이 있으면 선택값을 우선합니다. 방문 추이나 인기도 통계를 묻는 질문에는 기존 읽기 전용 NL2SQL을 추가로 호출합니다. 일반 코스 검색은 CSV와 FAISS만 사용합니다.
