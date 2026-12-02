@@ -272,6 +272,32 @@ def search_courses(question: str, district: str = "", theme: str = "", limit: in
     return [_serialize_course(document, rank) for rank, document in enumerate(filtered, start=1)]
 
 
+def find_place_details(place_names: list[str]) -> dict[str, dict]:
+    """Return exact CSV place matches keyed by normalized place name."""
+    documents, _ = _load_resources(include_store=False)
+    targets = {
+        re.sub(r"[^0-9a-z가-힣]", "", name.casefold())
+        for name in place_names
+        if name
+    }
+    matches = {}
+    for document in documents:
+        metadata = document.metadata
+        aliases = [metadata.get("MAIN_TITLE", ""), metadata.get("TITLE", ""), metadata.get("SUBTITLE", "")]
+        aliases.extend(re.split(r"[,，、→>+/|\n]+", metadata.get("PLACE", "")))
+        normalized_aliases = {
+            re.sub(r"[^0-9a-z가-힣]", "", alias.casefold())
+            for alias in aliases
+            if alias
+        }
+        for target in targets & normalized_aliases:
+            current = matches.get(target)
+            image = metadata.get("MAIN_IMG_NORMAL", "")
+            if current is None or (not current.get("image") and image):
+                matches[target] = _serialize_course(document, 1)
+    return matches
+
+
 def infer_filters(question: str) -> tuple[str, str]:
     options = get_filter_options()
     normalized = re.sub(r"\s+", "", question).casefold()

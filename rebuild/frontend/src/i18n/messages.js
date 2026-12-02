@@ -1,4 +1,4 @@
-import { aboutMessages } from "./aboutMessages.js";
+﻿import { aboutMessages } from "./aboutMessages.js";
 import { statusMessages } from "./statusMessages.js";
 import { geoMessages } from "./geoMessages.js";
 // Korean source key | English | Japanese | Simplified Chinese | Traditional Chinese
@@ -245,4 +245,80 @@ chartCount|{{name}} {{count}}|{{name}} {{count}}件|{{name}} {{count}}项|{{name
 comparisonTitle|{{name}} visitor comparison|{{name}}の観光客数比較|{{name}}游客数量比较|{{name}}旅客人數比較
 previousYear|{{label}}: previous year|{{label}} 前の年|{{label}} 上一年|{{label}} 上一年
 nextYear|{{label}}: next year|{{label}} 次の年|{{label}} 下一年|{{label}} 下一年
-selectMonth|{{label}}: select month|{{label}} 月を選択|{{label}} 选择月份|{{label}} 選擇月份`.split("\n").map((line) => line.split("|")).concat(aboutMessages, statusMessages, geoMessages);
+selectMonth|{{label}}: select month|{{label}} 月を選択|{{label}} 选择月份|{{label}} 選擇月份
+BUSAN TRANSIT PLANNER|Busan transit planner|釜山公共交通プランナー|釜山公共交通行程规划|釜山公共交通行程規劃
+SUBWAY TIMETABLE + WALK ESTIMATES|Subway timetable + walking estimates|地下鉄時刻表＋徒歩時間の目安|地铁时刻表＋步行时间估算|地鐵時刻表＋步行時間估算
+{{count}}일차|Day {{count}}|{{count}}日目|第{{count}}天|第{{count}}天
+{{count}}일차 경유지로 추가|Add to Day {{count}}|{{count}}日目に追加|添加到第{{count}}天|新增至第{{count}}天
+{{count}}일차에 추가|Add to Day {{count}}|{{count}}日目に追加|添加到第{{count}}天|新增至第{{count}}天
+각 날짜의 출발지와 도착지 주소를 입력해 주세요.|Enter a start and destination address for every day.|各日の出発地と到着地の住所を入力してください。|请为每天输入出发地和目的地地址。|請為每天輸入出發地和目的地地址。
+경유지를 추가했다면 각 장소의 체류 시간을 입력해 주세요.|Enter a visit duration for every stop you add.|経由地を追加した場合は、各場所の滞在時間を入力してください。|添加途经点后，请输入每个地点的停留时间。|新增途經點後，請輸入每個地點的停留時間。
+거리 구간 추가|Add distance band|距離区分を追加|添加距离区间|新增距離區間
+구간 삭제|Remove band|区分を削除|删除区间|刪除區間
+날짜 삭제|Remove day|日程を削除|删除日期|刪除日期
+날짜 추가|Add day|日程を追加|添加日期|新增日期
+대중교통 일정|Transit itinerary|公共交通の旅程|公共交通行程|公共交通行程
+대중교통 일정 계산|Plan transit itinerary|公共交通の旅程を計算|计算公共交通行程|計算公共交通行程
+대중교통 일정을 계산하지 못했습니다.|Could not calculate the transit itinerary.|公共交通の旅程を計算できませんでした。|无法计算公共交通行程。|無法計算公共交通行程。
+대중교통으로 일정 짜기|Plan a transit itinerary|公共交通で旅程を作成|规划公共交通行程|規劃公共交通行程
+도보 분은 입력한 거리별 추정값이며, 버스 경로와 실시간 운행 정보는 포함하지 않습니다.|Walking times are estimates based on your distance bands. Bus routes and live service data are not included.|徒歩時間は入力した距離区分による目安です。バス経路とリアルタイム運行情報は含まれません。|步行时间是按所填距离区间估算的，不包含公交路线和实时运行信息。|步行時間是按所填距離區間估算，不包含公車路線和即時營運資訊。
+도착 희망 시각|Desired arrival time|到着希望時刻|希望到达时间|希望抵達時間
+도착 위치 주소|Destination address|到着地の住所|目的地地址|目的地地址
+운행 요일 시간표|Service-day timetable|運行曜日の時刻表|运行日时刻表|營運日時刻表
+주소 검색 결과 확인|Review resolved addresses|住所の検索結果を確認|查看地址解析结果|檢視地址解析結果
+일정 순서별 장소|Places in itinerary order|旅程順のスポット|按行程顺序排列的地点|依行程順序排列的地點
+장소 정보 열기: {{name}}|Open details for {{name}}|{{name}}の詳細を開く|查看{{name}}的详情|查看{{name}}的詳細資訊
+가까운 지하철역|Nearest subway station|最寄りの地下鉄駅|最近的地铁站|最近的地鐵站
+{{line}}호선|Line {{line}}|{{line}}号線|{{line}}号线|{{line}}號線
+직선거리 약 {{count}}m|About {{count}}m straight-line distance|直線距離で約{{count}}m|直线距离约{{count}}米|直線距離約{{count}}公尺
+상세 위치 정보를 찾지 못했습니다.|No additional location details found.|追加の位置情報が見つかりません。|未找到其他地点信息。|找不到其他地點資訊。
+주소 위치 검색: OpenStreetMap contributors|Address lookup: OpenStreetMap contributors|住所検索：OpenStreetMap contributors|地址搜索：OpenStreetMap contributors|地址搜尋：OpenStreetMap contributors
+주소로 경유지 직접 추가|Add a stop by address|住所で経由地を追加|按地址添加途经点|按地址新增途經點
+장소 이름 또는 주소로 경유지 추가|Add a stop by place name or address|場所名または住所で経由地を追加|通过地点名称或地址添加途经点|透過地點名稱或地址新增途經點
+장소 이름 또는 주소|Place name or address|場所名または住所|地点名称或地址|地點名稱或地址
+예: 감천문화마을 또는 부산 사하구 감내2로 203|e.g. Gamcheon Culture Village or 203, Gamnae 2-ro, Saha-gu, Busan|例：甘川文化村、釜山広域市沙下区甘内2路203|例如：甘川文化村或釜山沙下区甘内2路203号|例如：甘川文化村或釜山沙下區甘內2路203號
+지하철 운행 시각을 사용하고, 역과 장소 사이 도보 시간은 거리별 추정값을 적용합니다.|Uses scheduled subway times and your distance-based walking estimates.|地下鉄の時刻表を使い、駅と場所の間の徒歩時間は距離別の目安を適用します。|使用地铁时刻表，车站与地点之间的步行时间按距离估算。|使用地鐵時刻表，車站與地點之間的步行時間按距離估算。
+직선거리 구간에 적용할 추정 시간입니다. 열차 운행 시간과 별도로 조정할 수 있습니다.|Estimated time by straight-line distance band. Adjust separately from train times.|直線距離の区分に適用する目安です。列車の運行時間とは別に調整できます。|按直线距离区间估算的时间，可与列车运行时间分开调整。|按直線距離區間估算的時間，可與列車運行時間分開調整。
+체류 분|Visit minutes|滞在時間（分）|停留时间（分钟）|停留時間（分鐘）
+최대 거리 (m)|Maximum distance (m)|最大距離（m）|最大距离（米）|最大距離（公尺）
+추가할 날짜|Day to add to|追加する日|添加到日期|新增至日期
+추정 분|Estimated minutes|目安時間（分）|估算分钟|估算分鐘
+출발 시각|Departure time|出発時刻|出发时间|出發時間
+출발 위치 주소|Starting address|出発地の住所|出发地地址|出發地地址
+각 날짜의 출발지와 도착지 주소를 입력해 주세요.|Enter a start and destination address for every day.|各日の出発地と到着地の住所を入力してください。|请为每天输入出发地和目的地地址。|請為每天輸入出發地和目的地地址。
+경유지를 넣을 날짜|Day for this stop|経由地を追加する日|途经点日期|途經點日期
+위치: 테마 코스 자료|Location: themed course data|位置情報：テーマコース資料|位置：主题路线资料|位置：主題路線資料
+위치: 관광지 목록 보완|Location supplemented from attraction list|位置情報：観光地一覧で補完|位置：由景点列表补充|位置：由景點清單補充
+주소 확인 필요|Location needs verification|位置情報の確認が必要|需要确认地址|需要確認地址
+희망 시각 도착 가능|Arrives by desired time|希望時刻までに到着|可在希望时间前到达|可於希望時間前抵達
+희망 시각보다 늦게 도착|Arrives after desired time|希望時刻より遅れて到着|晚于希望时间到达|晚於希望時間抵達
+도착 {{time}}|Arrival {{time}}|到着 {{time}}|到达 {{time}}|抵達 {{time}}
+열차 {{train}}|Train {{train}}|列車 {{train}}|列车 {{train}}|列車 {{train}}
+m · 약 {{count}}분|m · approx. {{count}} min|m · 約{{count}}分|米 · 约{{count}}分钟|公尺 · 約{{count}}分鐘
+환승 도보|Transfer walk|乗換徒歩|换乘步行|轉乘步行
+환승 구간 이동 추정값|Transfer walking estimate|乗換区間の徒歩目安|换乘区间步行估算|轉乘區間步行估算
+출발지 인근역|Station near start|出発地付近の駅|出发地附近车站|出發地附近車站
+도착지 인근역|Station near destination|到着地付近の駅|目的地附近车站|目的地附近車站
+m · 열차 {{time}} 출발|m · train departs {{time}}|m · {{time}}発|米 · 列车 {{time}} 发车|公尺 · 列車 {{time}} 發車
+m · 열차 {{time}} 도착|m · train arrives {{time}}|m · {{time}}着|米 · 列车 {{time}} 到达|公尺 · 列車 {{time}} 抵達
+{{line}}호선에서 {{nextLine}}호선으로 환승|Transfer from Line {{line}} to Line {{nextLine}}|{{line}}号線から{{nextLine}}号線へ乗換|从{{line}}号线换乘至{{nextLine}}号线|從{{line}}號線轉乘至{{nextLine}}號線
+환승 이동 약 {{count}}분|Transfer walk approx. {{count}} min|乗換徒歩 約{{count}}分|换乘步行约{{count}}分钟|轉乘步行約{{count}}分鐘
+경유지를 추가해 볼까요?|Add an optional stop?|経由地を追加しますか？|要添加途经点吗？|要新增途經點嗎？
+도착 희망 시각까지 약 {{count}}분 여유가 있습니다. 이동 시간 기준으로 가능한 테마 코스 후보입니다. 체류 시간과 운영 정보를 확인해 주세요.|About {{count}} minutes remain before your desired arrival time. These themed course options fit by transit time; check visit duration and operating hours.|到着希望時刻まで約{{count}}分あります。移動時間上可能なテーマコース候補です。滞在時間と営業時間を確認してください。|距离希望到达时间约有{{count}}分钟。按交通时间可行的主题路线候选，请确认停留时间和开放时间。|距離希望抵達時間約有{{count}}分鐘。依交通時間可行的主題路線候選，請確認停留時間與開放時間。
+도착 희망 시각까지 약 {{count}}분 여유가 있습니다. 가능한 테마 코스 후보가 없어 관광지 목록에서 이동 시간이 맞는 장소를 골랐습니다. 체류 시간은 별도로 확인해 주세요.|About {{count}} minutes remain before your desired arrival time. No feasible themed course was found, so attractions with transit times that fit are shown. Check visit duration separately.|到着希望時刻まで約{{count}}分あります。可能なテーマコース候補がないため、移動時間が合う観光地を選びました。滞在時間は別途確認してください。|距离希望到达时间约有{{count}}分钟。没有可行的主题路线候选，因此选择交通时间合适的景点。请另行确认停留时间。|距離希望抵達時間約有{{count}}分鐘。沒有可行的主題路線候選，因此選擇交通時間合適的景點。請另行確認停留時間。
+남는 시간 경유지 추천|Stop suggestions for available time|空き時間の経由地候補|空余时间途经点推荐|空檔時間途經點推薦
+추천 출처: 테마 코스|Source: themed courses|おすすめ：テーマコース|推荐来源：主题路线|推薦來源：主題路線
+추천 출처: 관광지 목록|Source: attraction list|おすすめ：観光地一覧|推荐来源：景点列表|推薦來源：景點清單
+경유지로 추가|Add as a stop|経由地に追加|添加为途经点|新增為途經點
+환승 구간|Transfer segments|乗換区間|换乘区间|轉乘區間
+SUBWAY SCHEDULE OVERVIEW|SUBWAY SCHEDULE OVERVIEW|地下鉄時刻表の概要|地铁时刻表概览|地鐵時刻表概覽
+역까지·역에서·환승 이동 시간 추정값|Estimated travel times to/from stations and for transfers|駅まで・駅から・乗換の移動時間の目安|到车站、离开车站及换乘的时间估算|往返車站及轉乘的時間估算
+직선거리 구간별로 설정한 임의의 이동 시간을 출발지에서 역까지, 역에서 목적지까지, 환승 구간에 적용해 계산에 포함합니다. 도착 시각과 남는 시간은 추정 결과입니다.|User-set time estimates by straight-line distance are included for access to stations, travel from stations to destinations, and transfers. Arrival time and remaining time are estimates.|直線距離区分ごとに設定した目安時間を駅まで、駅から目的地まで、乗換区間に適用して計算します。到着時刻と空き時間は推定結果です。|按直线距离区间设置的时间估算会计入前往车站、车站至目的地和换乘路段。到达时间和剩余时间均为估算值。|依直線距離區間設定的時間估算會計入前往車站、車站至目的地及轉乘路段。抵達時間與剩餘時間皆為估算值。
+희망 시각 안에 도착할 것으로 추정|Estimated to arrive by the desired time|希望時刻までに到着する見込み|预计可在希望时间前到达|預計可在希望時間前抵達
+희망 시각보다 늦게 도착할 것으로 추정|Estimated to arrive after the desired time|希望時刻より遅れて到着する見込み|预计晚于希望时间到达|預計晚於希望時間抵達
+예상 도착 {{time}}|Estimated arrival {{time}}|到着見込み {{time}}|预计到达 {{time}}|預計抵達 {{time}}
+열차 {{time}} 출발|Train departs {{time}}|列車 {{time}}発|列车 {{time}}发车|列車 {{time}}發車
+열차 {{time}} 도착|Train arrives {{time}}|列車 {{time}}着|列车 {{time}}到达|列車 {{time}}抵達
+역까지 약 {{count}}분 (추정)|About {{count}} min to station (estimate)|駅まで約{{count}}分（推定）|到车站约{{count}}分钟（估算）|到車站約{{count}}分鐘（估算）
+목적지까지 약 {{count}}분 (추정)|About {{count}} min to destination (estimate)|目的地まで約{{count}}分（推定）|到目的地约{{count}}分钟（估算）|到目的地約{{count}}分鐘（估算）
+출발지와 역, 역과 목적지 사이의 이동 시간은 거리 구간별 설정값을 적용한 추정치로 일정과 도착 시각에 포함합니다. 실제 도보 경로와 현장 상황에 따라 달라질 수 있어 계산 결과는 참고용입니다. 버스 경로와 실시간 운행 정보는 포함하지 않습니다.|Estimated times based on distance bands are included for travel between the start and station, and between station and destination. Actual walking time varies by route and conditions, so results are for reference. Bus routes and live service data are not included.|出発地と駅、駅と目的地の間は距離区分ごとの推定時間を適用し、旅程と到着時刻に含めます。実際の徒歩経路や現地状況により異なるため、計算結果は参考用です。バス経路とリアルタイム運行情報は含まれません。|出发地与车站、车站与目的地之间按距离区间估算并计入行程和到达时间。实际步行时间因路线和现场情况而异，计算结果仅供参考。不包含公交路线和实时运行信息。|出發地與車站、車站與目的地之間依距離區間估算並計入行程與抵達時間。實際步行時間會因路線和現場情況而異，計算結果僅供參考。不包含公車路線與即時營運資訊。`.split("\n").map((line) => line.split("|")).concat(aboutMessages, statusMessages, geoMessages);

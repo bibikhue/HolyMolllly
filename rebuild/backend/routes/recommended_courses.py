@@ -16,3 +16,9 @@ router.add_api_route(
     methods=["POST"],
     summary="구군·테마 메타데이터와 FAISS 기반 코스 검색",
 )
+router.add_api_route(
+    "/visitors/recommended-courses/plan",
+    recommended_courses.plan,
+    methods=["POST"],
+    summary="테마 코스와 지하철 시간표 기반 다일 일정 계산",
+)

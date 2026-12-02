@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import trainUrl from "./busan_train_v6.geojson?url";
+import trainUrl from "./busan_train_v7.geojson?url";
 import "./Subway.css";
 import createLeafletMap from "../Map/leafletMap.jsx";
 import addCurrentLocationControl from "../Map/CurrentLocationControl.js";
