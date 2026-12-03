@@ -1,3 +1,6 @@
+import firstRank from "../../assets/rankings/1st-v6.png";
+import secondRank from "../../assets/rankings/2nd-v6.png";
+import thirdRank from "../../assets/rankings/3rd-v6.png";
 import taiwanFlag from "../../national_flag/tw.svg";
 import japanFlag from "../../national_flag/jp.svg";
 import chinaFlag from "../../national_flag/cn.svg";
@@ -24,25 +27,26 @@ const COUNTRY_FLAGS = {
   702: singaporeFlag,
 };
 
+const RANK_IMAGES = [firstRank, secondRank, thirdRank];
+
+function VisitorRankMedal({ rank }) {
+  return <img className="dashboard-country-medal" src={RANK_IMAGES[rank - 1]} alt={`${rank}위`} width="80" height="28" />;
+}
+
 export default function DashboardSummary({ data }) {
   const topCountries = data.countries.slice(0, 3);
   return (
     <section className="dashboard-summary" aria-label="부산 관광 요약">
       <article className="dashboard-card dashboard-card--visitors">
-        <p className="dashboard-card__eyebrow">최근 1년간 누적 관광객 수</p>
-        <div className="dashboard-visitors-value">
-          <svg
-            className="dashboard-visitors-icon"
-            viewBox="0 0 80 60"
-            role="img"
-            aria-label="Tourist group"
-          >
+        <svg className="dashboard-visitors-icon" viewBox="0 0 80 60" aria-hidden="true">
             <circle cx="40" cy="15" r="8" />
             <circle cx="18" cy="21" r="6" />
             <circle cx="62" cy="21" r="6" />
             <path d="M24 50v-8c0-9 7-16 16-16s16 7 16 16v8H24ZM5 49v-6c0-7 5-12 12-12 4 0 7 2 9 5M75 49v-6c0-7-5-12-12-12-4 0-7 2-9 5" />
             <path d="M12 49h12M56 49h12" />
-          </svg>
+        </svg>
+        <div className="dashboard-visitors-value">
+          <p className="dashboard-card__eyebrow">최근 1년간 누적 관광객 수</p>
           <strong className="dashboard-card__metric">
             {data.annualVisitorTotal == null ? (
               "\uB370\uC774\uD130 \uC5C6\uC74C"
@@ -60,10 +64,8 @@ export default function DashboardSummary({ data }) {
         {topCountries.length ? (
           <ol className="dashboard-country-list">
             {topCountries.map((country, index) => (
-              <li key={country.country_cd ?? country.country_nm}>
-                <span className="dashboard-country-list__rank">
-                  {index + 1}위
-                </span>
+              <li className={`dashboard-country-list__place dashboard-country-list__place--${index + 1}`} key={country.country_cd ?? country.country_nm}>
+                <VisitorRankMedal rank={index + 1} />
                 {COUNTRY_FLAGS[country.country_cd] && (
                   <img
                     className="dashboard-country-list__flag"
@@ -72,42 +74,13 @@ export default function DashboardSummary({ data }) {
                   />
                 )}
                 <strong>{country.country_nm}</strong>
-                <b>{formatNumber(country.tourist_cnt)}명</b>
+                <b>{formatNumber(country.tourist_cnt)}<small>명</small></b>
               </li>
             ))}
           </ol>
         ) : (
           <p className="dashboard-card__empty">표시할 데이터가 없습니다.</p>
         )}
-      </article>
-      <article className="dashboard-card dashboard-card--spend">
-        <svg
-          className="dashboard-spend-icon"
-          viewBox="0 0 48 48"
-          role="img"
-          aria-label="카드 결제"
-        >
-          <rect x="5" y="10" width="38" height="28" rx="4" />
-          <path d="M5 19h38M11 30h10" />
-        </svg>
-        <div className="dashboard-spend-content">
-          <p className="dashboard-card__eyebrow">최근 월 카드 소비액</p>
-          <strong className="dashboard-card__metric">
-            {data.latestSalesTotal == null ? (
-              "데이터 없음"
-            ) : (
-              <>
-                {(data.latestSalesTotal / 100000000).toLocaleString("ko-KR", {
-                  maximumFractionDigits: 1,
-                })}
-                <small>억원</small>
-              </>
-            )}
-          </strong>
-          <p className="dashboard-card__caption">
-            기준월 {data.latestMonth || "확인 불가"}
-          </p>
-        </div>
       </article>
     </section>
   );

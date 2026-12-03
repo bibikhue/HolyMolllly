@@ -11,15 +11,9 @@ export default function Home() {
     <div className="dashboard-home">
       <header className="dashboard-home__intro">
         <div>
-          <p className="dashboard-kicker">BUSAN TOURISM DASHBOARD</p>
+          <p className="dashboard-kicker">BUSAN TOURISM</p>
           <h1>부산 관광 데이터 한눈에 보기</h1>
         </div>
-        <p className="dashboard-home__updated">
-          {dashboard.loading
-            ? "데이터를 불러오는 중입니다."
-            : dashboard.error ||
-              `최근 확인 데이터 ${dashboard.latestMonth || dashboard.visitorMonths.at(-1) || "없음"}`}
-        </p>
       </header>
       {dashboard.error && (
         <p className="dashboard-card__empty" role="alert">
@@ -29,11 +23,11 @@ export default function Home() {
       <div className="dashboard-layout" aria-busy={dashboard.loading}>
         <div className="dashboard-sidepanels">
           <DashboardSummary data={dashboard} />
-          <IndustrySpendSummary data={dashboard.industrySpend} />
+          <IndustrySpendSummary data={dashboard.industrySpend} month={dashboard.latestMonth} />
         </div>
         <div className="dashboard-main-panels">
           <MonthlyVisitorChart data={dashboard} />
-          <DistrictSpendChart data={dashboard.districtSpend} />
+          <DistrictSpendChart data={dashboard.districtSpend} month={dashboard.latestMonth} />
         </div>
       </div>
     </div>
