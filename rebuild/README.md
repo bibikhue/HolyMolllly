@@ -1,5 +1,7 @@
 # 개발 환경
 
+Docker로 프런트·백엔드·DB를 함께 실행하려면 [DOCKER.md](DOCKER.md)를 따릅니다.
+
 ```bash
 # fronend로 이동
 cd frontend
