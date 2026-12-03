@@ -1,5 +1,17 @@
 import { publicApi } from "./request";
 
+export function sendWeeklyEventTestEmail(email) {
+  return publicApi.post("/weekly-events/test-email", { email });
+}
+
+export function registerWeeklyEventSubscription(settings) {
+  return publicApi.post("/weekly-events/subscriptions", settings);
+}
+
+export function cancelWeeklyEventSubscription(email) {
+  return publicApi.delete("/weekly-events/subscriptions", { data: { email } });
+}
+
 export function getVisitPatterns(params, signal) {
   return publicApi.get("/sigungu/visit-patterns", { params, signal });
 }

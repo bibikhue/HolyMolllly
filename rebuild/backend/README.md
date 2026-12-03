@@ -9,7 +9,40 @@ SMTP 설정도 루트 `.env`에서 관리합니다. `SMTP_HOST`, `SMTP_PORT`, `S
 `SMTP_PASSWORD`, `SMTP_FROM_EMAIL`, `SMTP_FROM_NAME`, `SMTP_USE_TLS`, `SMTP_USE_SSL`,
 `SMTP_TIMEOUT`을 사용합니다. 기본은 587 포트의 STARTTLS(`USE_TLS=true`, `USE_SSL=false`)이며,
 465 포트의 SSL은 `USE_TLS=false`, `USE_SSL=true`로 설정합니다. 두 옵션을 동시에 켜지 않습니다.
-SMTP 설정에는 `VITE_`를 붙이지 않습니다. 현재는 설정 항목만 준비한 상태이며 메일 발송은 연결하지 않았습니다.
+SMTP 설정에는 `VITE_`를 붙이지 않습니다. Docker 실행에서는 `rebuild/.env.docker`를
+백엔드 환경변수로 읽으며, 로컬 실행에서는 `rebuild/.env`를 읽습니다.
+로그인 없이 주간 행사 알림 화면에서 이메일을 입력하고 **테스트 전송**을 누르면
+`POST /api/weekly-events/test-email`이 실제 SMTP 테스트 메일을 보냅니다.
+요청 본문은 `{"email":"recipient@example.com"}`이며, 전송 간 대기 시간 제한은 없습니다.
+테스트 메일은 SMTP 연결 확인용이며 정기 알림 등록과 별개입니다.
+환경변수를 변경했다면 컨테이너에서 새 값을 읽도록 재생성해야 합니다.
+
+### 주간 행사 알림 등록·해지
+
+로그인 없이 `POST /api/weekly-events/subscriptions`로 등록합니다.
+동일 이메일은 중복 생성하지 않고 기간·유형·요일·시간을 갱신하며, 해지한 이메일도 재등록할 수 있습니다.
+
+```json
+{"email":"recipient@example.com","start_date":"2026-12-03","end_date":null,"categories":["mice","festival","concert"],"weekdays":[0,4],"send_time":"09:00"}
+```
+
+`weekdays`는 월요일 0~일요일 6, 시간은 한국 시간입니다. `end_date:null`은 종료일 없음입니다.
+`DELETE /api/weekly-events/subscriptions`에 `{"email":"recipient@example.com"}`을 보내면 해지합니다.
+등록되지 않은 이메일의 해지도 동일한 성공 응답으로 처리하며 다른 사람의 등록 정보를 조회하지 않습니다.
+해지는 이후 발송을 중단하며 이미 SMTP 서버에 전달 중인 메일은 취소하지 못합니다.
+
+백엔드 시작 시 `weekly_events_subscriptions`, `weekly_events_deliveries` 테이블을 자동 생성합니다.
+DB 계정에 테이블 생성 권한이 필요하며 기존 행사 테이블은 조회만 합니다.
+백엔드가 실행 중일 때 20초마다 예약을 확인하고, 선택한 요일·시간에 발송일부터 7일간의 일정을 보냅니다.
+유형과 알림 종료일을 반영하며 해당 일정이 없는 경우에도 일정 없음 안내를 보냅니다.
+등록 시 오늘 발송 시간이 지났다면 다음 선택 요일부터 발송합니다.
+서버가 같은 날 늦게 복구되면 당일 예약은 보내지만 지난 날짜의 메일을 소급 발송하지 않습니다.
+서버가 중단된 동안에는 발송되지 않으며 별도 외부 cron은 필요하지 않습니다.
+
+DB의 날짜별 발송 기록과 선점으로 여러 프로세스와 재시작 시 중복을 방지합니다.
+실패는 5분 뒤 최대 총 3회 시도하고, 처리 중 종료된 작업은 10분 후 재시도합니다.
+SMTP 수락 직후 DB 기록 전에 서버가 종료되는 경우에는 재시도로 중복 수신할 수 있습니다.
+발송 실패 로그에는 구독 ID만 남기고 이메일 주소와 SMTP 응답·비밀번호는 기록하지 않습니다.
 
 ## 그래프 참고 챗봇
 

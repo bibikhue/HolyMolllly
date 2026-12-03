@@ -1,13 +1,26 @@
 import uvicorn
+from contextlib import asynccontextmanager
 
 from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from routes import ages, auth, calendar, chatbot, countries, file, genders, industries, recommended_courses, sidos, sigungu, stays
+from routes import ages, auth, calendar, chatbot, countries, file, genders, industries, recommended_courses, sidos, sigungu, stays, weekly_events
 from services.health import check_db
+from services.weekly_events import start_scheduler
+
+
+@asynccontextmanager
+async def lifespan(app):
+    stopped, worker = start_scheduler()
+    try:
+        yield
+    finally:
+        stopped.set()
+        worker.join(timeout=2)
 
 
 app = FastAPI(
+    lifespan=lifespan,
     title="외국인 관광객 패턴분석 Backend API",
     description="부산 관광의 방문·소비 분석과 지역·국가별 기준정보를 제공하는 API입니다.",
 )
@@ -33,6 +46,7 @@ api_router.include_router(file.router, prefix="/file")
 api_router.include_router(stays.router)
 api_router.include_router(recommended_courses.router)
 api_router.include_router(calendar.router)
+api_router.include_router(weekly_events.router)
 api_router.add_api_route(
     "/health", check_db, methods=["GET"], tags=["상태 확인"],
     summary="데이터베이스 연결 확인",

@@ -1,14 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import LoadingSpinner from "../../components/LoadingSpinner";
 import { getCalendarEvents } from "./events";
+import { EVENT_CATEGORIES as CATEGORIES } from "./eventCategories.js";
 import VisitorTrendPanel from "./VisitorTrendPanel";
 import "./Calendar.css";
 
-const CATEGORIES = [
-  { id: "mice", label: "MICE 행사", color: "#3478c8" },
-  { id: "festival", label: "축제", color: "#e9823b" },
-  { id: "concert", label: "콘서트", color: "#8b68c8" },
-];
 const EMPTY_EVENTS = [];
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
 const dateKey = (year, month, day) => `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;

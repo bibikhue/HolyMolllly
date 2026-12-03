@@ -152,8 +152,26 @@ export const messages = `부산 관광 나침반|Busan Tourism Compass|釜山観
 종료일은 시작일 이후로 선택해 주세요.|End date must not be before start date.|終了日は開始日以降にしてください。|结束日期不能早于开始日期。|結束日期不能早於開始日期。
 행사 유형|Event categories|イベントの種類|活动类型|活動類型
 알림 기간 달력|Alert calendar|通知期間カレンダー|提醒期间日历|通知期間日曆
+MICE 행사|MICE events|MICEイベント|MICE活动|MICE活動
+축제|Festivals|祭り|节庆|節慶
+콘서트|Concerts|コンサート|演唱会|演唱會
+오늘|Today|今日|今天|今天
+일정 {{count}}건|{{count}} events|予定{{count}}件|{{count}}项活动|{{count}}項活動
+선택한 행사 유형과 알림 기간에 해당하는 일정을 표시합니다.|Showing events matching your selected categories and alert period.|選択した種類と通知期間に該当する予定を表示します。|显示符合所选类型与提醒期间的活动。|顯示符合所選類型與通知期間的活動。
+일정을 불러오는 중입니다.|Loading events.|予定を読み込み中です。|正在加载活动。|正在載入活動。
+일정을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.|Could not load events. Please try again later.|予定を読み込めませんでした。しばらくしてから再試行してください。|无法加载活动，请稍后重试。|無法載入活動，請稍後重試。
+선택한 날짜에 알림 대상 일정이 없습니다.|No matching events on the selected date.|選択した日に通知対象の予定はありません。|所选日期没有符合提醒条件的活动。|所選日期沒有符合通知條件的活動。
 행사 일정 연동을 준비 중입니다. 달력의 배경은 선택한 알림 기간입니다.|Event integration is coming soon. Shading indicates your selected period.|イベント連携は準備中です。背景色は選択した通知期間です。|活动日程接入准备中，背景色表示所选提醒期间。|活動日程串接準備中，背景色表示所選通知期間。
 발송 요일|Delivery days|配信曜日|发送星期|寄送星期
+발송 설정|Delivery settings|配信設定|发送设置|寄送設定
+알림 대상|Alert preferences|通知対象|提醒对象|通知對象
+행사 일정|Event schedule|イベント日程|活动日程|活動日程
+행사 일정 페이지|Event schedule pages|イベント日程のページ|活动日程分页|活動日程分頁
+이전 페이지|Previous page|前のページ|上一页|上一頁
+다음 페이지|Next page|次のページ|下一页|下一頁
+장소 정보 없음|Venue not provided|会場情報なし|暂无地点信息|暫無地點資訊
+지도 보기|View map|地図を見る|查看地图|查看地圖
+새 창|New window|新しいウィンドウ|新窗口|新視窗
 발송 시간|Delivery time|配信時刻|发送时间|寄送時間
 한국 시간 기준|Korea Standard Time|韓国標準時|韩国标准时间|韓國標準時間
 이메일|Email|メール|电子邮箱|電子郵件
@@ -161,6 +179,21 @@ export const messages = `부산 관광 나침반|Busan Tourism Compass|釜山観
 알림 등록|Subscribe|通知を登録|订阅提醒|訂閱通知
 알림 해지|Unsubscribe|通知を解除|取消订阅|取消訂閱
 테스트 전송|Send test|テスト送信|发送测试邮件|寄送測試郵件
+전송 중…|Sending…|送信中…|发送中…|寄送中…
+등록 중…|Registering…|登録中…|正在订阅…|正在訂閱…
+해지 중…|Unsubscribing…|解除中…|正在取消…|正在取消…
+알림을 등록했습니다. 같은 이메일의 기존 설정은 새 설정으로 변경됩니다.|Alerts registered. Existing settings for this email have been updated.|通知を登録しました。同じメールアドレスの設定は更新されます。|提醒已订阅，同一邮箱的原设置已更新。|提醒已訂閱，同一信箱的原設定已更新。
+해당 이메일의 알림을 해지했습니다.|Alerts for this email have been unsubscribed.|このメールアドレスの通知を解除しました。|已取消该邮箱的提醒。|已取消該信箱的提醒。
+알림 설정을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.|Could not save alert settings. Please try again later.|通知設定を保存できませんでした。しばらくしてから再試行してください。|无法保存提醒设置，请稍后重试。|無法儲存提醒設定，請稍後再試。
+알림 기간을 올바르게 선택해 주세요.|Select a valid alert period.|通知期間を正しく選択してください。|请选择有效的提醒期间。|請選擇有效的提醒期間。
+알림 종료일은 오늘 이후로 선택해 주세요.|Select today or a later end date.|終了日は今日以降を選択してください。|结束日期请选择今天或之后。|結束日期請選擇今天或之後。
+행사 유형을 하나 이상 선택해 주세요.|Select at least one event type.|イベントの種類を1つ以上選択してください。|请至少选择一种活动类型。|請至少選擇一種活動類型。
+발송 요일을 하나 이상 선택해 주세요.|Select at least one delivery day.|配信曜日を1つ以上選択してください。|请至少选择一个发送日。|請至少選擇一個寄送日。
+발송 시간을 올바르게 선택해 주세요.|Select a valid delivery time.|配信時刻を正しく選択してください。|请选择有效的发送时间。|請選擇有效的寄送時間。
+발송일부터 7일간의 일정을 보내드립니다. 같은 이메일로 다시 등록하면 설정이 변경됩니다.|Receive events for the next 7 days. Register again with the same email to update settings.|配信日から7日間の予定をお届けします。同じメールアドレスで再登録すると設定が更新されます。|发送自发送日起7天内的活动。使用同一邮箱重新订阅可更新设置。|寄送自寄送日起7天內的活動。使用同一信箱重新訂閱可更新設定。
+테스트 메일을 발송했습니다. 받은편지함과 스팸함을 확인해 주세요.|Test email sent. Check your inbox and spam folder.|テストメールを送信しました。受信箱と迷惑メールをご確認ください。|测试邮件已发送，请查看收件箱和垃圾邮件。|測試郵件已寄出，請查看收件匣與垃圾郵件。
+테스트 메일을 보내지 못했습니다. 잠시 후 다시 시도해 주세요.|Could not send the test email. Please try again later.|テストメールを送信できませんでした。しばらくしてから再試行してください。|测试邮件发送失败，请稍后重试。|測試郵件寄送失敗，請稍後重試。
+올바른 이메일 주소를 입력해 주세요.|Enter a valid email address.|有効なメールアドレスを入力してください。|请输入有效的邮箱地址。|請輸入有效的電子郵件地址。
 이메일 알림 등록과 발송 기능은 준비 중입니다.|Email subscriptions and delivery are coming soon.|メール通知の登録・配信機能は準備中です。|邮件订阅与发送功能准备中。|電子郵件訂閱與寄送功能準備中。
 서비스 이용 안내|Service Guide|サービスのご案内|服务使用说明|服務使用說明
 주요 질문 및 답변|Frequently Asked Questions|よくある質問|常见问题|常見問題
