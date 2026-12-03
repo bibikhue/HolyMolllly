@@ -78,7 +78,8 @@
 .age-district-legend i { width: 10px; height: 10px; flex: 0 0 10px; }
 .country-statistics-layout { --statistics-width: 1320px; --statistics-sidebar-width: 216px; display: grid; grid-template-columns: var(--statistics-sidebar-width) minmax(0, 1fr); align-items: start; width: min(calc(100% - 48px), var(--statistics-width)); margin: 0 auto; border-inline: 1px solid #dce5ed; background: linear-gradient(to right, #f8fafc var(--statistics-sidebar-width), var(--white) var(--statistics-sidebar-width)); }
 .country-statistics-layout > .admin-visits { grid-column: 2; width: 100%; min-width: 0; margin: 0; padding: 28px 32px 0; border-left: 1px solid #e1e8ee; }
-main:has(.country-statistics-layout) { display: flex; flex-direction: column; }
+#root:has(.country-statistics-layout) { height: 100vh; min-height: 0; }
+main:has(.country-statistics-layout) { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; scrollbar-gutter: stable; }
 .country-statistics-layout { flex: 1 0 auto; }
 .country-statistics-layout > .admin-visits { align-self: stretch; }
 .country-statistics-sidebar { position: fixed; top: 80px; left: max(25px, calc((100% - var(--statistics-width)) / 2 + 1px)); z-index: 9; display: grid; gap: 24px; width: var(--statistics-sidebar-width); min-width: 0; padding: 18px 16px 24px; background: #f8fafc; }
