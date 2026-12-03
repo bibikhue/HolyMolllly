@@ -1,0 +1,6 @@
+.map-layer-opacity { flex-shrink: 0; padding: 12px 13px; border: 1px solid #dbe6ef; border-radius: 9px; background: #fff; color: #18324b; }
+.map-layer-opacity__heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 12px; font-weight: 600; }
+.map-layer-opacity output { color: #0068a9; font-variant-numeric: tabular-nums; }
+.map-layer-opacity input { display: block; width: 100%; height: 18px; margin: 10px 0 4px; accent-color: #2878b5; cursor: pointer; }
+.map-layer-opacity input:focus-visible { outline: 2px solid #0076ba; outline-offset: 3px; border-radius: 4px; }
+.map-layer-opacity__scale { display: flex; justify-content: space-between; color: #718296; font-size: 11px; font-weight: 400; }

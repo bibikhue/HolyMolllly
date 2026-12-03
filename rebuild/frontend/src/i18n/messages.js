@@ -166,6 +166,22 @@ MICE 행사|MICE events|MICEイベント|MICE活动|MICE活動
 발송 설정|Delivery settings|配信設定|发送设置|寄送設定
 알림 대상|Alert preferences|通知対象|提醒对象|通知對象
 행사 일정|Event schedule|イベント日程|活动日程|活動日程
+주소·장소 검색|Address and place search|住所・場所検索|地址和地点搜索|地址與地點搜尋
+레이어 불투명도|Layer opacity|レイヤーの不透明度|图层不透明度|圖層不透明度
+투명|Transparent|透明|透明|透明
+불투명|Opaque|不透明|不透明|不透明
+지도 내 장소·주소 검색|Search map places or addresses|地図内の場所・住所を検索|搜索地图内地点或地址|搜尋地圖內地點或地址
+지도 데이터를 불러오는 중입니다.|Loading map data.|地図データを読み込み中です。|正在加载地图数据。|正在載入地圖資料。
+주소 또는 장소명|Address or place name|住所または場所名|地址或地点名称|地址或地點名稱
+주소 또는 장소명 검색|Search address or place|住所・場所名を検索|搜索地址或地点|搜尋地址或地點
+검색|Search|検索|搜索|搜尋
+검색 중…|Searching…|検索中…|搜索中…|搜尋中…
+검색 결과|Search results|検索結果|搜索结果|搜尋結果
+주소나 장소명을 2자 이상 입력해 주세요.|Enter at least 2 characters.|住所・場所名を2文字以上入力してください。|请输入至少2个字符。|請輸入至少2個字元。
+주소나 장소명을 2~200자로 입력해 주세요.|Enter an address or place name of 2–200 characters.|住所・場所名を2～200文字で入力してください。|请输入2至200个字符的地址或地点名称。|請輸入2至200個字元的地址或地點名稱。
+검색 결과가 없습니다. 주소나 장소명을 바꿔 검색해 주세요.|No results. Try a different address or place name.|結果がありません。住所・場所名を変えて検索してください。|未找到结果，请更换地址或地点名称。|找不到結果，請更換地址或地點名稱。
+장소 검색에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.|Could not connect to place search. Please try again later.|場所検索に接続できませんでした。しばらくしてから再試行してください。|无法连接地点搜索，请稍后重试。|無法連線地點搜尋，請稍後再試。
+검색 결과를 읽지 못했습니다. 잠시 후 다시 시도해 주세요.|Could not read search results. Please try again later.|検索結果を読み込めませんでした。しばらくしてから再試行してください。|无法读取搜索结果，请稍后重试。|無法讀取搜尋結果，請稍後再試。
 행사 일정 페이지|Event schedule pages|イベント日程のページ|活动日程分页|活動日程分頁
 이전 페이지|Previous page|前のページ|上一页|上一頁
 다음 페이지|Next page|次のページ|下一页|下一頁

@@ -1,4 +1,4 @@
-import L from "leaflet";
+import { createPointMarker, createClusteredPoints } from "../Map/PointMarkers.js";
 import "./AttractionMarkers.css";
 
 function getPlaceName(place, fallbackName) {
@@ -25,36 +25,32 @@ function createPopup(place, fallbackCategory) {
   return content;
 }
 
-function addMarkers(layer, places, renderer, color, fallbackCategory) {
+function addMarkers(layer, places, color, fallbackCategory, kind) {
   const points = [];
+  const markers = [];
 
   for (const place of places) {
     const latitude = Number(place.latitude);
     const longitude = Number(place.longitude);
     if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) continue;
 
-    L.circleMarker([latitude, longitude], {
-      renderer,
-      radius: 5,
-      color: "#fff",
-      weight: 1.5,
-      fillColor: color,
-      fillOpacity: 0.92,
-    })
-      .bindPopup(() => createPopup(place, fallbackCategory))
-      .addTo(layer);
+    markers.push(createPointMarker([latitude, longitude], {
+      kind, color, name: getPlaceName(place, fallbackCategory),
+      popup: () => createPopup(place, fallbackCategory),
+    }));
     points.push([latitude, longitude]);
   }
 
+  createClusteredPoints(markers).addTo(layer);
   return points;
 }
 
-export function addTouristAttractionMarkers(layer, places, renderer) {
-  return addMarkers(layer, places, renderer, "#b04ac5", "관광지");
+export function addTouristAttractionMarkers(layer, places) {
+  return addMarkers(layer, places, "#b04ac5", "관광지", "attraction");
 }
 
-export function addExperientialAttractionMarkers(layer, places, renderer) {
-  return addMarkers(layer, places, renderer, "#d65b45", "체험형 관광지");
+export function addExperientialAttractionMarkers(layer, places) {
+  return addMarkers(layer, places, "#d65b45", "체험형 관광지", "experience");
 }
 
 export function setTouristAttractionHoverLocations(hoverManager, places) {

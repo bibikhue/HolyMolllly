@@ -1,0 +1,16 @@
+.map-point { background: transparent; border: 0; overflow: visible; }
+.map-point__symbol { position: absolute; top: 5px; left: 4px; display: grid; width: 28px; height: 28px; place-items: center; border: 2px solid #fff; border-radius: 7px; background: var(--point-color); box-shadow: 0 2px 5px rgb(18 50 74 / 30%); color: #fff; }
+.map-point__symbol svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.map-point--bus .map-point__symbol { border-radius: 10px 10px 5px 5px; }
+.map-point--train .map-point__symbol { border-radius: 4px; }
+.map-point--hotel .map-point__symbol { border-radius: 4px 4px 9px 9px; }
+.map-point--other .map-point__symbol { border-radius: 10px 10px 3px 3px; }
+.map-point--attraction .map-point__symbol { border-radius: 50% 50% 50% 3px; transform: rotate(-45deg); }
+.map-point--attraction svg { transform: rotate(45deg); }
+.map-point--experience .map-point__symbol { border-radius: 4px; transform: rotate(45deg); }
+.map-point--experience svg { transform: rotate(-45deg); }
+.map-point--information .map-point__symbol { border-radius: 50%; }
+.map-point--information svg { stroke-width: 3; }
+.map-point__count { position: absolute; z-index: 1; top: -4px; right: -5px; min-width: 21px; height: 21px; padding: 0 4px; border: 2px solid #fff; border-radius: 11px; background: #17334d; color: #fff; font-size: 11px; font-weight: 700; line-height: 17px; text-align: center; box-shadow: 0 1px 4px rgb(18 50 74 / 25%); }
+.map-point--cluster .map-point__symbol { width: 32px; height: 32px; top: 3px; left: 2px; }
+.map-point:focus-visible { outline: 3px solid #0076ba; outline-offset: 4px; border-radius: 8px; }

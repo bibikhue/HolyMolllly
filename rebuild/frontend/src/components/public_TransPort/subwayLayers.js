@@ -1,4 +1,5 @@
 import L from "leaflet";
+import { createPointMarker, createClusteredPoints } from "../Map/PointMarkers.js";
 import {
   getRoutes,
   getNearbyStationGroups,
@@ -12,23 +13,30 @@ import {
 } from "./subwayData.js";
 
 export function createRouteLayers(features, routes) {
-  return new Map(routes.map((route) => [route.id, L.geoJSON({
-    type: "FeatureCollection",
-    features: features.filter((feature) => getRouteId(feature) === route.id),
-  }, {
-    style: { color: route.color, weight: 4, opacity: 0.95 },
-    pointToLayer: (_feature, latlng) => L.circleMarker(latlng, {
-      radius: 4,
-      color: "#fff",
-      weight: 1.5,
-      fillColor: route.color,
-      fillOpacity: 1,
-    }),
-    onEachFeature: (feature, layer) => layer.bindTooltip(
-      isStationFeature(feature) ? `${getStationName(feature)}역 · ${route.name}` : route.name,
-      { sticky: true },
-    ),
-  })]));
+  return new Map(routes.map((route) => {
+    const lines = L.geoJSON({ type: "FeatureCollection",
+      features: features.filter((feature) => getRouteId(feature) === route.id && isLineFeature(feature)),
+    }, {
+      style: { color: route.color, weight: 4, opacity: .95 },
+      onEachFeature: (_feature, layer) => {
+        layer.bindTooltip(route.name, { sticky: true });
+        layer.on("click", (event) => {
+          const map = layer._map;
+          if (map) map.setView(event.latlng, Math.max(map.getZoom(), 18));
+        });
+      },
+    });
+    const stations = features.filter((feature) => getRouteId(feature) === route.id && isStationFeature(feature))
+      .map((feature) => {
+        const [longitude, latitude] = feature.geometry.coordinates;
+        const stationName = getStationName(feature);
+        const name = `${stationName.endsWith("역") ? stationName : `${stationName}역`} · ${route.name}`;
+        return createPointMarker([latitude, longitude], { kind: "train", color: route.color, name,
+          popup: () => { const node = document.createElement("span"); node.textContent = name; return node; },
+        });
+      });
+    return [route.id, L.featureGroup([lines, createClusteredPoints(stations)])];
+  }));
 }
 
 export function createStationDensityLayers(features) {

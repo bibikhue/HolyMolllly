@@ -6,15 +6,15 @@ export default function createLeafletMap(container, options = {}) {
     preferCanvas: true,
     ...options,
     zoomSnap: 0.25,
-    zoomDelta: 0.25,
-    wheelPxPerZoomLevel: 400,
+    zoomDelta: 1,
+    wheelPxPerZoomLevel: 160,
     zoomAnimation: true,
     fadeAnimation: true,
     markerZoomAnimation: true,
     inertia: true,
     easeLinearity: 0.2,
     inertiaDeceleration: 2000,
-  }).setView([35.1796, 129.0756], 15);
+  }).setView(options.center ?? [35.1796, 129.0756], options.zoom ?? 15);
 
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     attribution: "&copy; OpenStreetMap contributors",

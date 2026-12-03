@@ -12,6 +12,7 @@ import { PATHS } from "./constants/paths";
 import { getCurrentUser, logout } from "./apis/auth";
 import useGraphContext from "./components/useGraphContext";
 import { AnalysisFiltersContext, initialAnalysisFilters } from "./components/analysisFilters";
+import useCurrentLocation from "./components/Map/useCurrentLocation.js";
 
 const Home = lazy(() => import("./pages/home/index.jsx"));
 const Chatbot = lazy(() => import("./components/Chatbot.jsx"));
@@ -33,6 +34,7 @@ const VisitorsAttractions = lazy(() => import("./pages/visitors/Attractions.jsx"
 const VisitorsRecommendedCourses = lazy(() => import("./pages/visitors/RecommendedCourses.jsx"));
 
 function App() {
+  const { location, requestLocation } = useCurrentLocation();
   const [filters, setFilters] = useState(initialAnalysisFilters);
   const filterContext = useMemo(() => ({ filters, setFilters }), [filters]);
   const [graphContext, refreshGraphContext] = useGraphContext();
@@ -109,10 +111,10 @@ function App() {
           <Route path={PATHS.OWNERS_WEEKLY_EVENTS} element={<WeeklyEvents />} />
           <Route path={PATHS.CALENDAR} element={<Calendar />} />
           <Route path={PATHS.VISITORS} element={<Visitors />} />
-          <Route path={PATHS.VISITORS_STAYS} element={<VisitorsStays />} />
+          <Route path={PATHS.VISITORS_STAYS} element={<VisitorsStays currentLocation={location} onRequestLocation={requestLocation} />} />
           <Route
             path={PATHS.VISITORS_ATTRACTIONS}
-            element={<VisitorsAttractions />}
+            element={<VisitorsAttractions currentLocation={location} onRequestLocation={requestLocation} />}
           />
           <Route
             path={PATHS.VISITORS_RECOMMENDED_COURSES}

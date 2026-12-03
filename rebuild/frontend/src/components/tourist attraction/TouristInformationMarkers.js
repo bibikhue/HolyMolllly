@@ -1,4 +1,5 @@
 import L from "leaflet";
+import { createPointMarker, createClusteredPoints } from "../Map/PointMarkers.js";
 
 function createPopup(office) {
   const content = document.createElement("div");
@@ -29,25 +30,21 @@ function createPopup(office) {
   return content;
 }
 
-export function addTouristInformationMarkers(layer, offices, renderer) {
+export function addTouristInformationMarkers(layer, offices) {
   const points = [];
+  const markers = [];
   for (const office of offices) {
     const latitude = Number(office.latitude);
     const longitude = Number(office.longitude);
     if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) continue;
 
-    const marker = L.circleMarker([latitude, longitude], {
-      renderer,
-      radius: 6,
-      interactive: true,
-      color: "#fff",
-      weight: 1.5,
-      fillColor: "#1769aa",
-      fillOpacity: 0.95,
-    });
-    marker.addTo(layer);
+    markers.push(createPointMarker([latitude, longitude], {
+      kind: "information", color: "#1769aa", name: office.name || "관광 안내소",
+      popup: () => createPopup(office),
+    }));
     points.push([latitude, longitude]);
   }
+  createClusteredPoints(markers).addTo(layer);
   return points;
 }
 

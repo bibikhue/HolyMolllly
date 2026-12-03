@@ -7,7 +7,7 @@ const AttractionsMap = lazy(
   () => import("../../components/tourist attraction/AttractionsMap.jsx"),
 );
 
-function VisitorsAttractions() {
+function VisitorsAttractions({ currentLocation, onRequestLocation }) {
   const { t } = useTranslation();
   return (
     <section className="attractions-page">
@@ -20,7 +20,7 @@ function VisitorsAttractions() {
       </header>
       <div className="attractions-page__map-card">
         <Suspense fallback={<MapLoading />}>
-          <AttractionsMap />
+          <AttractionsMap currentLocation={currentLocation} onRequestLocation={onRequestLocation} />
         </Suspense>
       </div>
     </section>

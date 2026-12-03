@@ -5,7 +5,7 @@ import "./Stays.css";
 
 const StaysMap = lazy(() => import("../../components/Tourism_places/StaysMap.jsx"));
 
-function VisitorsStays() {
+function VisitorsStays({ currentLocation, onRequestLocation }) {
   const { t } = useTranslation();
   return (
     <section className="stays-page">
@@ -16,7 +16,7 @@ function VisitorsStays() {
       </header>
       <div className="stays-page__map-card">
         <Suspense fallback={<MapLoading />}>
-          <StaysMap />
+          <StaysMap currentLocation={currentLocation} onRequestLocation={onRequestLocation} />
         </Suspense>
       </div>
     </section>

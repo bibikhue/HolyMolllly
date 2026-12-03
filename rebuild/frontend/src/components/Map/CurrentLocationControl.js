@@ -1,10 +1,11 @@
 import L from "leaflet";
 import "./leafletMap.css";
 
-export default function addCurrentLocationControl(map) {
+export default function addCurrentLocationControl(map, { autoLocate = true, requestLocation } = {}) {
   let accuracyCircle = null;
   let locationMarker = null;
   let locationButton = null;
+  let lastCoordinates = null;
   let removed = false;
 
   const setButtonMessage = (message) => {
@@ -12,49 +13,57 @@ export default function addCurrentLocationControl(map) {
     locationButton.setAttribute("aria-label", message);
   };
 
-  const requestCurrentLocation = () => {
-    if (!navigator.geolocation) {
+  const showLocation = (coords) => {
+    if (removed || coords === lastCoordinates) return;
+    lastCoordinates = coords;
+    const position = [coords.latitude, coords.longitude];
+    accuracyCircle?.remove();
+    locationMarker?.remove();
+    accuracyCircle = L.circle(position, {
+      radius: coords.accuracy, color: "#64748b", weight: 1,
+      opacity: 0.65, dashArray: "5 6", fill: true,
+      fillColor: "#94a3b8", fillOpacity: 0.08, interactive: false,
+    }).addTo(map);
+    locationMarker = L.marker(position, {
+      icon: L.divIcon({
+        className: "leaflet-user-location",
+        html: '<span class="leaflet-user-location__pulse" aria-hidden="true"></span><span class="leaflet-user-location__pulse leaflet-user-location__pulse--delayed" aria-hidden="true"></span><span class="leaflet-user-location__dot" aria-hidden="true"></span>',
+        iconSize: [32, 32],
+        iconAnchor: [16, 16],
+        popupAnchor: [0, -12],
+      }),
+      title: "내 현재 위치",
+      alt: "내 현재 위치",
+      zIndexOffset: 1000,
+    }).addTo(map).bindPopup("내 현재 위치");
+    map.setView(position, Math.max(map.getZoom(), 18));
+    locationButton.disabled = false;
+    setButtonMessage("현재 위치로 이동");
+  };
+
+  const handleError = (error) => {
+    if (removed) return;
+    locationButton.disabled = false;
+    setButtonMessage(error.code === 1
+      ? "브라우저에서 위치 권한을 허용해 주세요."
+      : "현재 위치를 가져오지 못했습니다. 다시 눌러 주세요.");
+  };
+
+  const requestCurrentLocation = ({ highAccuracy = false } = {}) => {
+    if (!requestLocation && !navigator.geolocation) {
       setButtonMessage("이 브라우저에서는 위치 기능을 사용할 수 없습니다.");
       return;
     }
-
     locationButton.disabled = true;
     setButtonMessage("현재 위치를 찾는 중입니다.");
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => {
-        if (removed) return;
-        const position = [coords.latitude, coords.longitude];
-        accuracyCircle?.remove();
-        locationMarker?.remove();
-
-        accuracyCircle = L.circle(position, {
-          radius: coords.accuracy,
-          color: "#2563eb",
-          weight: 1,
-          fillColor: "#3b82f6",
-          fillOpacity: 0.12,
-        }).addTo(map);
-        locationMarker = L.circleMarker(position, {
-          radius: 8,
-          color: "#ffffff",
-          weight: 3,
-          fillColor: "#2563eb",
-          fillOpacity: 1,
-        }).addTo(map).bindPopup("내 현재 위치");
-        map.setView(position, Math.max(map.getZoom(), 15));
-        locationButton.disabled = false;
-        setButtonMessage("현재 위치로 이동");
-      },
-      (error) => {
-        if (removed) return;
-        console.warn("현재 위치를 가져오지 못했습니다.", error.code, error.message);
-        locationButton.disabled = false;
-        setButtonMessage(error.code === error.PERMISSION_DENIED
-          ? "브라우저에서 위치 권한을 허용해 주세요."
-          : "현재 위치를 가져오지 못했습니다. 다시 눌러 주세요.");
-      },
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
-    );
+    if (requestLocation) {
+      requestLocation().then(showLocation, handleError);
+    } else {
+      navigator.geolocation.getCurrentPosition(
+        ({ coords }) => showLocation(coords), handleError,
+        { enableHighAccuracy: highAccuracy, timeout: highAccuracy ? 15000 : 7000, maximumAge: highAccuracy ? 0 : 60000 },
+      );
+    }
   };
 
   const control = L.control({ position: "bottomright" });
@@ -67,16 +76,23 @@ export default function addCurrentLocationControl(map) {
     L.DomEvent.disableClickPropagation(container);
     L.DomEvent.on(locationButton, "click", (event) => {
       L.DomEvent.preventDefault(event);
-      requestCurrentLocation();
+      requestCurrentLocation({ highAccuracy: true });
     });
     return container;
   };
-  control.onRemove = () => {
+  const stop = () => {
     removed = true;
     if (locationButton) L.DomEvent.off(locationButton);
   };
-
+  control.onRemove = () => {
+    stop();
+    map.off("unload", stop);
+    accuracyCircle?.remove();
+    locationMarker?.remove();
+  };
+  map.once("unload", stop);
+  control.setLocation = showLocation;
   control.addTo(map);
-  requestCurrentLocation();
+  if (autoLocate) requestCurrentLocation();
   return control;
 }

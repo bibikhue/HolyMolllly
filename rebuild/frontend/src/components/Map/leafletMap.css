@@ -1,5 +1,8 @@
-.leaflet-current-location-control {
-  margin: 0 10px 10px 0;
+.leaflet-bottom.leaflet-right .leaflet-current-location-control {
+  position: absolute;
+  right: 12px;
+  bottom: 26px;
+  margin: 0;
 }
 
 .leaflet-current-location {
@@ -39,4 +42,60 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-width: 1.8;
+}
+
+.leaflet-marker-icon.leaflet-user-location {
+  overflow: visible;
+  border: 0;
+  background: transparent;
+}
+
+.leaflet-user-location__dot,
+.leaflet-user-location__pulse {
+  position: absolute;
+  display: block;
+  top: 50%;
+  left: 50%;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.leaflet-user-location__dot {
+  z-index: 1;
+  width: 22px;
+  height: 22px;
+  border: 3px solid #fff;
+  background: #e53935;
+  box-shadow: 0 1px 6px rgb(127 29 29 / 40%);
+  transform: translate(-50%, -50%);
+}
+
+.leaflet-user-location__pulse {
+  width: 48px;
+  height: 48px;
+  border: 0;
+  background: rgb(239 68 68 / 24%);
+  transform: translate(-50%, -50%);
+  transform-origin: center;
+  animation: user-location-pulse 1.5s ease-out infinite;
+}
+
+.leaflet-user-location__pulse--delayed {
+  animation-delay: -.75s;
+}
+
+@keyframes user-location-pulse {
+  0% { transform: translate(-50%, -50%) scale(.5); opacity: .85; }
+  40% { opacity: .55; }
+  100% { transform: translate(-50%, -50%) scale(3.33); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .leaflet-user-location__pulse { animation: user-location-pulse-gentle 4s ease-in-out infinite; }
+  .leaflet-user-location__pulse--delayed { display: none; }
+}
+
+@keyframes user-location-pulse-gentle {
+  0%, 100% { transform: translate(-50%, -50%) scale(.8); opacity: .3; }
+  50% { transform: translate(-50%, -50%) scale(1.15); opacity: .6; }
 }

@@ -1,4 +1,6 @@
-import L from "leaflet";
+import { createPointMarker, createClusteredPoints } from "../../Map/PointMarkers.js";
+
+const BUS_STOP_COLOR = "#14805e";
 
 function getBusStopName(stop) {
   return String(stop.name ?? stop.bus_stop_name ?? stop.busStopName ?? stop.nm ?? "").trim() || "버스 정류장";
@@ -25,74 +27,19 @@ function createBusStopPopup(name, stop) {
   return content;
 }
 
-function addClusteredBusStops(layer, stops, map, clusterRadius) {
-  const entries = stops.flatMap((stop) => {
-    const coordinates = getCoordinates(stop);
-    return coordinates ? [{ stop, coordinates, name: getBusStopName(stop) }] : [];
-  });
-  const clusterLayer = L.layerGroup().addTo(layer);
-
-  const render = () => {
-    if (!map || !map.getContainer()) return;
-    clusterLayer.clearLayers();
-    const buckets = new Map();
-    const zoom = map.getZoom();
-    const cellSize = Math.max(28, clusterRadius * (zoom < 13 ? 1.6 : 1));
-    for (const entry of entries) {
-      const pixel = map.project(entry.coordinates, zoom);
-      const key = `${Math.floor(pixel.x / cellSize)}:${Math.floor(pixel.y / cellSize)}`;
-      const bucket = buckets.get(key) ?? [];
-      bucket.push(entry);
-      buckets.set(key, bucket);
-    }
-
-    for (const group of buckets.values()) {
-      if (group.length > 1) {
-        const bounds = L.latLngBounds(group.map((entry) => entry.coordinates));
-        const marker = L.circleMarker(bounds.getCenter(), {
-          radius: 9, color: "#fff", weight: 1.5, fillColor: "#2878b5", fillOpacity: 0.5,
-        });
-        marker.bindTooltip(`${group.length.toLocaleString("ko-KR")}\uAC1C \uBC84\uC2A4 \uC815\uB958\uC7A5`);
-        marker.on("click", () => map.fitBounds(bounds, { maxZoom: Math.min(map.getMaxZoom(), map.getZoom() + 2), padding: [24, 24] }));
-        marker.addTo(clusterLayer);
-        continue;
-      }
-
-      const [{ stop, coordinates, name }] = group;
-      const marker = L.circleMarker(coordinates, {
-        radius: 6, baseRadius: 6, color: "#fff", weight: 1.5,
-        fillColor: "#2878b5", fillOpacity: 0.5, interactive: true,
-      });
-      marker.bindTooltip(name, { direction: "top", sticky: true });
-      marker.bindPopup(() => createBusStopPopup(name, stop));
-      marker.addTo(clusterLayer);
-    }
-  };
-
-  render();
-  map.on("zoomend", render);
-  clusterLayer.once("remove", () => map.off("zoomend", render));
-  return entries.map((entry) => entry.coordinates);
-}
-
-export function addBusStopMarkers(layer, stops, renderer, { showTooltip = true, map = null, clusterRadius = 46 } = {}) {
-  if (map) return addClusteredBusStops(layer, stops, map, clusterRadius);
-
-  const points = [];
+export function addBusStopMarkers(layer, stops) {
+  const markers = [];
   for (const stop of stops) {
     const coordinates = getCoordinates(stop);
     if (!coordinates) continue;
     const name = getBusStopName(stop);
-    const marker = L.circleMarker(coordinates, {
-      renderer, radius: 6, baseRadius: 6, interactive: true,
-      color: "#fff", weight: 1.5, fillColor: "#2878b5", fillOpacity: 0.5,
-    });
-    marker.bindPopup(() => createBusStopPopup(name, stop));
-    if (showTooltip) marker.bindTooltip(name, { direction: "top", sticky: true });
-    marker.addTo(layer);
-    points.push(coordinates);
+    markers.push(createPointMarker(coordinates, {
+      kind: "bus", color: BUS_STOP_COLOR, name,
+      popup: () => createBusStopPopup(name, stop),
+    }));
   }
-  return points;
+  createClusteredPoints(markers).addTo(layer);
+  return markers.map((marker) => [marker.getLatLng().lat, marker.getLatLng().lng]);
 }
 
 export function setBusStopHoverLocations(hoverManager, stops) {

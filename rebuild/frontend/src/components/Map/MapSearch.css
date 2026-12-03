@@ -1,0 +1,19 @@
+.map-search { position: absolute; z-index: 800; right: 62px; bottom: 26px; width: min(340px, calc(100% - 74px)); color: #17334d; text-align: left; }
+.map-search__form { display: flex; height: 42px; overflow: hidden; border: 1px solid #cadbea; border-radius: 8px; background: #fff; box-shadow: 0 2px 8px rgb(23 51 77 / 16%); }
+.map-search__form:focus-within { outline: 2px solid #0076ba; outline-offset: 2px; }
+.map-search__form input { min-width: 0; width: 100%; padding: 0 12px; border: 0; outline: 0; background: transparent; color: #17334d; font: inherit; font-size: 13px; }
+.map-search__form input::placeholder { color: #718399; }
+.map-search__form button { display: grid; place-items: center; flex: 0 0 40px; padding: 0; border: 0; border-left: 1px solid #edf1f6; background: #fff; color: #0068a9; }
+.map-search__form button:hover:not(:disabled) { background: #edf5fc; }
+.map-search__form button:disabled { color: #91a3b4; cursor: progress; }
+.map-search__form svg { width: 20px; height: 20px; }
+.map-search__panel { position: absolute; right: 0; bottom: calc(100% + 8px); left: 0; overflow: hidden; border: 1px solid #dce5ed; border-radius: 8px; background: #fff; box-shadow: 0 4px 16px rgb(23 51 77 / 16%); }
+.map-search__panel > p { margin: 0; padding: 14px 12px; font-size: 12px; line-height: 1.5; }
+.map-search__panel ul { max-height: 220px; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.map-search__panel li + li { border-top: 1px solid #edf1f6; }
+.map-search__panel li button { display: flex; flex-direction: column; gap: 4px; width: 100%; padding: 10px 12px; border: 0; background: #fff; text-align: left; font: inherit; }
+.map-search__panel li button:hover { background: #edf5fc; }
+.map-search__panel strong { color: #17334d; font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
+.map-search__panel li span { color: #718399; font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
+.map-search button:focus-visible, .map-search a:focus-visible { outline: 2px solid #0076ba; outline-offset: -3px; }
+.map-search__source { display: block; padding: 7px 12px; border-top: 1px solid #edf1f6; color: #718399; font-size: 10px; text-align: right; }
