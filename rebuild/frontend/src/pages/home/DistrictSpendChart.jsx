@@ -3,7 +3,8 @@ function formatTenThousandWon(value) {
 }
 
 export default function DistrictSpendChart({ data }) {
-  const maximum = Math.max(1, ...data.map((row) => row.value));
+  const leaders = data.slice(0, 3);
+  const remaining = data.slice(3);
   return (
     <section className="dashboard-panel dashboard-panel--districts">
       <div className="dashboard-panel__heading">
@@ -14,18 +15,28 @@ export default function DistrictSpendChart({ data }) {
         <span>{"\uB2E8\uC704: \uB9CC\uC6D0"}</span>
       </div>
       {data.length ? (
-        <ol className="dashboard-bar-list">
-          {data.map((row, index) => (
-            <li key={row.name}>
-              <span className="dashboard-bar-list__rank">{index + 1}{"\uC704"}</span>
-              <span className="dashboard-bar-list__name">{row.name}</span>
-              <span className="dashboard-bar-list__track">
-                <i style={{ width: `${Math.max(2, (row.value / maximum) * 100)}%` }} />
-              </span>
-              <b>{formatTenThousandWon(row.value)}</b>
-            </li>
-          ))}
-        </ol>
+        <>
+          <div className="dashboard-district-leaders" aria-label="소비 상위 3개 구·군">
+            {leaders.map((row, index) => (
+              <article className={`dashboard-district-leader dashboard-district-leader--${index + 1}`} key={row.name}>
+                <span>{index + 1}{"\uC704"}</span>
+                <strong>{row.name}</strong>
+                <b>{formatTenThousandWon(row.value)}<small>만원</small></b>
+              </article>
+            ))}
+          </div>
+          {remaining.length > 0 && (
+            <ol className="dashboard-district-ranking" start="4" aria-label="그 외 구·군 소비 순위">
+              {remaining.map((row, index) => (
+                <li key={row.name}>
+                  <span>{index + 4}위</span>
+                  <strong>{row.name}</strong>
+                  <b>{formatTenThousandWon(row.value)}</b>
+                </li>
+              ))}
+            </ol>
+          )}
+        </>
       ) : <p className="dashboard-card__empty">{"\uD45C\uC2DC\uD560 \uB370\uC774\uD130\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4."}</p>}
     </section>
   );

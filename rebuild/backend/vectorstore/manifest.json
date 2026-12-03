@@ -1,0 +1,6 @@
+{
+  "version": 2,
+  "sha256": "7edd7cc314cd0d696c98959b94386780940632a7dd7aba3bdd144cf927023c70",
+  "model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+  "documents": 253
+}

@@ -70,6 +70,18 @@
   gap: clamp(6px, 2cqi, 12px);
   padding: clamp(12px, 4cqi, 20px);
 }
+.dashboard-card--visitors {
+  border-color: #cfe8f5;
+  background: linear-gradient(145deg, #f0faff, #e3f5fc);
+}
+.dashboard-card--countries {
+  border-color: #e2d9f4;
+  background: linear-gradient(145deg, #fbf8ff, #f3edfc);
+}
+.dashboard-card--spend {
+  border-color: #ccebdd;
+  background: linear-gradient(145deg, #f2fcf7, #e5f7ef);
+}
 .dashboard-card__eyebrow {
   margin: 0;
   color: #536b82;
@@ -211,8 +223,8 @@
 }
 .dashboard-main-panels {
   display: grid;
-  align-content: start;
-  grid-template-rows: auto auto;
+  align-content: stretch;
+  grid-template-rows: auto minmax(0, 1fr);
   gap: 10px;
 }
 .dashboard-panel {
@@ -221,6 +233,8 @@
 .dashboard-panel--industries {
   min-height: 0;
   padding: 12px;
+  border-color: #f0dfc5;
+  background: linear-gradient(145deg, #fffdf8, #fff7e9);
 }
 .dashboard-panel--industries .dashboard-panel__heading h2 {
   font-size: 14px;
@@ -259,9 +273,14 @@
 .dashboard-panel--trend {
   max-height: 300px;
   padding-bottom: 5px;
+  border-color: #cfe2f7;
+  background: linear-gradient(145deg, #f8fbff, #eef6ff);
 }
 .dashboard-panel--trend > section {
   overflow: hidden;
+}
+.dashboard-panel--trend .dashboard-kicker {
+  color: #3476bd;
 }
 .dashboard-bar-list {
   display: grid;
@@ -300,6 +319,108 @@
 .dashboard-bar-list li b {
   text-align: right;
   font-size: 11px;
+}
+.dashboard-district-leaders {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 14px 0 12px;
+}
+.dashboard-district-leader {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid #b8ddca;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #f7fffa, #e5f5eb);
+}
+.dashboard-district-leader > span {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border-radius: 50%;
+  background: #d8eee1;
+  color: #26734f;
+  font-size: 10px;
+  font-weight: 800;
+}
+.dashboard-district-leader--1 > span {
+  background: #318261;
+  color: #fff;
+}
+.dashboard-district-leader strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.dashboard-district-leader b {
+  grid-column: 2;
+  color: #175c3d;
+  font-size: 18px;
+  letter-spacing: -0.03em;
+}
+.dashboard-district-leader small {
+  margin-left: 3px;
+  color: #71859a;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.dashboard-district-ranking {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 22px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.dashboard-district-ranking li {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 27px;
+  border-top: 1px solid #edf1f6;
+  font-size: 11px;
+}
+.dashboard-district-ranking li > span {
+  color: #8291a0;
+}
+.dashboard-district-ranking li strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.dashboard-district-ranking li b {
+  font-size: 11px;
+}
+.dashboard-panel--districts {
+  border-color: #afd5bf;
+  background: linear-gradient(145deg, #f5fff9, #eaf7ef);
+}
+.dashboard-panel--districts .dashboard-kicker {
+  color: #26734f;
+}
+.dashboard-panel--districts .dashboard-panel__heading h2 {
+  color: #174d35;
+}
+.dashboard-panel--districts .dashboard-panel__heading > span {
+  color: #527965;
+}
+.dashboard-district-ranking li {
+  border-color: #d6eade;
+}
+.dashboard-district-ranking li > span {
+  color: #57816a;
+}
+.dashboard-district-ranking li b {
+  color: #245b3e;
 }
 .dashboard-card__empty {
   margin: 14px 0;
@@ -347,6 +468,27 @@
   .dashboard-bar-list li {
     grid-template-columns: 28px 66px minmax(40px, 1fr) 46px;
     gap: 6px;
+  }
+  .dashboard-district-leaders {
+    gap: 6px;
+  }
+  .dashboard-district-leader {
+    grid-template-columns: 1fr;
+    justify-items: start;
+    gap: 5px;
+    padding: 9px;
+  }
+  .dashboard-district-leader b {
+    grid-column: 1;
+    font-size: 15px;
+  }
+  .dashboard-district-ranking {
+    column-gap: 12px;
+  }
+  .dashboard-district-ranking li {
+    grid-template-columns: 25px minmax(0, 1fr) auto;
+    gap: 4px;
+    font-size: 10px;
   }
   .dashboard-panel {
     padding: 14px 12px;
