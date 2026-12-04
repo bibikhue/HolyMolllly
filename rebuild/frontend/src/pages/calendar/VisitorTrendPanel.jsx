@@ -64,11 +64,28 @@ export default function VisitorTrendPanel() {
   const months = useMemo(() => Array.from({ length: 12 }, (_, index) => String(index + 1).padStart(2, "0")), []);
   const rows = monthlyResult?.key === queryKey ? monthlyResult.rows : [];
   const monthlyValues = months.map((month) => {
-    const yearlyValues = rows
+    const yearlyValues = new Map(rows
       .filter((row) => row.base_ym.slice(-2) === month && row.tourist_cnt != null)
-      .map((row) => Number(row.tourist_cnt))
-      .filter(Number.isFinite);
-    return { month, value: average(yearlyValues) };
+      .map((row) => [row.base_ym.slice(0, 4), Number(row.tourist_cnt)])
+      .filter(([, count]) => Number.isFinite(count)));
+    const comparableYears = [...yearlyValues.keys()]
+      .filter((year) => yearlyValues.has(String(Number(year) - 1)))
+      .sort((left, right) => Number(right) - Number(left));
+    const comparisonYear = comparableYears[0];
+    const currentCount = comparisonYear ? yearlyValues.get(comparisonYear) : null;
+    const previousCount = comparisonYear ? yearlyValues.get(String(Number(comparisonYear) - 1)) : null;
+    const deviation = Number.isFinite(currentCount) && Number.isFinite(previousCount)
+      ? currentCount - previousCount
+      : null;
+    const deviationPercent = Number.isFinite(deviation) && previousCount !== 0
+      ? (deviation / previousCount) * 100
+      : null;
+    return {
+      month,
+      value: average([...yearlyValues.values()]),
+      deviation,
+      deviationPercent,
+    };
   });
   const overallAverage = average(monthlyValues.map(({ value }) => value).filter(Number.isFinite));
   const loading = !countryFailure && (!countryList || (countryCode && startMonth && endMonth && monthlyResult?.key !== queryKey && monthlyFailure?.key !== queryKey));
@@ -77,7 +94,10 @@ export default function VisitorTrendPanel() {
   return (
     <aside className="calendar-visitors" aria-labelledby="calendar-visitors-title" aria-busy={loading}>
       <header className="calendar-visitors__header">
-        <div><p>DB 월별 방문객 통계</p><h2 id="calendar-visitors-title">성수기·비수기 달력</h2></div>
+        <div>
+          <h2 id="calendar-visitors-title">성수기·비수기 달력</h2>
+          <small className="calendar-visitors__subtitle">전체 연도 월평균</small>
+        </div>
       </header>
       <div className="calendar-visitors__filters">
         <label>국가
@@ -94,23 +114,40 @@ export default function VisitorTrendPanel() {
             <span>{countryData?.country_nm || "선택 국가"} · {startMonth.slice(0, 4)}~{endMonth.slice(0, 4)}년</span>
             <strong>12개월 평균 {formatVisitors(overallAverage)}</strong>
           </div>
-          <p className="calendar-visitors__guide">각 달의 전체 연도 평균을 12개월 평균과 비교합니다.</p>
           <div className="visitor-month-grid">
-            {monthlyValues.map(({ month, value }) => {
-              const deviation = Number.isFinite(value) && Number.isFinite(overallAverage) ? value - overallAverage : null;
-              const deviationPercent = Number.isFinite(deviation) && overallAverage !== 0 ? (deviation / overallAverage) * 100 : null;
-              const trend = !Number.isFinite(value) || !Number.isFinite(overallAverage)
+            {monthlyValues.map(({ month, value, deviation, deviationPercent }) => {
+              const trend = !Number.isFinite(deviation)
                 ? "missing"
-                : value > overallAverage ? "up" : value < overallAverage ? "down" : "equal";
-              const arrow = { up: "↗", down: "↘", equal: "→", missing: "—" }[trend];
+                : deviation > 0 ? "up" : deviation < 0 ? "down" : "equal";
               return (
                 <div className={`visitor-month visitor-month--${trend}`} key={month}>
                   <span className="visitor-month__label">{monthLabel(month)}</span>
-                  <span className="visitor-month__trend" aria-label={trend}>{arrow}</span>
-                  <strong>{formatVisitors(value)}</strong>
-                  <span className="visitor-month__median">
-                    <span>편차 {formatVisitors(deviation, { signed: true })}</span>
-                    <span>({Number.isFinite(deviationPercent) ? `${deviationPercent > 0 ? "+" : ""}${deviationPercent.toFixed(1)}%` : "—"})</span>
+                  <div className="visitor-month__value">
+                    <span className="visitor-month__trend" aria-label={trend}>
+                      {trend === "up" ? (
+                        <svg viewBox="0 0 32 32" aria-hidden="true">
+                          <path d="M2 30 9 20" strokeWidth="6" />
+                          <path d="M9 20 18 23" strokeWidth="4.2" />
+                          <path d="M18 23 30 11" strokeWidth="3" />
+                          <path d="M22 11 30 11 30 19" strokeWidth="1.6" />
+                        </svg>
+                      ) : trend === "down" ? (
+                        <svg viewBox="0 0 32 32" aria-hidden="true">
+                          <path d="M2 2 9 12" strokeWidth="6" />
+                          <path d="M9 12 18 9" strokeWidth="4.2" />
+                          <path d="M18 9 30 21" strokeWidth="3" />
+                          <path d="M22 21 30 21 30 13" strokeWidth="1.6" />
+                        </svg>
+                      ) : trend === "equal" ? "→" : "—"}
+                    </span>
+                    <span className="visitor-month__average">
+                      <strong>{formatVisitors(value)}</strong>
+                      <small className="visitor-month__percent">전년 대비 {Number.isFinite(deviationPercent) ? `${deviationPercent > 0 ? "+" : ""}${deviationPercent.toFixed(1)}%` : "—"}</small>
+                    </span>
+                  </div>
+                  <span className="visitor-month__deviation">
+                    <span>편차</span>
+                    <span>{formatVisitors(deviation, { signed: true })}</span>
                   </span>
                 </div>
               );
