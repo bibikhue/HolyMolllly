@@ -20,6 +20,13 @@ export const messages = `부산 관광 나침반|Busan Tourism Compass|釜山観
 관광지 및 체험형 시설|Attractions & Experiences|観光スポット・体験施設|景点与体验设施|景點與體驗設施
 추천 코스|Suggested Itineraries|おすすめコース|推荐路线|推薦路線
 부산 테마 코스 찾기|Find a Busan themed course|釜山のテーマ別コースを探す|查找釜山主题路线|查找釜山主題路線
+지하철역과 가까운 숙박시설을 지도에서 확인합니다.|Find accommodations near subway stations on the map.|地下鉄駅に近い宿泊施設を地図で確認できます。|在地图上查看地铁站附近的住宿设施。|在地圖上查看捷運站附近的住宿設施。
+부산의 관광지와 체험시설 위치를 지도에서 확인합니다.|View attractions and experiences in Busan on the map.|釜山の観光スポットや体験施設の場所を地図で確認できます。|在地图上查看釜山景点和体验设施的位置。|在地圖上查看釜山景點與體驗設施的位置。
+여행 테마와 구군을 골라 부산 코스를 찾아봅니다.|Choose a trip theme and district to find a Busan itinerary.|旅行テーマと区を選んで釜山のコースを探します。|选择旅行主题和地区，查找釜山路线。|選擇旅遊主題與行政區，尋找釜山路線。
+출발지와 방문 장소, 시간을 넣어 일정을 짭니다.|Enter your starting point, places, and times to plan your trip.|出発地、訪問先、時刻を入力して旅程を作成します。|输入出发地、游览地点和时间来安排日程。|輸入出發地、造訪地點與時間來安排行程。
+구군과 여행 테마를 골라 부산 여행 코스를 찾아봅니다.|Choose a district and travel theme to find Busan itineraries.|区と旅行テーマを選んで釜山旅行のコースを探します。|选择地区与旅行主题，查找釜山旅行路线。|選擇地區與旅遊主題，尋找釜山旅行路線。
+여행 날짜와 장소를 입력해 대중교통 일정을 계산합니다.|Enter travel dates and places to plan a public transit itinerary.|旅行日と場所を入力して公共交通の旅程を計算します。|输入旅行日期和地点，规划公共交通行程。|輸入旅遊日期與地點，規劃大眾運輸行程。
+관광 일정 기능|Travel planning tools|旅行プラン機能|旅行规划功能|旅遊規劃功能
 구군과 여행 테마를 고르고 원하는 여행 방식을 적어 보세요.|Choose a district and theme, then describe your travel style.|地区とテーマを選び、希望する旅のスタイルを入力してください。|选择地区和主题，再描述您的旅行方式。|選擇地區與主題，再描述您的旅行方式。
 구군|District|地区|地区|地區
 전체 구군|All districts|すべての地区|所有地区|所有地區

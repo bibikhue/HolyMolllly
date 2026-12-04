@@ -13,6 +13,8 @@ import {
 } from "./subwayData.js";
 
 export function createRouteLayers(features, routes) {
+  let selectedStationRadius = null;
+  let selectedStationMarker = null;
   return new Map(routes.map((route) => {
     const lines = L.geoJSON({ type: "FeatureCollection",
       features: features.filter((feature) => getRouteId(feature) === route.id && isLineFeature(feature)),
@@ -31,11 +33,34 @@ export function createRouteLayers(features, routes) {
         const [longitude, latitude] = feature.geometry.coordinates;
         const stationName = getStationName(feature);
         const name = `${stationName.endsWith("역") ? stationName : `${stationName}역`} · ${route.name}`;
-        return createPointMarker([latitude, longitude], { kind: "train", color: route.color, name,
+        const marker = createPointMarker([latitude, longitude], { kind: "train", color: route.color, name,
           popup: () => { const node = document.createElement("span"); node.textContent = name; return node; },
         });
+        marker.on("popupclose", () => {
+          if (selectedStationMarker !== marker) return;
+          selectedStationRadius?.remove();
+          selectedStationRadius = null;
+          selectedStationMarker = null;
+        });
+        return marker;
       });
-    return [route.id, L.featureGroup([lines, createClusteredPoints(stations)])];
+    const stationMarkers = createClusteredPoints(stations, {
+      zoomOnPointClick: false,
+      onPointClick: (marker, map) => {
+        selectedStationRadius?.remove();
+        selectedStationMarker = marker;
+        selectedStationRadius = L.circle(marker.getLatLng(), {
+          radius: 300,
+          color: marker.options.mapColor,
+          weight: 2,
+          fillColor: marker.options.mapColor,
+          fillOpacity: 0.12,
+          interactive: false,
+        }).addTo(map);
+        selectedStationRadius.bringToFront();
+      },
+    });
+    return [route.id, L.featureGroup([lines, stationMarkers])];
   }));
 }
 

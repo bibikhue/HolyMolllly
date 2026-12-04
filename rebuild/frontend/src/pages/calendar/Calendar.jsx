@@ -6,6 +6,7 @@ import VisitorTrendPanel from "./VisitorTrendPanel";
 import "./Calendar.css";
 
 const EMPTY_EVENTS = [];
+const EVENTS_PER_PAGE = 6;
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
 const dateKey = (year, month, day) => `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 const todayKey = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Seoul" }).format(new Date());
@@ -29,6 +30,7 @@ export default function Calendar() {
   const [year, month] = today.split("-").map(Number);
   const [visibleMonth, setVisibleMonth] = useState({ year, month });
   const [selectedDate, setSelectedDate] = useState(today);
+  const [eventPage, setEventPage] = useState(1);
   const [enabledCategories, setEnabledCategories] = useState(() => CATEGORIES.map(({ id }) => id));
   const [result, setResult] = useState(null);
   const [failure, setFailure] = useState(null);
@@ -60,20 +62,28 @@ export default function Calendar() {
     () => visibleEvents.filter((event) => event.start_date <= selectedDate && event.end_date >= selectedDate),
     [visibleEvents, selectedDate],
   );
+  const eventPageCount = Math.ceil(selectedEvents.length / EVENTS_PER_PAGE);
+  const pageEvents = selectedEvents.slice((eventPage - 1) * EVENTS_PER_PAGE, eventPage * EVENTS_PER_PAGE);
   const firstWeekday = new Date(visibleMonth.year, visibleMonth.month - 1, 1).getDay();
   const daysInMonth = new Date(visibleMonth.year, visibleMonth.month, 0).getDate();
   const cells = Math.ceil((firstWeekday + daysInMonth) / 7) * 7;
 
   const toggleCategory = (category) => {
+    setEventPage(1);
     setEnabledCategories((current) => current.includes(category)
       ? current.filter((item) => item !== category)
       : [...current, category]);
   };
 
+  const selectDate = (date) => {
+    setSelectedDate(date);
+    setEventPage(1);
+  };
+
   const changeMonth = (amount) => {
     const next = shiftMonth(visibleMonth.year, visibleMonth.month, amount);
     setVisibleMonth(next);
-    setSelectedDate(dateKey(next.year, next.month, 1));
+    selectDate(dateKey(next.year, next.month, 1));
   };
 
   const eventCountByDate = new Map();
@@ -102,7 +112,7 @@ export default function Calendar() {
             <button type="button" aria-label="이전 달" onClick={() => changeMonth(-1)}>‹</button>
             <h2>{formatMonth(visibleMonth.year, visibleMonth.month)}</h2>
             <button type="button" aria-label="다음 달" onClick={() => changeMonth(1)}>›</button>
-            <button type="button" className="calendar-toolbar__today" onClick={() => { setVisibleMonth({ year, month }); setSelectedDate(today); }}>오늘</button>
+            <button type="button" className="calendar-toolbar__today" onClick={() => { setVisibleMonth({ year, month }); selectDate(today); }}>오늘</button>
           </div>
           <fieldset className="calendar-filters" aria-label="일정 종류 필터">
             {CATEGORIES.map((category) => (
@@ -124,7 +134,7 @@ export default function Calendar() {
             return (
               <button type="button" role="gridcell" aria-pressed={date === selectedDate} aria-current={date === today ? "date" : undefined}
                 className={`calendar-grid__day ${index % 7 === 0 ? "is-sunday" : index % 7 === 6 ? "is-saturday" : ""} ${date === selectedDate ? "is-selected" : ""} ${date === today ? "is-today" : ""}`}
-                key={date} onClick={() => setSelectedDate(date)}>
+                key={date} onClick={() => selectDate(date)}>
                 <span>{day}</span>
                 {count > 0 && <span className="calendar-grid__event-count">일정 {count}건</span>}
               </button>
@@ -134,18 +144,27 @@ export default function Calendar() {
         <div className="calendar-agenda" aria-live="polite">
           <div className="calendar-agenda__heading"><h2>{formatDate(selectedDate)}</h2><span>{selectedEvents.length}건</span></div>
           {loading ? <LoadingSpinner label="일정을 불러오는 중입니다." /> : error ? <p className="calendar-agenda__message" role="alert">{error}</p> : selectedEvents.length === 0 ? <p className="calendar-agenda__message">선택한 날짜에 등록된 일정이 없습니다.</p> : (
-            <ul className="calendar-event-list">
-              {selectedEvents.map((event, index) => {
-                const category = CATEGORIES.find(({ id }) => id === event.category);
-                return <li className="calendar-event" key={`${event.event_id}-${event.start_date}-${index}`} style={{ "--event-color": category?.color }}>
-                  <span className="calendar-event__category">{category?.label || event.event_type_nm}</span>
-                  <strong>{event.event_nm}</strong>
-                  <span>{event.start_date === event.end_date ? event.start_date : `${event.start_date} ~ ${event.end_date}`}</span>
-                  {event.event_time && <span>{event.event_time}</span>}
-                  {event.place_nm && <span>{event.place_nm}</span>}
-                </li>;
-              })}
-            </ul>
+            <>
+              <ul className="calendar-event-list">
+                {pageEvents.map((event, index) => {
+                  const category = CATEGORIES.find(({ id }) => id === event.category);
+                  return <li className="calendar-event" key={`${event.event_id}-${event.start_date}-${index}`} style={{ "--event-color": category?.color }}>
+                    <span className="calendar-event__category">{category?.label || event.event_type_nm}</span>
+                    <strong>{event.event_nm}</strong>
+                    <span>{event.start_date === event.end_date ? event.start_date : `${event.start_date} ~ ${event.end_date}`}</span>
+                    {event.event_time && <span>{event.event_time}</span>}
+                    {event.place_nm && <span>{event.place_nm}</span>}
+                  </li>;
+                })}
+              </ul>
+              {eventPageCount > 1 && (
+                <nav className="calendar-agenda__pagination" aria-label="선택한 날짜 행사 페이지">
+                  <button type="button" onClick={() => setEventPage((current) => Math.max(1, current - 1))} disabled={eventPage === 1}>이전</button>
+                  <span aria-live="polite">{eventPage} / {eventPageCount}페이지</span>
+                  <button type="button" onClick={() => setEventPage((current) => Math.min(eventPageCount, current + 1))} disabled={eventPage === eventPageCount}>다음</button>
+                </nav>
+              )}
+            </>
           )}
         </div>
       </section>

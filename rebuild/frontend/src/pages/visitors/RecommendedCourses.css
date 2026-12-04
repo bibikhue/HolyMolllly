@@ -35,6 +35,49 @@
   line-height: 1.7;
 }
 
+.recommended-courses-workspace {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.recommended-courses-workspace__content {
+  min-width: 0;
+}
+
+.recommended-courses-tabs {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  margin: 0;
+  border-left: 1px solid #dce5ed;
+}
+
+.recommended-courses-tabs a {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  margin-left: -1px;
+  padding: 10px 14px;
+  border-left: 3px solid transparent;
+  color: #617487;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.45;
+  text-decoration: none;
+}
+
+.recommended-courses-tabs a:hover,
+.recommended-courses-tabs a:focus-visible {
+  color: #176da5;
+}
+
+.recommended-courses-tabs a[aria-current="page"] {
+  border-left-color: #176da5;
+  color: #176da5;
+}
+
 .course-search {
   padding: clamp(18px, 3vw, 28px);
   border: 1px solid #e1e9f0;
@@ -843,6 +886,16 @@
   .recommended-courses-page {
     width: min(100% - 24px, 1050px);
     padding: 28px 0 48px;
+  }
+
+  .recommended-courses-workspace {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .recommended-courses-tabs a {
+    min-height: 44px;
+    font-size: 13px;
   }
 
   .course-search__filters {

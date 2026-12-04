@@ -34,7 +34,7 @@ export function createPointMarker(latlng, { kind, color, name, popup }) {
   return marker;
 }
 
-export function createClusteredPoints(markers) {
+export function createClusteredPoints(markers, { onPointClick, zoomOnPointClick = true } = {}) {
   const points = markers.map((marker, id) => ({ id, marker, latlng: marker.getLatLng(),
     kind: marker.options.mapKind, color: marker.options.mapColor }));
   let frame;
@@ -57,7 +57,8 @@ export function createClusteredPoints(markers) {
   const group = new Group();
   for (const marker of markers) marker.on("click", () => {
     if (!activeMap) return;
-    activeMap.setView(marker.getLatLng(), Math.max(activeMap.getZoom(), 18));
+    if (zoomOnPointClick) activeMap.setView(marker.getLatLng(), Math.max(activeMap.getZoom(), 18));
+    onPointClick?.(marker, activeMap);
     marker.openPopup();
   });
   function render() {

@@ -19,5 +19,7 @@ export const PATHS = {
   VISITORS_STAYS: "/visitors/accommodations",
   VISITORS_ATTRACTIONS: "/visitors/attractions",
   VISITORS_RECOMMENDED_COURSES: "/visitors/recommended-courses",
+  VISITORS_THEME_COURSES: "/visitors/recommended-courses?tab=theme",
+  VISITORS_TRANSIT_PLANNER: "/visitors/recommended-courses?tab=transit",
   CALENDAR: "/calendar",
 };

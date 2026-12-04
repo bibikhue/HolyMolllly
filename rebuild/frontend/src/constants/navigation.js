@@ -44,7 +44,8 @@ export const HEADER_LIST = [
     children: [
       { name: "교통이 편리한 숙박시설", link: PATHS.VISITORS_STAYS },
       { name: "관광지 및 체험형 시설", link: PATHS.VISITORS_ATTRACTIONS },
-      { name: "추천 코스", link: PATHS.VISITORS_RECOMMENDED_COURSES },
+      { name: "부산 테마 코스 찾기", link: PATHS.VISITORS_THEME_COURSES },
+      { name: "대중교통으로 일정 짜기", link: PATHS.VISITORS_TRANSIT_PLANNER },
     ],
   },
   { name: "통합 캘린더", link: PATHS.CALENDAR },

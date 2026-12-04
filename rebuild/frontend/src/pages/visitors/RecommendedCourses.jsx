@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { publicApi } from "../../apis/request.js";
+import { PATHS } from "../../constants/paths";
 import "./RecommendedCourses.css";
 
 function getRequestError(error, fallback) {
@@ -77,6 +79,8 @@ function CoursePlaceCard({ courseId, place, index, t }) {
 
 function VisitorsRecommendedCourses() {
   const { t, i18n } = useTranslation();
+  const [searchParams] = useSearchParams();
+  const isTransitTab = searchParams.get("tab") === "transit";
   const [options, setOptions] = useState({ districts: [], themes: [] });
   const [district, setDistrict] = useState("");
   const [theme, setTheme] = useState("");
@@ -262,12 +266,20 @@ function VisitorsRecommendedCourses() {
   return (
     <main className="recommended-courses-page">
       <header className="recommended-courses-page__intro">
-        <p className="recommended-courses-page__eyebrow">BUSAN THEMED TRIPS</p>
-        <h1>{t("부산 테마 코스 찾기")}</h1>
-        <p>{t("구군과 여행 테마를 고르고 원하는 여행 방식을 적어 보세요.")}</p>
+        <p className="recommended-courses-page__eyebrow">{isTransitTab ? "BUSAN TRANSIT PLANNER" : "BUSAN THEMED TRIPS"}</p>
+        <h1>{t(isTransitTab ? "대중교통으로 일정 짜기" : "부산 테마 코스 찾기")}</h1>
+        <p>{t(isTransitTab ? "지하철 운행 시각을 사용하고, 역과 장소 사이 도보 시간은 거리별 추정값을 적용합니다." : "구군과 여행 테마를 고르고 원하는 여행 방식을 적어 보세요.")}</p>
       </header>
 
-      <form className="course-search" onSubmit={handleSubmit}>
+      <div className="recommended-courses-workspace">
+        <nav className="recommended-courses-tabs" aria-label={t("관광 일정 기능")}>
+          <Link to={PATHS.VISITORS_THEME_COURSES} aria-current={!isTransitTab ? "page" : undefined}>{t("부산 테마 코스 찾기")}</Link>
+          <Link to={PATHS.VISITORS_TRANSIT_PLANNER} aria-current={isTransitTab ? "page" : undefined}>{t("대중교통으로 일정 짜기")}</Link>
+        </nav>
+
+        <div className="recommended-courses-workspace__content">
+
+      <form className="course-search" onSubmit={handleSubmit} hidden={isTransitTab}>
         <div className="course-search__filters">
           <label>
             <span>{t("구군")}</span>
@@ -340,7 +352,7 @@ function VisitorsRecommendedCourses() {
         </button>
       </form>
 
-      <section className="itinerary-builder" aria-labelledby="itinerary-builder-title">
+      <section className="itinerary-builder" aria-labelledby="itinerary-builder-title" hidden={!isTransitTab}>
         <div className="itinerary-builder__heading">
           <div>
             <p className="recommended-courses-page__eyebrow">{t("BUSAN TRANSIT PLANNER")}</p>
@@ -427,10 +439,9 @@ function VisitorsRecommendedCourses() {
           {planning ? t("일정 계산 중…") : t("대중교통 일정 계산")}
         </button>
         {planningError && <p className="course-search__error" role="alert">{planningError}</p>}
-        <p className="itinerary-attribution">{t("주소 위치 검색: OpenStreetMap contributors")}</p>
       </section>
 
-      {activeResults === "courses" && courses.length > 0 && (
+      {!isTransitTab && activeResults === "courses" && courses.length > 0 && (
         <section className="course-results" aria-live="polite">
           <div className="course-results__heading">
             <div>
@@ -475,7 +486,7 @@ function VisitorsRecommendedCourses() {
         </section>
       )}
 
-      {activeResults === "itinerary" && itinerary && (
+      {isTransitTab && activeResults === "itinerary" && itinerary && (
         <section className="itinerary-results" aria-live="polite">
           <div className="itinerary-results__heading">
             <div>
@@ -547,11 +558,13 @@ function VisitorsRecommendedCourses() {
         </section>
       )}
 
-      {activeResults === "courses" && !searching && !error && hasSearched && courses.length === 0 && (
+      {!isTransitTab && activeResults === "courses" && !searching && !error && hasSearched && courses.length === 0 && (
         <p className="course-results__empty">
           {t("검색 조건에 맞는 코스를 찾지 못했습니다. 구군이나 테마를 넓혀 다시 검색해 보세요.")}
         </p>
       )}
+        </div>
+      </div>
     </main>
   );
 }
