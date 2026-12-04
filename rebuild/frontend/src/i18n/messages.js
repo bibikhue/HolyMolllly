@@ -240,6 +240,8 @@ MICE 행사|MICE events|MICEイベント|MICE活动|MICE活動
 확인 필요|To be confirmed|要確認|待确认|待確認
 관광객 수 예측 시뮬레이션|Visitor Forecast Simulation|観光客数予測シミュレーション|游客数量预测模拟|旅客人數預測模擬
 화면 미리보기|Preview|プレビュー|界面预览|介面預覽
+크게 보기|Enlarge|拡大表示|放大查看|放大檢視
+미리보기 닫기|Close preview|プレビューを閉じる|关闭预览|關閉預覽
 예측 조건|Forecast settings|予測条件|预测条件|預測條件
 예측 기준|Forecast baseline|予測基準|预测基准|預測基準
 예측 모델|Forecast model|予測モデル|预测模型|預測模型
