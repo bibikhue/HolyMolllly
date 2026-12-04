@@ -8,12 +8,15 @@ export default function useLayerOpacity(mapInstance, layers, routeLayers, densit
     if (!map) return;
     let frame;
     const originals = originalStyles.current;
+    const applied = new WeakSet();
     const apply = (layer) => {
       if (!layer) return;
       if (layer.eachLayer) {
         layer.eachLayer(apply);
         return;
       }
+      if (applied.has(layer)) return;
+      applied.add(layer);
       if (!originals.has(layer)) originals.set(layer, {
         opacity: layer.options?.opacity ?? 1,
         fillOpacity: layer.options?.fillOpacity ?? 1,
@@ -33,10 +36,10 @@ export default function useLayerOpacity(mapInstance, layers, routeLayers, densit
     };
     update();
     // New bus clusters and toggled layers must inherit the current slider setting.
-    map.on("layeradd zoomend", scheduleUpdate);
+    map.on("layeradd", scheduleUpdate);
     return () => {
       cancelAnimationFrame(frame);
-      map.off("layeradd zoomend", scheduleUpdate);
+      map.off("layeradd", scheduleUpdate);
     };
   }, [mapInstance, layers, routeLayers, densityLayers, opacity]);
 }

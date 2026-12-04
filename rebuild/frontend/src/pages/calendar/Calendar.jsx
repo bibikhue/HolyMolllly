@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import LoadingSpinner from "../../components/LoadingSpinner";
+import PageHeading from "../../components/PageHeading";
 import { getCalendarEvents } from "./events";
 import { EVENT_CATEGORIES as CATEGORIES } from "./eventCategories.js";
 import VisitorTrendPanel from "./VisitorTrendPanel";
@@ -90,10 +91,7 @@ export default function Calendar() {
 
   return (
     <article className="calendar-page">
-      <header className="calendar-page__header">
-        <div><p>부산 행사 일정</p><h1>통합 캘린더</h1></div>
-        <span>{formatMonth(visibleMonth.year, visibleMonth.month)} 일정</span>
-      </header>
+      <PageHeading eyebrow="BUSAN EVENTS" title="통합 캘린더" />
 
       <div className="calendar-layout">
       <section className="calendar-card" aria-label="월간 행사 달력">

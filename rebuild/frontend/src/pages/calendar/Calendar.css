@@ -1,8 +1,4 @@
 .calendar-page { width: min(1240px, calc(100% - 40px)); margin: 34px auto 72px; color: #25364a; }
-.calendar-page__header { display: flex; align-items: end; justify-content: space-between; margin-bottom: 20px; }
-.calendar-page__header p { margin: 0 0 5px; color: #71839a; font-size: 13px; }
-.calendar-page__header h1 { margin: 0; font-size: clamp(24px, 3vw, 32px); }
-.calendar-page__header > span { color: #62758b; font-size: 14px; }
 .calendar-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(350px, 390px); align-items: start; gap: 18px; }
 .calendar-card { overflow: hidden; border: 1px solid #e0e8f0; border-radius: 16px; background: #fff; box-shadow: 0 8px 26px rgb(26 57 91 / 6%); }
 .calendar-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 18px 22px; border-bottom: 1px solid #e8edf3; }
@@ -61,7 +57,6 @@
 @media (max-width: 1050px) { .calendar-layout { grid-template-columns: minmax(0, 1fr); } .visitor-month-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (max-width: 700px) {
   .calendar-page { width: calc(100% - 24px); margin-top: 22px; }
-  .calendar-page__header { align-items: start; }
   .calendar-toolbar { align-items: flex-start; flex-direction: column; padding: 14px; }
   .calendar-toolbar__month { gap: 6px; }
   .calendar-toolbar__month h2 { min-width: 112px; font-size: 17px; }

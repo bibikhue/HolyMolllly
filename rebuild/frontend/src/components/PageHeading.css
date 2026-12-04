@@ -1,0 +1,18 @@
+.page-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+  margin-bottom: 24px;
+  text-align: left;
+}
+
+.page-heading__copy { min-width: 0; }
+.page-heading .page-heading__eyebrow { margin: 0; color: #247bc1; font-size: 12px; font-weight: 700; line-height: 1.5; letter-spacing: .12em; }
+.page-heading .page-heading__title { margin: 8px 0 0; color: #17334d; font-size: clamp(24px, 2.5vw, 32px); font-weight: 750; line-height: 1.3; letter-spacing: -.04em; }
+.page-heading .page-heading__description { margin: 10px 0 0; color: #617487; font-size: 15px; font-weight: 400; line-height: 1.7; }
+.page-heading__actions { flex-shrink: 0; color: #62758b; font-size: 14px; line-height: 1.7; }
+
+@media (max-width: 700px) {
+  .page-heading { align-items: flex-start; flex-direction: column; }
+}

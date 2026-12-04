@@ -3,7 +3,7 @@ import { PATHS } from "./paths";
 export const FOOTER_LIST = [
   { name: "FAQ", link: PATHS.FAQ },
   { name: "프로젝트 소개", link: PATHS.ABOUT },
-  { name: "분석 범위 안내", link: PATHS.ANALYSIS_SCOPE },
+  { name: "분석 범위", link: PATHS.ANALYSIS_SCOPE },
   { name: "데이터 출처·기준", link: PATHS.DATA_SOURCES },
 ];
 

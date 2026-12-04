@@ -46,7 +46,7 @@ export const messages = `부산 관광 나침반|Busan Tourism Compass|釜山観
 코스 정보 출처: 부산 테마 여행 CSV|Course source: Busan themed trip CSV|コース情報：釜山テーマ旅行CSV|路线来源：釜山主题旅行 CSV|路線來源：釜山主題旅行 CSV
 국가별 특성 유형화|Country Profiles|国別の特性分類|国家特征分类|國家特徵分類
 프로젝트 소개|About the Project|プロジェクト紹介|项目介绍|專案介紹
-분석 범위 안내|Analysis Scope|分析範囲のご案内|分析范围说明|分析範圍說明
+분석 범위|Analysis Scope|分析範囲|分析范围|分析範圍
 데이터 출처·기준|Sources & Definitions|データ出典・基準|数据来源与标准|資料來源與標準
 관련 사이트|Related Sites|関連サイト|相关网站|相關網站
 한국관광 데이터랩|Korea Tourism Data Lab|韓国観光データラボ|韩国旅游数据实验室|韓國觀光資料實驗室

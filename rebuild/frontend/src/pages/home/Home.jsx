@@ -20,14 +20,15 @@ export default function Home() {
           {dashboard.error}
         </p>
       )}
+      <p className="dashboard-loading-status" role="status">{dashboard.loading ? "관광 데이터를 불러오는 중입니다." : ""}</p>
       <div className="dashboard-layout" aria-busy={dashboard.loading}>
         <div className="dashboard-sidepanels">
           <DashboardSummary data={dashboard} />
-          <IndustrySpendSummary data={dashboard.industrySpend} month={dashboard.latestMonth} />
+          <IndustrySpendSummary data={dashboard.industrySpend} month={dashboard.latestMonth} loading={dashboard.loading} />
         </div>
         <div className="dashboard-main-panels">
           <MonthlyVisitorChart data={dashboard} />
-          <DistrictSpendChart data={dashboard.districtSpend} month={dashboard.latestMonth} />
+          <DistrictSpendChart data={dashboard.districtSpend} month={dashboard.latestMonth} loading={dashboard.loading} />
         </div>
       </div>
     </div>

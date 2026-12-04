@@ -32,6 +32,21 @@ footer .logo-text span {
   font-size: 13px;
 }
 
+.footer-links > ul > li {
+  display: flex;
+  align-items: center;
+}
+
+.footer-links > ul > li > a,
+.footer-sites > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  margin: 0;
+  padding: 0;
+  line-height: 20px;
+}
+
 .footer-sites {
   position: relative;
 }
