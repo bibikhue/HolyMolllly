@@ -2,9 +2,10 @@ main:has(.scope-page) { display: flex; flex-direction: column; }
 
 .scope-page {
   flex: 1 0 auto;
-  width: min(1320px, calc(100% - 48px));
+  width: var(--page-frame-width);
   margin: 0 auto;
-  padding: 56px 24px 64px;
+  padding: 56px var(--page-inline-padding) 64px;
+  border-inline: 1px solid #dce5ed;
   background: #fff;
   color: var(--text-primary);
   text-align: left;
@@ -50,7 +51,7 @@ main:has(.scope-page) { display: flex; flex-direction: column; }
 }
 
 @media (max-width: 700px) {
-  .scope-page { width: calc(100% - 24px); padding: 32px 20px 40px; }
+  .scope-page { padding: 32px var(--page-inline-padding) 40px; }
   .scope-page__header h1 { font-size: 25px; }
   .scope-page__section { padding: 20px 16px; }
   .scope-page__details { grid-template-columns: 1fr; gap: 18px; padding: 16px; }

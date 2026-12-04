@@ -264,7 +264,7 @@ function VisitorsRecommendedCourses() {
   }
 
   return (
-    <main className="recommended-courses-page">
+    <article className="recommended-courses-page">
       <header className="recommended-courses-page__intro">
         <p className="recommended-courses-page__eyebrow">{isTransitTab ? "BUSAN TRANSIT PLANNER" : "BUSAN THEMED TRIPS"}</p>
         <h1>{t(isTransitTab ? "대중교통으로 일정 짜기" : "부산 테마 코스 찾기")}</h1>
@@ -565,7 +565,7 @@ function VisitorsRecommendedCourses() {
       )}
         </div>
       </div>
-    </main>
+    </article>
   );
 }
 

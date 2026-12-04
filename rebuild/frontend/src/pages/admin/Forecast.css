@@ -1,4 +1,4 @@
-.forecast-page { width:min(1320px, calc(100% - 48px)); margin:0 auto; padding:26px 28px 32px; border-inline:1px solid #dce5ed; background:#fff; color:#12344b; box-sizing:border-box; }
+.forecast-page { width:var(--page-frame-width); margin:0 auto; padding:26px var(--page-inline-padding) 32px; border-inline:1px solid #dce5ed; background:#fff; color:#12344b; box-sizing:border-box; }
 .forecast-page * { box-sizing:border-box; }
 .forecast-page__heading { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:26px; }
 .forecast-page__heading > div > span { font-size:12px; color:#71879a; }
@@ -70,13 +70,13 @@
 .forecast-details tbody tr:last-child { background:#fafcfd; }
 .forecast-page button:focus-visible, .forecast-page input:focus-visible, .forecast-page select:focus-visible { outline:2px solid #0080bd; outline-offset:3px; }
 @media (max-width:1000px) {
-  .forecast-page { padding:24px 20px; }
+  .forecast-page { padding:24px var(--page-inline-padding); }
   .forecast-page__layout { grid-template-columns:220px minmax(0,1fr); gap:20px; }
   .forecast-conditions { padding:16px; }
   .forecast-results__countries { grid-template-columns:repeat(3,minmax(0,1fr)); }
 }
 @media (max-width:700px) {
-  .forecast-page { width:100%; padding:20px 16px; }
+  .forecast-page { padding:20px var(--page-inline-padding); }
   .forecast-page h1 { font-size:20px; }
   .forecast-page__heading { align-items:start; }
   .forecast-page__layout { grid-template-columns:minmax(0,1fr); }

@@ -10,10 +10,10 @@ const EYEBROWS = {
   visitors: "BUSAN TRAVEL GUIDE",
 };
 
-// Visible content bounds in the 400 × 400 GIFs, excluding recorded black bars.
+// Visible content bounds in square GIFs, excluding recorded black bars.
 const ART_BOUNDS = {
   "국가방문소비.gif": [0, 60, 400, 280],
-  "국가유형화.gif": [0, 63, 400, 274],
+  "유형화챗봇v1.gif": [0, 124, 518, 270, 518],
   "분석리포트V4.gif": [2, 71, 396, 258],
   "방문패턴분석.gif": [0, 71, 400, 258],
   "교통숙박시설.gif": [0, 46, 400, 308],
@@ -24,13 +24,13 @@ const ART_BOUNDS = {
 function GuideArtwork({ src, alt = "", loading, children }) {
   const bounds = ART_BOUNDS[src.split("/").at(-1)];
   if (!bounds) return <><img src={src} alt={alt} loading={loading} />{children}</>;
-  const [left, top, width, height] = bounds;
+  const [left, top, width, height, imageSize = 400] = bounds;
   return <span className="feature-guide__artwork" style={{
     "--guide-crop-ratio": width / height,
     "--guide-image-left": `${-left / width * 100}%`,
     "--guide-image-top": `${-top / height * 100}%`,
-    "--guide-image-width": `${400 / width * 100}%`,
-    "--guide-image-height": `${400 / height * 100}%`,
+    "--guide-image-width": `${imageSize / width * 100}%`,
+    "--guide-image-height": `${imageSize / height * 100}%`,
   }}><img src={src} alt={alt} loading={loading} />{children}</span>;
 }
 

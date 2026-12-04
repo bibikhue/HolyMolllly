@@ -1,0 +1,25 @@
+:root {
+  --page-sidebar-width: 216px;
+  /* Shared outer frame, matching country-statistics-layout including its sidebar. */
+  --page-frame-width: min(1320px, calc(100vw - 48px));
+  --page-inline-padding: 24px;
+  --guide-card-width: calc((var(--page-frame-width) - 2px - 2 * var(--page-inline-padding) - 48px) / 4);
+}
+
+@media (max-width: 1280px) {
+  :root { --guide-card-width: min(318px, calc((var(--page-frame-width) - 2px - 2 * var(--page-inline-padding) - 16px) / 2)); }
+}
+
+@media (max-width: 900px) {
+  :root {
+    --page-frame-width: calc(100vw - 24px);
+  }
+}
+
+@media (max-width: 700px) {
+  :root { --page-inline-padding: 16px; }
+}
+
+@media (max-width: 520px) {
+  :root { --guide-card-width: min(318px, calc(var(--page-frame-width) - 2px - 2 * var(--page-inline-padding))); }
+}

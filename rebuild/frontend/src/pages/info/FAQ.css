@@ -1,7 +1,12 @@
+main:has(> .faq-page) { display: flex; flex-direction: column; }
+
 .faq-page {
-  width: min(100% - 32px, 1480px);
+  flex: 1 0 auto;
+  width: var(--page-frame-width);
   margin: 0 auto;
-  padding: 30px 0 72px;
+  padding: 30px var(--page-inline-padding) 72px;
+  border-inline: 1px solid #dce5ed;
+  background: #fff;
   text-align: left;
   color: var(--text-strong);
 }

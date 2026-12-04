@@ -1,7 +1,12 @@
+main:has(> .recommended-courses-page) { display: flex; flex-direction: column; }
+
 .recommended-courses-page {
-  width: min(100% - 40px, 1050px);
+  flex: 1 0 auto;
+  width: var(--page-frame-width);
   margin: 0 auto;
-  padding: clamp(30px, 5vw, 58px) 0 72px;
+  padding: clamp(30px, 5vw, 58px) var(--page-inline-padding) 72px;
+  border-inline: 1px solid #dce5ed;
+  background: #fff;
   text-align: left;
 }
 
@@ -884,8 +889,7 @@
 
 @media (max-width: 680px) {
   .recommended-courses-page {
-    width: min(100% - 24px, 1050px);
-    padding: 28px 0 48px;
+    padding: 28px var(--page-inline-padding) 48px;
   }
 
   .recommended-courses-workspace {
