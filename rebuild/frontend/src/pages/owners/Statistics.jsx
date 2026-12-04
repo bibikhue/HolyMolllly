@@ -17,6 +17,11 @@ export default function OwnersStatistics() {
   const [period, setPeriod] = useAnalysisFilter("period");
   const [error, setError] = useState("");
   const years = Array.from({ length: Number(currentMonth.slice(0, 4)) - 2018 + 1 }, (_, index) => 2018 + index);
+  const handleMetricChange = (nextMetric) => {
+    if (nextMetric === metric) return;
+    setMetric(nextMetric);
+    setView("basic");
+  };
   const handleSearch = (event) => {
     event.preventDefault();
     const values = new FormData(event.currentTarget);
@@ -40,8 +45,8 @@ export default function OwnersStatistics() {
     <div className="owners-layout owners-statistics" data-chat-context={JSON.stringify({ period, metric, view })}>
       <aside className="owners-statistics__sidebar" aria-label="상권 분석 조회 조건">
         <nav className="owners-statistics__metrics" aria-label="상권 분석 선택">
-          <button type="button" aria-pressed={metric === "visits"} onClick={() => setMetric("visits")}>{t("방문")}</button>
-          <button type="button" aria-pressed={metric === "sales"} onClick={() => setMetric("sales")}>{t("소비")}</button>
+          <button type="button" aria-pressed={metric === "visits"} onClick={() => handleMetricChange("visits")}>{t("방문")}</button>
+          <button type="button" aria-pressed={metric === "sales"} onClick={() => handleMetricChange("sales")}>{t("소비")}</button>
         </nav>
         <form className="owners-statistics__period" onSubmit={handleSearch}>
           <h2>{t("공통 조회 기간")}</h2>

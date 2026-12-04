@@ -1,3 +1,4 @@
+import DashboardSkeleton from "./DashboardSkeleton.jsx";
 import { useState } from "react";
 
 const PAGE_SIZE = 5;
@@ -27,7 +28,7 @@ function DistrictRankTable({ rows, startRank, total }) {
   );
 }
 
-export default function DistrictSpendChart({ data, month }) {
+export default function DistrictSpendChart({ data, month, loading = false }) {
   const [page, setPage] = useState(0);
   const monthNumber = Number(String(month ?? "").replace(/-/g, "").slice(4, 6));
   const monthLabel = monthNumber >= 1 && monthNumber <= 12 ? `${monthNumber}월 기준` : "";
@@ -47,7 +48,7 @@ export default function DistrictSpendChart({ data, month }) {
         <h2>구·군별 외국인 카드 소비</h2>
         {monthLabel && <span className="dashboard-district-month">{monthLabel}</span>}
       </div>
-      {ranked.length ? (
+      {loading ? <DashboardSkeleton variant="districts" /> : ranked.length ? (
         <div className="dashboard-district-comparison">
           <div className="dashboard-district-bars">
             <ol className="dashboard-district-bars__list" aria-label="카드 소비액 상위 5개 구·군">

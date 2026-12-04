@@ -16,12 +16,17 @@ def ensure_tables():
                 start_date DATE NOT NULL,
                 end_date DATE NULL,
                 categories TEXT NOT NULL,
+                holiday_country VARCHAR(3) NULL,
                 weekdays TEXT NOT NULL,
                 send_time CHAR(5) NOT NULL,
                 active BOOLEAN NOT NULL DEFAULT TRUE,
                 registered_at DATETIME(6) NOT NULL,
                 INDEX weekly_events_active (active, start_date, end_date)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+        """))
+        connection.execute(text("""
+            ALTER TABLE weekly_events_subscriptions
+            ADD COLUMN IF NOT EXISTS holiday_country VARCHAR(3) NULL
         """))
         connection.execute(text("""
             CREATE TABLE IF NOT EXISTS weekly_events_deliveries (
@@ -40,15 +45,15 @@ def ensure_tables():
 
 def subscribe(settings):
     ensure_tables()
-    params = {**settings, "categories": json.dumps(settings["categories"]),
+    params = {"holiday_country": None, **settings, "categories": json.dumps(settings["categories"]),
               "weekdays": json.dumps(settings["weekdays"])}
     with get_connection() as connection:
         connection.execute(text("""
             INSERT INTO weekly_events_subscriptions
-                (email, start_date, end_date, categories, weekdays, send_time, registered_at)
-            VALUES (:email, :start_date, :end_date, :categories, :weekdays, :send_time, UTC_TIMESTAMP(6))
+                (email, start_date, end_date, categories, holiday_country, weekdays, send_time, registered_at)
+            VALUES (:email, :start_date, :end_date, :categories, :holiday_country, :weekdays, :send_time, UTC_TIMESTAMP(6))
             ON DUPLICATE KEY UPDATE start_date=VALUES(start_date), end_date=VALUES(end_date),
-                categories=VALUES(categories), weekdays=VALUES(weekdays), send_time=VALUES(send_time),
+                categories=VALUES(categories), holiday_country=VALUES(holiday_country), weekdays=VALUES(weekdays), send_time=VALUES(send_time),
                 active=TRUE, registered_at=UTC_TIMESTAMP(6)
         """), params)
 

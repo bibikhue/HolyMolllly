@@ -34,10 +34,11 @@ export function createPointMarker(latlng, { kind, color, name, popup }) {
   return marker;
 }
 
-export function createClusteredPoints(markers, { onPointClick, zoomOnPointClick = true } = {}) {
+export function createClusteredPoints(markers) {
   const points = markers.map((marker, id) => ({ id, marker, latlng: marker.getLatLng(),
     kind: marker.options.mapKind, color: marker.options.mapColor }));
-  let frame;
+  let pending;
+  let clusters = new Map();
   let activeMap;
   const Group = L.FeatureGroup.extend({
     getBounds() { return L.latLngBounds(points.map((point) => point.latlng)); },
@@ -49,7 +50,7 @@ export function createClusteredPoints(markers, { onPointClick, zoomOnPointClick 
     },
     onRemove(map) {
       map.off("moveend zoomend resize", schedule);
-      cancelAnimationFrame(frame);
+      clearTimeout(pending);
       L.FeatureGroup.prototype.onRemove.call(this, map);
       activeMap = null;
     },
@@ -57,8 +58,7 @@ export function createClusteredPoints(markers, { onPointClick, zoomOnPointClick 
   const group = new Group();
   for (const marker of markers) marker.on("click", () => {
     if (!activeMap) return;
-    if (zoomOnPointClick) activeMap.setView(marker.getLatLng(), Math.max(activeMap.getZoom(), 18));
-    onPointClick?.(marker, activeMap);
+    activeMap.setView(marker.getLatLng(), Math.max(activeMap.getZoom(), 18));
     marker.openPopup();
   });
   function render() {
@@ -70,9 +70,17 @@ export function createClusteredPoints(markers, { onPointClick, zoomOnPointClick 
       contains: (latlng) => viewport.contains(latlng), zoom: map.getZoom(),
     });
     const nextLayers = new Set();
+    const nextClusters = new Map();
     for (const members of groups) {
       if (members.length === 1) {
         nextLayers.add(members[0].marker);
+        continue;
+      }
+      const key = members.map((point) => point.id).join(",");
+      if (clusters.has(key)) {
+        const cluster = clusters.get(key);
+        nextClusters.set(key, cluster);
+        nextLayers.add(cluster);
         continue;
       }
       const bounds = L.latLngBounds(members.map((point) => point.latlng));
@@ -85,14 +93,18 @@ export function createClusteredPoints(markers, { onPointClick, zoomOnPointClick 
         padding: [40, 40], maxZoom: Math.min(map.getMaxZoom(), map.getZoom() + 2),
       }));
       nextLayers.add(cluster);
+      nextClusters.set(key, cluster);
     }
+    clusters = nextClusters;
     // Preserve individual markers and their open popup when panning/recentering.
     group.eachLayer((layer) => { if (!nextLayers.has(layer)) group.removeLayer(layer); });
     nextLayers.forEach((layer) => { if (!group.hasLayer(layer)) group.addLayer(layer); });
   }
   function schedule() {
-    cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(render);
+    // Wheel zoom emits an end event on every frame. Regroup after input settles,
+    // keeping existing markers available while Leaflet moves them normally.
+    clearTimeout(pending);
+    pending = setTimeout(render, 120);
   }
   return group;
 }

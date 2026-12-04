@@ -189,6 +189,13 @@ export default function CountryStatistics() {
   const [bounds, setBounds] = useState({});
   const [requestId, setRequestId] = useState(0);
 
+  const handleMetricChange = (nextMetric) => {
+    if (nextMetric === metric) return;
+    if (nextMetric === "types") setTypesOpened(true);
+    setMetric(nextMetric);
+    setView("basic");
+  };
+
   const handleSearch = (event) => {
     event.preventDefault();
     const values = new FormData(event.currentTarget);
@@ -230,9 +237,9 @@ export default function CountryStatistics() {
     <div className="country-statistics-layout" data-chat-context={JSON.stringify({ period, metric, view })}>
       <aside className="country-statistics-sidebar" aria-label="통계 선택 및 공통 조회 조건">
         <nav className="country-statistics-tabs" aria-label="국가별 통계">
-          <button type="button" aria-pressed={metric === "visits"} onClick={() => setMetric("visits")}>{t("방문")}</button>
-          <button type="button" aria-pressed={metric === "sales"} onClick={() => setMetric("sales")}>{t("소비")}</button>
-          <button type="button" aria-pressed={metric === "types"} onClick={() => { setTypesOpened(true); setMetric("types"); }}>{t("국가별 특성 유형화")}</button>
+          <button type="button" aria-pressed={metric === "visits"} onClick={() => handleMetricChange("visits")}>{t("방문")}</button>
+          <button type="button" aria-pressed={metric === "sales"} onClick={() => handleMetricChange("sales")}>{t("소비")}</button>
+          <button type="button" aria-pressed={metric === "types"} onClick={() => handleMetricChange("types")}>{t("국가별 특성 유형화")}</button>
         </nav>
         <form className="admin-visits__filters" onSubmit={handleSearch} aria-labelledby="country-period-title">
           <h2 id="country-period-title">{t("공통 조회 기간")}</h2>

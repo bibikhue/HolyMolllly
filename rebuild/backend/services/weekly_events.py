@@ -4,11 +4,12 @@ from datetime import date, datetime, time, timedelta, timezone
 from threading import Event, Thread
 
 from services.weekly_events_mail import send_email, validate_email
+from services.public_holidays import COUNTRIES, get_holiday_events, validate_country
 
 
 # Korea uses UTC+09:00; this also works in slim containers without OS tzdata.
 SEOUL = timezone(timedelta(hours=9), "Asia/Seoul")
-CATEGORIES = {"mice": "MICE 행사", "festival": "축제", "concert": "콘서트"}
+CATEGORIES = {"mice": "MICE 행사", "festival": "축제", "concert": "콘서트", "holiday": "공휴일"}
 logger = logging.getLogger(__name__)
 
 
@@ -29,8 +30,9 @@ def validate_settings(settings):
     if end and end < datetime.now(SEOUL).date():
         raise ValueError(400, "알림 종료일은 오늘 이후로 선택해 주세요.")
     categories = settings["categories"]
+    holiday_country = validate_country(settings.get("holiday_country"))
     weekdays = settings["weekdays"]
-    if not categories or any(item not in CATEGORIES for item in categories):
+    if (not categories and holiday_country is None) or any(item not in CATEGORIES or item == "holiday" for item in categories):
         raise ValueError(400, "행사 유형을 하나 이상 선택해 주세요.")
     if not weekdays or any(type(day) is not int or not 0 <= day <= 6 for day in weekdays):
         raise ValueError(400, "발송 요일을 하나 이상 선택해 주세요.")
@@ -38,6 +40,7 @@ def validate_settings(settings):
         raise ValueError(400, "발송 시간을 올바르게 선택해 주세요.")
     return {"email": email, "start_date": start, "end_date": end,
             "categories": sorted(set(categories)), "weekdays": sorted(set(weekdays)),
+            "holiday_country": holiday_country,
             "send_time": settings["send_time"]}
 
 
@@ -76,8 +79,14 @@ def is_due(subscription, now):
 
 def compose_digest(subscription, today, events):
     end = min(today + timedelta(days=6), subscription["end_date"] or date.max)
-    selected = [event for event in events if event["category"] in subscription["categories"]]
+    country = subscription.get("holiday_country")
+    selected = [event for event in events if event["category"] in subscription["categories"]
+                or (event["category"] == "holiday" and country is not None
+                    and (country == "ALL" or event.get("holiday_country") == country))]
     lines = ["부산 관광 나침반 주간 행사 일정", f"대상 기간: {today} ~ {end} (한국 시간)", ""]
+    if country:
+        label = "미국·중국·일본·대만 전체" if country == "ALL" else COUNTRIES[country]
+        lines.extend([f"공휴일 국가: {label}", ""])
     if not selected:
         lines.append("선택한 행사 유형에 해당하는 일정이 없습니다.")
     for event in selected:
@@ -111,6 +120,8 @@ def deliver_due(now=None):
         try:
             end = min(today + timedelta(days=6), subscription["end_date"] or date.max)
             events = _get_events(today.isoformat(), end.isoformat())
+            events += get_holiday_events(today, end, subscription.get("holiday_country"))
+            events.sort(key=lambda event: (event["start_date"], event["event_nm"]))
             send_email(subscription["email"], f"[부산 관광 나침반] 주간 행사 일정 ({today})",
                        compose_digest(subscription, today, events))
         except Exception:

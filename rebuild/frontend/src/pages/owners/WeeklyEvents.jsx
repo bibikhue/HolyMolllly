@@ -2,7 +2,8 @@ import { useTranslation } from "react-i18next";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { sendWeeklyEventTestEmail, registerWeeklyEventSubscription, cancelWeeklyEventSubscription } from "../../apis/owners.js";
 import { getCalendarEvents } from "../calendar/events.js";
-import { EVENT_CATEGORIES } from "../calendar/eventCategories.js";
+import { EVENT_CATEGORIES, getEventCategory } from "../calendar/eventCategories.js";
+import HolidayCountrySelect from "../calendar/HolidayCountrySelect";
 import { getEventsByDate } from "../calendar/eventDays.js";
 import "./OwnersLayout.css";
 import "./WeeklyEvents.css";
@@ -41,7 +42,7 @@ function EventAgenda({ selectedEvents, selectedDateLabel, calendarLoading, calen
               <>
               <ul className="weekly-events__event-list">
                 {visibleEvents.map((event, index) => {
-                  const category = EVENT_CATEGORIES.find((item) => item.id === event.category);
+                  const category = getEventCategory(event.category);
                   const place = event.place_nm?.trim();
                   return <li key={`${event.event_id}-${event.start_date}-${index}`}>
                     <div className="weekly-events__event-heading">
@@ -51,11 +52,11 @@ function EventAgenda({ selectedEvents, selectedDateLabel, calendarLoading, calen
                     <div className="weekly-events__event-meta">
                       <span>{event.start_date === event.end_date ? event.start_date : `${event.start_date} ~ ${event.end_date}`}</span>
                       {event.event_time && <span>{event.event_time}</span>}
-                    <div className={`weekly-events__event-location${place ? "" : " is-empty"}`}>
+                    {event.category !== "holiday" && <div className={`weekly-events__event-location${place ? "" : " is-empty"}`}>
                       <Icon name="location" />
                       <span>{place || t("장소 정보 없음")}</span>
                       {place && <a href={`https://map.naver.com/p/search/${encodeURIComponent(place)}`} target="_blank" rel="noopener noreferrer" aria-label={`${t("지도 보기")}: ${place} (${t("새 창")})`}>{t("지도 보기")}<Icon name="external" /></a>}
-                    </div>
+                    </div>}
                     </div>
                   </li>;
                 })}
@@ -83,6 +84,7 @@ export default function WeeklyEvents() {
   });
   const [ongoing, setOngoing] = useState(true);
   const [types, setTypes] = useState(() => EVENT_CATEGORIES.map((category) => category.id));
+  const [holidayCountry, setHolidayCountry] = useState("ALL");
   const [days, setDays] = useState(["월"]);
   const [sendTime, setSendTime] = useState("09:00");
   const [email, setEmail] = useState("");
@@ -95,6 +97,7 @@ export default function WeeklyEvents() {
   const [calendarResult, setCalendarResult] = useState(null);
   const [calendarFailure, setCalendarFailure] = useState(null);
   const [year, monthNumber] = month.split("-").map(Number);
+  const calendarKey = `${month}:${holidayCountry}`;
   const firstWeekday = new Date(year, monthNumber - 1, 1).getDay();
   const daysInMonth = new Date(year, monthNumber, 0).getDate();
   const toggle = (value, values, setter) => setter(values.includes(value) ? values.filter((item) => item !== value) : [...values, value]);
@@ -103,25 +106,25 @@ export default function WeeklyEvents() {
     setMonth(next.slice(0, 7));
     setSelectedDate(next);
   };
-  const calendarEvents = calendarResult?.month === month ? calendarResult.events : EMPTY_EVENTS;
-  const calendarError = calendarFailure?.month === month ? calendarFailure.message : "";
-  const calendarLoading = calendarResult?.month !== month && !calendarError;
+  const calendarEvents = calendarResult?.key === calendarKey ? calendarResult.events : EMPTY_EVENTS;
+  const calendarError = calendarFailure?.key === calendarKey ? calendarFailure.message : "";
+  const calendarLoading = calendarResult?.key !== calendarKey && !calendarError;
   useEffect(() => {
     const controller = new AbortController();
-    getCalendarEvents(year, monthNumber, controller.signal)
+    getCalendarEvents(year, monthNumber, controller.signal, holidayCountry)
       .then((events) => {
         if (!controller.signal.aborted) {
-          setCalendarResult({ month, events });
+          setCalendarResult({ key: calendarKey, events });
           setCalendarFailure(null);
         }
       })
       .catch(() => {
-        if (!controller.signal.aborted) setCalendarFailure({ month, message: "일정을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요." });
+        if (!controller.signal.aborted) setCalendarFailure({ key: calendarKey, message: "일정을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요." });
       });
     return () => controller.abort();
-  }, [year, monthNumber, month]);
+  }, [year, monthNumber, calendarKey, holidayCountry]);
   const eventsByDate = useMemo(() => getEventsByDate(calendarEvents, {
-    month, categories: types, start: `${month}-01`, end: null,
+    month, categories: [...types, "holiday"], start: `${month}-01`, end: null,
   }), [calendarEvents, month, types]);
   const selectedEvents = eventsByDate.get(selectedDate) ?? EMPTY_EVENTS;
   const selectedDateLabel = new Intl.DateTimeFormat(i18n.resolvedLanguage, { dateStyle: "full" }).format(new Date(`${selectedDate}T12:00:00`));
@@ -145,7 +148,6 @@ export default function WeeklyEvents() {
       const error = !start || (!ongoing && !end) ? "알림 기간을 올바르게 선택해 주세요."
         : !ongoing && end < start ? "종료일은 시작일 이후로 선택해 주세요."
         : !ongoing && end < today ? "알림 종료일은 오늘 이후로 선택해 주세요."
-        : types.length === 0 ? "행사 유형을 하나 이상 선택해 주세요."
         : days.length === 0 ? "발송 요일을 하나 이상 선택해 주세요." : null;
       if (error) {
         setMailStatus({ type: "error", message: error });
@@ -157,7 +159,7 @@ export default function WeeklyEvents() {
     try {
       const response = action === "register"
         ? await registerWeeklyEventSubscription({ email: email.trim(), start_date: start,
-          end_date: ongoing ? null : end, categories: types,
+          end_date: ongoing ? null : end, categories: types, holiday_country: holidayCountry,
           weekdays: days.map((day) => WEEKDAYS.indexOf(day)), send_time: sendTime })
         : await cancelWeeklyEventSubscription(email.trim());
       setMailStatus({ type: "success", message: response.data.message });
@@ -186,13 +188,14 @@ export default function WeeklyEvents() {
               if (day < 1 || day > daysInMonth) return <span key={index} />;
               const date = `${month}-${String(day).padStart(2, "0")}`;
               const count = eventsByDate.get(date)?.length ?? 0;
+              const holidayNames = (eventsByDate.get(date) || []).filter(event => event.category === "holiday").map(event => event.event_nm);
               const inPeriod = !!start && date >= start && (ongoing || (!!end && date <= end));
               return <button key={index} type="button" aria-label={`${new Intl.DateTimeFormat(i18n.resolvedLanguage, { dateStyle: "full" }).format(new Date(year, monthNumber - 1, day))}, ${t("일정 {{count}}건", { count })}`} aria-pressed={date === selectedDate} aria-current={date === today ? "date" : undefined}
                 className={`${index % 7 === 0 ? "is-sunday" : index % 7 === 6 ? "is-saturday" : ""} ${inPeriod ? "is-in-period" : ""} ${date === selectedDate ? "is-selected" : ""}`}
-                onClick={() => setSelectedDate(date)}><span>{day}</span><small className={`weekly-events__event-count${count === 0 ? " is-empty" : ""}`} aria-hidden={count === 0}>{t("일정 {{count}}건", { count })}</small>{date === today && <span className="weekly-events__today-dot" />}</button>;
+                title={holidayNames.join("\n")} onClick={() => setSelectedDate(date)}><span>{day}</span><small className={`weekly-events__event-count${count === 0 ? " is-empty" : ""}`} aria-hidden={count === 0}>{t("일정 {{count}}건", { count })}</small>{holidayNames.length > 0 && <small className="weekly-events__holiday-badge">{t("공휴일")}</small>}{date === today && <span className="weekly-events__today-dot" />}</button>;
             })}
           </div>
-          <EventAgenda key={JSON.stringify([selectedDate, start, ongoing ? null : end, [...types].sort()])}
+          <EventAgenda key={JSON.stringify([selectedDate, start, ongoing ? null : end, [...types].sort(), holidayCountry])}
             selectedEvents={selectedEvents} selectedDateLabel={selectedDateLabel}
             calendarLoading={calendarLoading} calendarError={calendarError} />
         </div>
@@ -212,7 +215,7 @@ export default function WeeklyEvents() {
         </fieldset>
         <fieldset className="weekly-events__types">
           <legend className="weekly-events__field-title"><Icon name="tag" /><span>{t("행사 유형")}</span></legend>
-          <div className="weekly-events__type-options">{EVENT_CATEGORIES.map((category) => <label className="weekly-events__check" key={category.id}><input type="checkbox" checked={types.includes(category.id)} onChange={() => toggle(category.id, types, setTypes)} /><i className="weekly-events__category-dot" style={{ backgroundColor: category.color }} />{t(category.label)}</label>)}</div>
+          <div className="weekly-events__type-options"><HolidayCountrySelect value={holidayCountry} onChange={setHolidayCountry} />{EVENT_CATEGORIES.map((category) => <label className="weekly-events__check" key={category.id}><input type="checkbox" checked={types.includes(category.id)} onChange={() => toggle(category.id, types, setTypes)} /><i className="weekly-events__category-dot" style={{ backgroundColor: category.color }} />{t(category.label)}</label>)}</div>
         </fieldset>
         </div>
         <div className="weekly-events__delivery">

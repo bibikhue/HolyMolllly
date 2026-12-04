@@ -1,3 +1,4 @@
+import DashboardSkeleton from "./DashboardSkeleton.jsx";
 import { useId, useState } from "react";
 
 function formatTenThousandWon(value) {
@@ -6,7 +7,7 @@ function formatTenThousandWon(value) {
 
 const INDUSTRY_COLORS = ["#3276ed", "#60a5fa", "#38b9b0", "#a78bdf", "#f3b65b", "#ee8d91", "#9caec4"];
 
-export default function IndustrySpendSummary({ data, month }) {
+export default function IndustrySpendSummary({ data, month, loading = false }) {
   const monthNumber = Number(String(month ?? "").replace(/-/g, "").slice(4, 6));
   const monthLabel = monthNumber >= 1 && monthNumber <= 12 ? `${monthNumber}월 기준` : "";
   const [activeName, setActiveName] = useState(null);
@@ -29,7 +30,7 @@ export default function IndustrySpendSummary({ data, month }) {
         <h2>업종별 카드 소비액</h2>
         {monthLabel && <span className="dashboard-district-month">{monthLabel}</span>}
       </div>
-      {total > 0 ? (
+      {loading ? <DashboardSkeleton variant="industry" /> : total > 0 ? (
         <div className="dashboard-industry-chart" onPointerLeave={() => setActiveName(null)}>
           <div className="dashboard-industry-donut">
             <svg viewBox="0 0 100 100" className="dashboard-industry-donut__ring" aria-label="업종별 카드 소비액 비중">

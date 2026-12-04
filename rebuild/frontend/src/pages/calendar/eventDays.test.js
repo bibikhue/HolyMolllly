@@ -2,6 +2,16 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { getEventsByDate } from "./eventDays.js";
 
+test("holidays count as separate one-day schedules without changing event filters", () => {
+  const events = [{ event_id: "holiday-US-2026-12-25", category: "holiday", start_date: "2026-12-25", end_date: "2026-12-25" },
+    { event_id: 1, category: "mice", start_date: "2026-12-24", end_date: "2026-12-26" }];
+  const options = { month: "2026-12", categories: ["holiday"], start: "2026-12-01", end: null };
+  const indexed = getEventsByDate(events, options);
+  assert.equal(indexed.size, 1);
+  assert.equal(indexed.get("2026-12-25").length, 1);
+  assert.equal(getEventsByDate(events, { ...options, categories: ["mice", "holiday"] }).get("2026-12-25").length, 2);
+});
+
 const events = [
   { event_id: 1, category: "mice", start_date: "2026-12-01", end_date: "2026-12-03" },
   { event_id: 2, category: "festival", start_date: "2026-11-29", end_date: "2026-12-02" },

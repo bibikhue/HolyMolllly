@@ -20,13 +20,6 @@ export const messages = `부산 관광 나침반|Busan Tourism Compass|釜山観
 관광지 및 체험형 시설|Attractions & Experiences|観光スポット・体験施設|景点与体验设施|景點與體驗設施
 추천 코스|Suggested Itineraries|おすすめコース|推荐路线|推薦路線
 부산 테마 코스 찾기|Find a Busan themed course|釜山のテーマ別コースを探す|查找釜山主题路线|查找釜山主題路線
-지하철역과 가까운 숙박시설을 지도에서 확인합니다.|Find accommodations near subway stations on the map.|地下鉄駅に近い宿泊施設を地図で確認できます。|在地图上查看地铁站附近的住宿设施。|在地圖上查看捷運站附近的住宿設施。
-부산의 관광지와 체험시설 위치를 지도에서 확인합니다.|View attractions and experiences in Busan on the map.|釜山の観光スポットや体験施設の場所を地図で確認できます。|在地图上查看釜山景点和体验设施的位置。|在地圖上查看釜山景點與體驗設施的位置。
-여행 테마와 구군을 골라 부산 코스를 찾아봅니다.|Choose a trip theme and district to find a Busan itinerary.|旅行テーマと区を選んで釜山のコースを探します。|选择旅行主题和地区，查找釜山路线。|選擇旅遊主題與行政區，尋找釜山路線。
-출발지와 방문 장소, 시간을 넣어 일정을 짭니다.|Enter your starting point, places, and times to plan your trip.|出発地、訪問先、時刻を入力して旅程を作成します。|输入出发地、游览地点和时间来安排日程。|輸入出發地、造訪地點與時間來安排行程。
-구군과 여행 테마를 골라 부산 여행 코스를 찾아봅니다.|Choose a district and travel theme to find Busan itineraries.|区と旅行テーマを選んで釜山旅行のコースを探します。|选择地区与旅行主题，查找釜山旅行路线。|選擇地區與旅遊主題，尋找釜山旅行路線。
-여행 날짜와 장소를 입력해 대중교통 일정을 계산합니다.|Enter travel dates and places to plan a public transit itinerary.|旅行日と場所を入力して公共交通の旅程を計算します。|输入旅行日期和地点，规划公共交通行程。|輸入旅遊日期與地點，規劃大眾運輸行程。
-관광 일정 기능|Travel planning tools|旅行プラン機能|旅行规划功能|旅遊規劃功能
 구군과 여행 테마를 고르고 원하는 여행 방식을 적어 보세요.|Choose a district and theme, then describe your travel style.|地区とテーマを選び、希望する旅のスタイルを入力してください。|选择地区和主题，再描述您的旅行方式。|選擇地區與主題，再描述您的旅行方式。
 구군|District|地区|地区|地區
 전체 구군|All districts|すべての地区|所有地区|所有地區
@@ -53,7 +46,7 @@ export const messages = `부산 관광 나침반|Busan Tourism Compass|釜山観
 코스 정보 출처: 부산 테마 여행 CSV|Course source: Busan themed trip CSV|コース情報：釜山テーマ旅行CSV|路线来源：釜山主题旅行 CSV|路線來源：釜山主題旅行 CSV
 국가별 특성 유형화|Country Profiles|国別の特性分類|国家特征分类|國家特徵分類
 프로젝트 소개|About the Project|プロジェクト紹介|项目介绍|專案介紹
-분석 범위 안내|Analysis Scope|分析範囲のご案内|分析范围说明|分析範圍說明
+분석 범위|Analysis Scope|分析範囲|分析范围|分析範圍
 데이터 출처·기준|Sources & Definitions|データ出典・基準|数据来源与标准|資料來源與標準
 관련 사이트|Related Sites|関連サイト|相关网站|相關網站
 한국관광 데이터랩|Korea Tourism Data Lab|韓国観光データラボ|韩国旅游数据实验室|韓國觀光資料實驗室
@@ -68,6 +61,7 @@ export const messages = `부산 관광 나침반|Busan Tourism Compass|釜山観
 로그아웃 중…|Logging out…|ログアウト中…|正在退出…|正在登出…
 로그아웃하지 못했습니다. 다시 시도해 주세요.|Could not log out. Please try again.|ログアウトできませんでした。再度お試しください。|退出失败，请重试。|登出失敗，請重試。
 보기|Explore|見る|查看|查看
+바로보기|Explore|詳しく見る|查看详情|查看詳情
 준비 중|Coming soon|準備中|准备中|準備中
 국가별 방문과 소비 특성을 비교해 관광 정책의 방향을 살펴봅니다.|Compare visits and spending by country to inform tourism policy.|国別の訪問・消費特性を比較し、観光政策を検討します。|比较各国到访与消费特征，为旅游政策提供参考。|比較各國到訪與消費特徵，作為旅遊政策參考。
 국가별 방문 비중과 소비 규모, 월별 변화를 비교합니다.|Compare visitor shares, spending and monthly trends by country.|国別の訪問割合、消費規模、月別推移を比較します。|比较各国到访占比、消费规模与月度变化。|比較各國到訪占比、消費規模與每月變化。
@@ -247,6 +241,8 @@ MICE 행사|MICE events|MICEイベント|MICE活动|MICE活動
 확인 필요|To be confirmed|要確認|待确认|待確認
 관광객 수 예측 시뮬레이션|Visitor Forecast Simulation|観光客数予測シミュレーション|游客数量预测模拟|旅客人數預測模擬
 화면 미리보기|Preview|プレビュー|界面预览|介面預覽
+크게 보기|Enlarge|拡大表示|放大查看|放大檢視
+미리보기 닫기|Close preview|プレビューを閉じる|关闭预览|關閉預覽
 예측 조건|Forecast settings|予測条件|预测条件|預測條件
 예측 기준|Forecast baseline|予測基準|预测基准|預測基準
 예측 모델|Forecast model|予測モデル|预测模型|預測模型
@@ -268,6 +264,10 @@ MICE 행사|MICE events|MICEイベント|MICE活动|MICE活動
 국가별 예측 비교|Country forecast comparison|国別予測比較|各国预测比较|各國預測比較
 예상 변화|Expected change|予測変化|预计变化|預期變化
 일본|Japan|日本|日本|日本
+공휴일|Public holidays|祝日|公共假日|公共假日
+전체|All|全体|全部|全部
+공휴일 국가|Holiday country|祝日の国|假日国家|假日國家
+전체: 미국·중국·일본·대만 공휴일|All: US, China, Japan and Taiwan holidays|全体：米国・中国・日本・台湾の祝日|全部：美国、中国、日本和台湾的公共假日|全部：美國、中國、日本及台灣的公共假日
 대만|Taiwan|台湾|台湾|台灣
 중국|China|中国|中国|中國
 미국|United States|米国|美国|美國

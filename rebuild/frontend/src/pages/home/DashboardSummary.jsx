@@ -1,3 +1,4 @@
+import DashboardSkeleton from "./DashboardSkeleton.jsx";
 import firstRank from "../../assets/rankings/1st-v6.png";
 import secondRank from "../../assets/rankings/2nd-v6.png";
 import thirdRank from "../../assets/rankings/3rd-v6.png";
@@ -48,7 +49,7 @@ export default function DashboardSummary({ data }) {
         <div className="dashboard-visitors-value">
           <p className="dashboard-card__eyebrow">최근 1년간 누적 관광객 수</p>
           <strong className="dashboard-card__metric">
-            {data.annualVisitorTotal == null ? (
+            {data.loading ? <DashboardSkeleton variant="metric" /> : data.annualVisitorTotal == null ? (
               "\uB370\uC774\uD130 \uC5C6\uC74C"
             ) : (
               <>
@@ -61,7 +62,7 @@ export default function DashboardSummary({ data }) {
       </article>
       <article className="dashboard-card dashboard-card--countries">
         <p className="dashboard-card__eyebrow">누적 방문객 수 상위 3개국</p>
-        {topCountries.length ? (
+        {data.loading ? <DashboardSkeleton variant="countries" /> : topCountries.length ? (
           <ol className="dashboard-country-list">
             {topCountries.map((country, index) => (
               <li className={`dashboard-country-list__place dashboard-country-list__place--${index + 1}`} key={country.country_cd ?? country.country_nm}>
