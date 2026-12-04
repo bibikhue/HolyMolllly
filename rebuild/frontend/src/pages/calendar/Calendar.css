@@ -7,7 +7,10 @@
 .calendar-toolbar__month button { display: grid; width: 36px; height: 36px; place-items: center; border: 1px solid #dce5ee; border-radius: 9px; background: #fff; color: #52677e; font-size: 22px; cursor: pointer; }
 .calendar-toolbar__month button:hover { background: #f2f7fc; }
 .calendar-toolbar__month .calendar-toolbar__today { width: auto; height: 34px; margin-left: 4px; padding: 0 12px; font-size: 13px; }
-.calendar-filters { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0; padding: 0; border: 0; }
+.calendar-filters { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin: 0; padding: 0; border: 0; }
+.calendar-toolbar { flex-wrap: wrap; }
+.calendar-grid__day.is-holiday:not(.is-today) > span:first-child { color: #c45a73; }
+.calendar-grid__holiday { color: #c45a73; font-size: 10px; font-weight: 600; }
 .calendar-filters label { display: inline-flex; align-items: center; gap: 7px; color: #4c5e72; font-size: 13px; cursor: pointer; }
 .calendar-filters input { width: 15px; height: 15px; margin: 0; accent-color: #3478c8; }
 .calendar-filters i { width: 9px; height: 9px; border-radius: 50%; background: var(--event-color); }

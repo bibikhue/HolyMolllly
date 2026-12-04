@@ -1,0 +1,3 @@
+.holiday-country-select { display: inline-flex; align-items: center; flex: 0 0 auto; gap: 7px; color: #4c5e72; font-size: 12px; white-space: nowrap; }
+.holiday-country-select .holiday-country-select__input { width: 88px; height: 32px; padding: 0 7px; border: 1px solid #dce5ee; border-radius: 7px; background: #fff; color: #34485e; font: inherit; cursor: pointer; }
+.holiday-country-select__input:focus-visible { outline: 2px solid #3478c8; outline-offset: 2px; }

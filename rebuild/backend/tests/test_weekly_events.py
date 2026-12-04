@@ -36,6 +36,38 @@ class WeeklyEventsTests(unittest.TestCase):
             with self.subTest(case=case), self.assertRaises(ValueError):
                 service.validate_settings(self.settings(**case))
 
+    def test_holiday_only_subscription_and_country_validation(self):
+        actual = service.validate_settings(self.settings(categories=[], holiday_country="US"))
+        self.assertEqual(actual["categories"], [])
+        self.assertEqual(actual["holiday_country"], "US")
+        self.assertIsNone(service.validate_settings(self.settings())["holiday_country"])
+        with self.assertRaises(ValueError):
+            service.validate_settings(self.settings(holiday_country="KR"))
+
+    def test_digest_includes_only_selected_country_holidays(self):
+        from services.public_holidays import get_holiday_events
+        events = get_holiday_events("2026-01-01", "2026-01-01", "ALL")
+        subscription = self.subscription(categories=[], holiday_country="US")
+        body = service.compose_digest(subscription, date(2026, 1, 1), events)
+        self.assertIn("공휴일 국가: 미국", body)
+        self.assertIn("미국 ·", body)
+        for country in ("중국", "일본", "대만"):
+            self.assertNotIn(f"{country} ·", body)
+        legacy_body = service.compose_digest(self.subscription(), date(2026, 1, 1), events)
+        self.assertNotIn("[공휴일]", legacy_body)
+
+    def test_scheduled_delivery_generates_selected_holidays_without_sending_mail(self):
+        repository = Mock()
+        repository.get_active.return_value = [self.subscription(categories=[], holiday_country="US",
+            start_date=date(2026, 12, 1), weekdays=[4])]
+        repository.claim.return_value = "token"
+        with patch.object(service, "_repository", return_value=repository), \
+             patch.object(service, "_get_events", return_value=[]), \
+             patch.object(service, "send_email") as send:
+            service.deliver_due(datetime(2026, 12, 25, tzinfo=timezone.utc))
+        self.assertIn("Christmas", send.call_args.args[2])
+        self.assertIn("공휴일 국가: 미국", send.call_args.args[2])
+
     def test_register_and_unsubscribe_use_same_normalized_email(self):
         repository = Mock()
         with patch.object(service, "_repository", return_value=repository), patch.object(service, "_save") as save:

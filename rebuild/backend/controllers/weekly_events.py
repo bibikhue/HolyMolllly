@@ -16,7 +16,8 @@ def send_test(body: TestEmailRequest):
 class SubscriptionRequest(TestEmailRequest):
     start_date: str = Field(min_length=10, max_length=10)
     end_date: str | None = Field(default=None, min_length=10, max_length=10)
-    categories: list[str] = Field(min_length=1, max_length=3)
+    categories: list[str] = Field(min_length=0, max_length=3)
+    holiday_country: str | None = Field(default=None)
     weekdays: list[int] = Field(min_length=1, max_length=7)
     send_time: str = Field(min_length=5, max_length=5)
 

@@ -61,6 +61,7 @@ export const messages = `부산 관광 나침반|Busan Tourism Compass|釜山観
 로그아웃 중…|Logging out…|ログアウト中…|正在退出…|正在登出…
 로그아웃하지 못했습니다. 다시 시도해 주세요.|Could not log out. Please try again.|ログアウトできませんでした。再度お試しください。|退出失败，请重试。|登出失敗，請重試。
 보기|Explore|見る|查看|查看
+바로보기|Explore|詳しく見る|查看详情|查看詳情
 준비 중|Coming soon|準備中|准备中|準備中
 국가별 방문과 소비 특성을 비교해 관광 정책의 방향을 살펴봅니다.|Compare visits and spending by country to inform tourism policy.|国別の訪問・消費特性を比較し、観光政策を検討します。|比较各国到访与消费特征，为旅游政策提供参考。|比較各國到訪與消費特徵，作為旅遊政策參考。
 국가별 방문 비중과 소비 규모, 월별 변화를 비교합니다.|Compare visitor shares, spending and monthly trends by country.|国別の訪問割合、消費規模、月別推移を比較します。|比较各国到访占比、消费规模与月度变化。|比較各國到訪占比、消費規模與每月變化。
@@ -263,6 +264,10 @@ MICE 행사|MICE events|MICEイベント|MICE活动|MICE活動
 국가별 예측 비교|Country forecast comparison|国別予測比較|各国预测比较|各國預測比較
 예상 변화|Expected change|予測変化|预计变化|預期變化
 일본|Japan|日本|日本|日本
+공휴일|Public holidays|祝日|公共假日|公共假日
+전체|All|全体|全部|全部
+공휴일 국가|Holiday country|祝日の国|假日国家|假日國家
+전체: 미국·중국·일본·대만 공휴일|All: US, China, Japan and Taiwan holidays|全体：米国・中国・日本・台湾の祝日|全部：美国、中国、日本和台湾的公共假日|全部：美國、中國、日本及台灣的公共假日
 대만|Taiwan|台湾|台湾|台灣
 중국|China|中国|中国|中國
 미국|United States|米国|美国|美國
