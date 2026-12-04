@@ -38,7 +38,12 @@ main:has(.feature-guide) { display: flex; flex-direction: column; }
 }
 .feature-guide__preview > img { width: 100%; height: 100%; object-fit: contain; transition: transform 200ms ease; }
 .feature-guide__artwork { position: relative; display: block; width: min(100%, calc(184px * var(--guide-crop-ratio))); aspect-ratio: var(--guide-crop-ratio); overflow: hidden; transition: transform 200ms ease; }
-.feature-guide__artwork > img { position: absolute; left: var(--guide-image-left); top: var(--guide-image-top); width: var(--guide-image-width); height: var(--guide-image-height); max-width: none; }
+.feature-guide__artwork-crop { position: absolute; left: 0; top: 0; display: block; width: 100%; height: 100%; }
+.feature-guide__artwork-crop > img { position: absolute; left: var(--guide-image-left); top: var(--guide-image-top); width: var(--guide-image-width); height: var(--guide-image-height); max-width: none; }
+.feature-guide__preview .feature-guide__artwork { width: 100%; height: 184px; aspect-ratio: auto; }
+.feature-guide__preview .feature-guide__artwork-crop { position: absolute; left: 50%; top: 50%; width: max(100%, calc(184px * var(--guide-crop-ratio))); height: auto; aspect-ratio: var(--guide-crop-ratio); transform: translate(-50%, -50%); }
+.feature-guide__artwork--natural { width: auto; max-width: 100%; aspect-ratio: auto; }
+.feature-guide__artwork--natural > img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .feature-guide__preview:focus-visible { outline: 3px solid #0068a9; outline-offset: 3px; }
 .feature-guide__zoom-hint { position: absolute; right: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: 5px; padding: 5px 8px; border: 1px solid #dce5ed; border-radius: 5px; background: #ffffffed; color: #4f6577; font-size: 11px; font-weight: 600; pointer-events: none; }
 .feature-guide__zoom-hint svg { width: 16px; height: 16px; }
@@ -58,6 +63,7 @@ main:has(.feature-guide) { display: flex; flex-direction: column; }
 .feature-guide__dialog-media { display: grid; place-items: center; padding: 16px; background: #f3f6fa; }
 .feature-guide__dialog-media > img { width: 100%; height: auto; max-height: calc(100dvh - 160px); object-fit: contain; }
 .feature-guide__dialog-media .feature-guide__artwork { width: min(100%, calc((100dvh - 160px) * var(--guide-crop-ratio))); }
+.feature-guide__dialog-media .feature-guide__artwork--natural > img { width: auto; max-width: 100%; height: auto; max-height: calc(100dvh - 160px); object-fit: contain; }
 main:has(.feature-guide__dialog[open]) { overflow: hidden; }
 
 @media (hover: hover) and (pointer: fine) {

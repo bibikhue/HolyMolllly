@@ -23,7 +23,7 @@ const ART_BOUNDS = {
 
 function GuideArtwork({ src, alt = "", loading, children }) {
   const bounds = ART_BOUNDS[src.split("/").at(-1)];
-  if (!bounds) return <><img src={src} alt={alt} loading={loading} />{children}</>;
+  if (!bounds) return <span className="feature-guide__artwork feature-guide__artwork--natural"><img src={src} alt={alt} loading={loading} />{children}</span>;
   const [left, top, width, height, imageSize = 400] = bounds;
   return <span className="feature-guide__artwork" style={{
     "--guide-crop-ratio": width / height,
@@ -31,7 +31,7 @@ function GuideArtwork({ src, alt = "", loading, children }) {
     "--guide-image-top": `${-top / height * 100}%`,
     "--guide-image-width": `${imageSize / width * 100}%`,
     "--guide-image-height": `${imageSize / height * 100}%`,
-  }}><img src={src} alt={alt} loading={loading} />{children}</span>;
+  }}><span className="feature-guide__artwork-crop"><img src={src} alt={alt} loading={loading} /></span>{children}</span>;
 }
 
 export default function FeatureGuide({ title, description, items, variant = "" }) {

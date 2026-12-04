@@ -34,10 +34,10 @@ function DataSources() {
               {sourceRows.map((rows) => <tbody key={rows[0][1]}>{rows.map(([source, material, period, menus], index) => (
                 <tr key={material}>
                   {index === 0 && <th scope={rows.length > 1 ? "rowgroup" : "row"} rowSpan={rows.length}>{t(source)}</th>}
-                  <td>{t(material)}</td>
+                  <td className="sources-page__material">{t(material)}</td>
                   <td className="sources-page__period">{t(period)}</td>
-                  <td>{t(menus)}</td>
-                  <td className="sources-page__caveat">{t(sourceCaveats[material])}</td>
+                  <td className="sources-page__menus">{t(menus)}</td>
+                  <td className={`sources-page__caveat${sourceCaveats[material] === "-" ? " is-empty" : ""}`}>{t(sourceCaveats[material])}</td>
                 </tr>
               ))}</tbody>)}
             </table>
