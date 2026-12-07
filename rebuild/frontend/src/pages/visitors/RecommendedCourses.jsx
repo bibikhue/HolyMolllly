@@ -40,6 +40,31 @@ function createDay(date = localDateString(), startAddress = "") {
   };
 }
 
+function createThemeDay(date = localDateString()) {
+  return { date, start_time: "09:00", arrival_by: "18:00", stops: [] };
+}
+
+function seasonForDate(value) {
+  const month = Number(value?.slice(5, 7));
+  if (month >= 3 && month <= 5) return "봄";
+  if (month >= 6 && month <= 8) return "여름";
+  if (month >= 9 && month <= 11) return "가을";
+  if (month === 12 || month === 1 || month === 2) return "겨울";
+  return "계절 정보 없음";
+}
+
+function estimateThemeTravelMinutes(from, to) {
+  if (![from?.latitude, from?.longitude, to?.latitude, to?.longitude].every(Number.isFinite)) return null;
+  const radians = (value) => value * Math.PI / 180;
+  const lat1 = radians(from.latitude);
+  const lat2 = radians(to.latitude);
+  const deltaLat = lat2 - lat1;
+  const deltaLon = radians(to.longitude - from.longitude);
+  const a = Math.sin(deltaLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(deltaLon / 2) ** 2;
+  const straightKm = 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return Math.ceil(straightKm * 1.3 / 4 * 60);
+}
+
 function CoursePlaceCard({ courseId, place, index, t }) {
   const [isOpen, setIsOpen] = useState(false);
   const [hasImage, setHasImage] = useState(Boolean(place.image));
@@ -84,8 +109,9 @@ function VisitorsRecommendedCourses() {
   const [options, setOptions] = useState({ districts: [], themes: [] });
   const [district, setDistrict] = useState("");
   const [theme, setTheme] = useState("");
-  const [question, setQuestion] = useState("");
   const [courses, setCourses] = useState([]);
+  const [activeCourseTab, setActiveCourseTab] = useState("single");
+  const [activeMultiCourseId, setActiveMultiCourseId] = useState(null);
   const [activeResults, setActiveResults] = useState(null);
   const [hasSearched, setHasSearched] = useState(false);
   const [error, setError] = useState("");
@@ -97,6 +123,21 @@ function VisitorsRecommendedCourses() {
   const [planning, setPlanning] = useState(false);
   const [planningError, setPlanningError] = useState("");
   const [itinerary, setItinerary] = useState(null);
+  const [themeDays, setThemeDays] = useState(() => [createThemeDay()]);
+  const [themeStartDate, setThemeStartDate] = useState(() => localDateString());
+  const [themeEndDate, setThemeEndDate] = useState(() => localDateString());
+  const [themePage, setThemePage] = useState(0);
+  const [selectedThemeDay, setSelectedThemeDay] = useState(0);
+  const [themeItinerary, setThemeItinerary] = useState(null);
+  const [themePlanningError, setThemePlanningError] = useState("");
+  const themePageCount = Math.ceil(themeDays.length / 5);
+  const visibleThemeDays = themeDays.slice(themePage * 5, themePage * 5 + 5);
+
+  function shiftDate(value, offset) {
+    const date = new Date(`${value}T12:00:00`);
+    date.setDate(date.getDate() + offset);
+    return localDateString(date);
+  }
 
   useEffect(() => {
     let active = true;
@@ -125,8 +166,11 @@ function VisitorsRecommendedCourses() {
 
   async function handleSubmit(event) {
     event.preventDefault();
-    const searchText =
-      question.trim() || `${district} ${theme} 부산 여행 코스 추천`;
+    await searchCourses(themeDays[0].date);
+  }
+
+  async function searchCourses(travelDate) {
+    const searchText = `${district} ${theme} 부산 여행 코스 추천`.trim();
     setSearching(true);
     setActiveResults("courses");
     setCourses([]);
@@ -139,13 +183,19 @@ function VisitorsRecommendedCourses() {
         "/visitors/recommended-courses",
         {
           question: searchText,
+          travel_date: travelDate,
           district,
           theme,
           limit: 5,
           language: i18n.resolvedLanguage || i18n.language || "ko",
         },
       );
-      setCourses(data.courses || []);
+      const foundCourses = data.courses || [];
+      const singles = foundCourses.filter((course) => (course.place_items || []).length === 1);
+      const multiples = foundCourses.filter((course) => (course.place_items || []).length >= 2);
+      setCourses(foundCourses);
+      setActiveCourseTab(singles.length ? "single" : "multi");
+      setActiveMultiCourseId(multiples[0]?.id ?? null);
       setHasSearched(true);
     } catch (requestError) {
       setCourses([]);
@@ -197,14 +247,86 @@ function VisitorsRecommendedCourses() {
   }
 
   function addCourseStop(course) {
-    addSuggestedStop(selectedDay, {
+    const stop = {
       name: course.title,
       address: course.address || "",
       latitude: course.latitude,
       longitude: course.longitude,
-      visit_minutes: 0,
+      visit_minutes: 30,
       location_source: course.location_source,
+    };
+    if (!stop.address && (stop.latitude == null || stop.longitude == null)) return;
+    if (themeDays[selectedThemeDay]?.stops.length >= 8) return;
+    setThemeDays((current) => current.map((day, index) => index === selectedThemeDay
+      ? { ...day, stops: [...day.stops, stop] }
+      : day));
+    setThemeItinerary(null);
+    setThemePlanningError("");
+  }
+
+  function updateThemeStop(dayIndex, stopIndex, field, value) {
+    setThemeDays((current) => current.map((day, index) => index !== dayIndex ? day : {
+      ...day,
+      stops: day.stops.map((stop, itemIndex) => itemIndex === stopIndex
+        ? { ...stop, [field]: field === "visit_minutes" ? Number(value) : value }
+        : stop),
+    }));
+    setThemeItinerary(null);
+  }
+
+  function updateThemeDateRange(startDate, endDate) {
+    const start = new Date(`${startDate}T12:00:00`);
+    const end = new Date(`${endDate}T12:00:00`);
+    if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return;
+    if (end < start) end.setTime(start.getTime());
+    const dates = [];
+    for (const cursor = new Date(start); cursor <= end && dates.length < 30; cursor.setDate(cursor.getDate() + 1)) {
+      dates.push(localDateString(cursor));
+    }
+    const previousDays = themeDays;
+    const nextDays = dates.map((date, index) => {
+      const existing = previousDays.find((day) => day.date === date) || previousDays[index];
+      return { ...createThemeDay(date), ...(existing || {}), date };
     });
+    setThemeStartDate(dates[0]);
+    setThemeEndDate(dates.at(-1));
+    setThemeDays(nextDays);
+    setSelectedThemeDay((current) => Math.min(current, nextDays.length - 1));
+    setThemePage(0);
+    setThemeItinerary(null);
+    if (hasSearched && !searching) void searchCourses(dates[0]);
+  }
+
+  function calculateThemeItinerary() {
+    setThemePlanningError("");
+    const plans = [];
+    for (const [dayIndex, day] of themeDays.entries()) {
+      if (!day.stops.length) {
+        setThemePlanningError(t("테마 코스에 경유지를 추가해 주세요."));
+        setThemeItinerary(null);
+        return;
+      }
+      const [startHour, startMinute] = day.start_time.split(":").map(Number);
+      const [endHour, endMinute] = day.arrival_by.split(":").map(Number);
+      let minutes = startHour * 60 + startMinute;
+      const deadline = endHour * 60 + endMinute;
+      const schedule = [];
+      let previousStop = null;
+      for (const stop of day.stops) {
+        const travelMinutes = previousStop ? estimateThemeTravelMinutes(previousStop, stop) : 0;
+        if (travelMinutes != null) minutes += travelMinutes;
+        schedule.push({ name: stop.name, arrival: `${String(Math.floor(minutes / 60) % 24).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`, visit_minutes: stop.visit_minutes, travel_minutes: travelMinutes });
+        minutes += stop.visit_minutes;
+        previousStop = stop;
+      }
+      if (minutes > deadline) {
+        setThemePlanningError(t("체류 시간을 줄이거나 도착 희망 시각을 늦춰 주세요."));
+        setThemeItinerary(null);
+        return;
+      }
+      plans.push({ date: day.date, day: dayIndex + 1, season: seasonForDate(day.date), schedule, finish_time: `${String(Math.floor(minutes / 60) % 24).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`, free_minutes: deadline - minutes });
+    }
+    setThemeItinerary(plans);
   }
 
   function addSuggestedStop(dayIndex, suggestion) {
@@ -263,6 +385,22 @@ function VisitorsRecommendedCourses() {
     }
   }
 
+  const singlePlaceCourses = courses.filter((course) => (course.place_items || []).length === 1);
+  const multiPlaceCourses = courses.filter((course) => (course.place_items || []).length >= 2);
+  function renderCourseCards(items, singlePlace = false) {
+    return <div className="course-results__list">{items.map((course) => {
+      const imageCount = (course.place_items || []).filter((place) => place.image).length;
+      const titleLength = [...(course.title || "")].length;
+      return <article className={`course-card${singlePlace ? " course-card--single-place" : " course-card--multi-selected"}`} key={course.id} style={{ "--course-image-count": Math.max(imageCount, 1), "--course-title-width": `${Math.max(220, Math.min(520, titleLength * 15 + 150))}px` }}>
+        <div className="course-card__body">
+          <div className="course-card__tags"><span>{course.district}</span><span>{course.theme}</span></div>
+          <h3>{course.title}</h3>
+          <ol className="course-card__stops" aria-label={t("일정 순서별 장소")}>{(course.place_items || []).map((place, index) => <CoursePlaceCard key={`${course.id}-${index}-${place.name}`} courseId={course.id} place={place} index={index} t={t} />)}</ol>
+          <div className="course-card__route-action"><button type="button" onClick={() => addCourseStop(course)} disabled={themeDays[selectedThemeDay].stops.length >= 8 || (!course.address && (course.latitude == null || course.longitude == null))}>{t("{{count}}일차 경유지로 추가", { count: selectedThemeDay + 1 })}</button></div>
+        </div>
+      </article>;
+    })}</div>;
+  }
   return (
     <article className="recommended-courses-page">
       <header className="recommended-courses-page__intro">
@@ -279,7 +417,26 @@ function VisitorsRecommendedCourses() {
 
         <div className="recommended-courses-workspace__content">
 
-      <form className="course-search" onSubmit={handleSubmit} hidden={isTransitTab}>
+      {!isTransitTab && (
+        <section className="theme-itinerary-builder" aria-labelledby="theme-itinerary-title">
+          <div className="itinerary-builder__heading">
+            <div><p className="recommended-courses-page__eyebrow">{t("BUSAN THEMED TRIPS")}</p><h2 id="theme-itinerary-title">{t("테마 코스 일정")}</h2><p>{t("이동 시간 포함 · 장소 좌표 기반 도보 추정")}</p></div>
+            <div className="theme-date-range">
+              <label><span>{t("출발일자")}</span><input type="date" value={themeStartDate} max={themeEndDate} onChange={(event) => updateThemeDateRange(event.target.value, themeEndDate)} /></label>
+              <label><span>{t("도착일자")}</span><input type="date" value={themeEndDate} min={themeStartDate} max={shiftDate(themeStartDate, 29)} onChange={(event) => updateThemeDateRange(themeStartDate, event.target.value)} /></label>
+            </div>
+          </div>
+          {visibleThemeDays.map((day, visibleIndex) => { const dayIndex = themePage * 5 + visibleIndex; return <section className="itinerary-day" key={day.date}>
+            <div className="itinerary-day__heading"><h3>{t("{{count}}일차", { count: dayIndex + 1 })} · {day.date}</h3></div>
+            <div className="theme-itinerary-day__fields">
+              <label><span>{t("출발 시각")}</span><input type="time" value={day.start_time} onChange={(event) => { setThemeDays((current) => current.map((item, index) => index === dayIndex ? { ...item, start_time: event.target.value } : item)); setThemeItinerary(null); }} /></label>
+              <label><span>{t("도착 희망 시각")}</span><input type="time" value={day.arrival_by} onChange={(event) => { setThemeDays((current) => current.map((item, index) => index === dayIndex ? { ...item, arrival_by: event.target.value } : item)); setThemeItinerary(null); }} /></label>
+            </div>
+            {day.stops.length > 0 && <ol className="itinerary-stop-list">{day.stops.map((stop, stopIndex) => <li key={`${stop.name}-${stopIndex}`}><strong>{stop.name}</strong><span>{stop.address || t("주소를 확인합니다")}</span><label><span>{t("체류 분")}</span><input type="number" min="5" max="1440" step="5" value={stop.visit_minutes} onChange={(event) => updateThemeStop(dayIndex, stopIndex, "visit_minutes", event.target.value)} /></label><button type="button" className="itinerary-link-button" onClick={() => { setThemeDays((current) => current.map((item, index) => index === dayIndex ? { ...item, stops: item.stops.filter((_, itemIndex) => itemIndex !== stopIndex) } : item)); setThemeItinerary(null); }}>{t("삭제")}</button></li>)}</ol>}
+          </section>; })}
+          {themePageCount > 1 && <nav className="theme-itinerary-pagination" aria-label={t("일정 페이지") }><button type="button" onClick={() => { const nextPage = Math.max(0, themePage - 1); setThemePage(nextPage); setSelectedThemeDay(nextPage * 5); }} disabled={themePage === 0}>{t("이전")}</button><span>{themePage + 1} / {themePageCount}</span><button type="button" onClick={() => { const nextPage = Math.min(themePageCount - 1, themePage + 1); setThemePage(nextPage); setSelectedThemeDay(nextPage * 5); }} disabled={themePage >= themePageCount - 1}>{t("다음")}</button></nav>}
+          <label className="course-results__day-select"><span>{t("경유지를 넣을 날짜")}</span><select value={selectedThemeDay} onChange={(event) => setSelectedThemeDay(Number(event.target.value))}>{visibleThemeDays.map((_, index) => { const dayIndex = themePage * 5 + index; return <option key={dayIndex} value={dayIndex}>{t("{{count}}일차", { count: dayIndex + 1 })}</option>; })}</select></label>
+        <form className="course-search" onSubmit={handleSubmit} hidden={isTransitTab}>
         <div className="course-search__filters">
           <label>
             <span>{t("구군")}</span>
@@ -313,20 +470,6 @@ function VisitorsRecommendedCourses() {
           </label>
         </div>
 
-        <label className="course-search__question">
-          <span>{t("원하는 여행을 적어 주세요")}</span>
-          <textarea
-            value={question}
-            onChange={(event) => setQuestion(event.target.value)}
-            placeholder={t(
-              "예: 해운대구에서 바다 풍경을 보며 걷는 도보여행 코스",
-            )}
-            rows={3}
-            maxLength={1000}
-            disabled={searching}
-          />
-        </label>
-
         {loadingOptions && (
           <p className="course-search__hint" role="status">
             {t("코스 정보를 불러오는 중…")}
@@ -350,7 +493,34 @@ function VisitorsRecommendedCourses() {
         >
           {searching ? t("코스 찾는 중…") : t("코스 찾기")}
         </button>
-      </form>
+        </form>
+
+        {!isTransitTab && activeResults === "courses" && courses.length > 0 && (
+          <section className="course-results" aria-live="polite">
+            <div className="course-results__heading">
+              <div><p className="recommended-courses-page__eyebrow">{t("코스 정보 출처: 부산 테마 여행 CSV")}</p><h2>{t("추천 코스")}</h2></div>
+              <span className="course-results__count">{courses.length}</span>
+            </div>
+            <div className="course-result-tabs" role="tablist" aria-label={t("코스 유형")}>
+              {singlePlaceCourses.length > 0 && <button type="button" role="tab" aria-selected={activeCourseTab === "single"} className={activeCourseTab === "single" ? "is-active is-single-active" : ""} onClick={() => setActiveCourseTab("single")}>{t("단일 코스")} <span>{singlePlaceCourses.length}</span></button>}
+              {multiPlaceCourses.length > 0 && <button type="button" role="tab" aria-selected={activeCourseTab === "multi"} className={activeCourseTab === "multi" ? "is-active is-multi-active" : ""} onClick={() => { setActiveCourseTab("multi"); setActiveMultiCourseId(multiPlaceCourses[0]?.id ?? null); }}>{t("복합 코스")} <span>{multiPlaceCourses.length}</span></button>}
+            </div>
+            {activeCourseTab === "single" && singlePlaceCourses.length > 0 && <div className="course-type-panel course-type-panel--single" role="tabpanel">{renderCourseCards(singlePlaceCourses, true)}</div>}
+            {activeCourseTab === "multi" && multiPlaceCourses.length > 0 && <section className="course-type-panel course-type-panel--multi" role="tabpanel">
+              <div className="course-multi-course-tabs" role="tablist" aria-label={t("복합 코스 목록")}>
+                {multiPlaceCourses.map((course) => <button key={course.id} type="button" role="tab" aria-selected={activeMultiCourseId === course.id} className={activeMultiCourseId === course.id ? "is-active" : ""} onClick={() => setActiveMultiCourseId(course.id)}><strong>{course.title}</strong><small>{course.district} · {course.theme} · {t("관광지 {{count}}곳", { count: course.place_items.length })}</small></button>)}
+              </div>
+              {multiPlaceCourses.filter((course) => course.id === activeMultiCourseId).map((course) => <div className="course-multi-selected-panel" role="tabpanel" key={course.id}>{renderCourseCards([course])}</div>)}
+            </section>}
+            <p className="course-season-note">{t("입력한 여행 날짜의 계절에 어울리는 코스를 먼저 추천합니다.")}</p>
+          </section>
+        )}
+
+        <button className="course-search__submit itinerary-builder__submit" type="button" onClick={calculateThemeItinerary} disabled={!themeDays.some((day) => day.stops.length > 0)}>{t("테마 일정 계산")}</button>
+        {themePlanningError && <p className="course-search__error" role="alert">{themePlanningError}</p>}
+        {themeItinerary && <section className="itinerary-results" aria-live="polite"><div className="itinerary-results__heading"><div><p className="recommended-courses-page__eyebrow">{t("BUSAN THEMED TRIPS")}</p><h2>{t("계산한 테마 일정")}</h2></div></div>{themeItinerary.map((day) => <article className="itinerary-result-day" key={day.date}><div className="itinerary-result-day__heading"><h3>{day.date} · {t("{{count}}일차", { count: day.day })}</h3><strong>{t("예상 종료 {{time}}", { time: day.finish_time })}</strong></div><ol className="theme-itinerary-schedule">{day.schedule.map((stop, index) => <li key={`${stop.name}-${index}`}><time>{stop.arrival}</time><strong>{stop.name}</strong><span>{stop.travel_minutes === null ? t("이동 시간 확인 필요") : stop.travel_minutes > 0 ? t("이동 {{count}}분", { count: stop.travel_minutes }) : ""} · {t("체류 {{count}}분", { count: stop.visit_minutes })}</span></li>)}</ol><p>{t("이동 시간은 좌표 기반 도보 추정이며, 첫 장소까지의 이동은 포함하지 않습니다.")}</p></article>)}</section>}
+        </section>
+      )}
 
       <section className="itinerary-builder" aria-labelledby="itinerary-builder-title" hidden={!isTransitTab}>
         <div className="itinerary-builder__heading">
@@ -440,51 +610,6 @@ function VisitorsRecommendedCourses() {
         </button>
         {planningError && <p className="course-search__error" role="alert">{planningError}</p>}
       </section>
-
-      {!isTransitTab && activeResults === "courses" && courses.length > 0 && (
-        <section className="course-results" aria-live="polite">
-          <div className="course-results__heading">
-            <div>
-              <p className="recommended-courses-page__eyebrow">
-                {t("코스 정보 출처: 부산 테마 여행 CSV")}
-              </p>
-              <h2>{t("추천 코스")}</h2>
-            </div>
-            <label className="course-results__day-select"><span>{t("경유지를 넣을 날짜")}</span><select value={selectedDay} onChange={(event) => setSelectedDay(Number(event.target.value))}>{days.map((_, index) => <option key={index} value={index}>{t("{{count}}일차", { count: index + 1 })}</option>)}</select></label>
-            <span className="course-results__count">{courses.length}</span>
-          </div>
-
-          <div className="course-results__list">
-            {courses.map((course) => (
-              <article className="course-card" key={course.id}>
-                <div className="course-card__body">
-                  <div className="course-card__tags">
-                    <span>{course.district}</span>
-                    <span>{course.theme}</span>
-                  </div>
-                  <h3>{course.title}</h3>
-                  <ol className="course-card__stops" aria-label={t("일정 순서별 장소")}
-                    >{(course.place_items || []).map((place, index) => (
-                      <CoursePlaceCard
-                        key={`${course.id}-${index}-${place.name}`}
-                        courseId={course.id}
-                        place={place}
-                        index={index}
-                        t={t}
-                      />
-                    ))}</ol>
-                  <div className="course-card__route-action">
-                    <span>{t(course.location_source === "theme_course" ? "위치: 테마 코스 자료" : course.location_source === "tourism_list" ? "위치: 관광지 목록 보완" : "주소 확인 필요")}</span>
-                    <button type="button" onClick={() => addCourseStop(course)} disabled={planning || days[selectedDay].stops.length >= 8 || (!course.address && (course.latitude == null || course.longitude == null))}>
-                      {t("{{count}}일차 경유지로 추가", { count: selectedDay + 1 })}
-                    </button>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-      )}
 
       {isTransitTab && activeResults === "itinerary" && itinerary && (
         <section className="itinerary-results" aria-live="polite">

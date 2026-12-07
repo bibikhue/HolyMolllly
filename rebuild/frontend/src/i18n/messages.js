@@ -372,9 +372,44 @@ SUBWAY SCHEDULE OVERVIEW|SUBWAY SCHEDULE OVERVIEW|地下鉄時刻表の概要|�
 직선거리 구간별로 설정한 임의의 이동 시간을 출발지에서 역까지, 역에서 목적지까지, 환승 구간에 적용해 계산에 포함합니다. 도착 시각과 남는 시간은 추정 결과입니다.|User-set time estimates by straight-line distance are included for access to stations, travel from stations to destinations, and transfers. Arrival time and remaining time are estimates.|直線距離区分ごとに設定した目安時間を駅まで、駅から目的地まで、乗換区間に適用して計算します。到着時刻と空き時間は推定結果です。|按直线距离区间设置的时间估算会计入前往车站、车站至目的地和换乘路段。到达时间和剩余时间均为估算值。|依直線距離區間設定的時間估算會計入前往車站、車站至目的地及轉乘路段。抵達時間與剩餘時間皆為估算值。
 희망 시각 안에 도착할 것으로 추정|Estimated to arrive by the desired time|希望時刻までに到着する見込み|预计可在希望时间前到达|預計可在希望時間前抵達
 희망 시각보다 늦게 도착할 것으로 추정|Estimated to arrive after the desired time|希望時刻より遅れて到着する見込み|预计晚于希望时间到达|預計晚於希望時間抵達
+봄|Spring|春|春季|春季
+여름|Summer|夏|夏季|夏季
+가을|Autumn|秋|秋季|秋季
+겨울|Winter|冬|冬季|冬季
+계절 정보 없음|Season unavailable|季節情報なし|无季节信息|無季節資訊
+일정 날짜 기준 계절|Season based on itinerary date|日程日付の季節|按行程日期确定季节|依行程日期判斷季節
+입력한 여행 날짜의 계절에 어울리는 코스를 먼저 추천합니다.|Courses with clues matching the season of your travel date appear first.|旅行日の季節に合う手がかりのあるコースを優先しておすすめします。|优先推荐与旅行日期季节线索相符的路线。|優先推薦與旅行日期季節線索相符的路線。
+출발일자|Departure date|出発日|出发日期|出發日期
+도착일자|Arrival date|到着日|到达日期|抵達日期
+이동 시간 포함 · 장소 좌표 기반 도보 추정|Travel time included · walking estimate based on place coordinates|移動時間を含む・場所の座標に基づく徒歩推定|包含交通时间 · 根据地点坐标估算步行时间|包含移動時間 · 依地點座標估算步行時間
+이동 {{count}}분|Travel {{count}} min|移動 {{count}}分|交通 {{count}}分钟|移動 {{count}}分鐘
+이동 시간 확인 필요|Travel time needs confirmation|移動時間の確認が必要|需要确认交通时间|需要確認移動時間
+예상 종료 {{time}}|Estimated finish {{time}}|終了予定 {{time}}|预计结束 {{time}}|預計結束 {{time}}
+이동 시간은 좌표 기반 도보 추정이며, 첫 장소까지의 이동은 포함하지 않습니다.|Travel time is estimated walking time based on coordinates; travel to the first place is excluded.|移動時間は座標に基づく徒歩推定で、最初の場所までの移動は含まれません。|交通时间按坐标估算步行时间，不包含前往第一个地点的时间。|移動時間依座標估算步行時間，不包含前往第一個地點的時間。
+관광지 1곳 코스|Courses with 1 attraction|観光地が1か所のコース|包含1个景点的路线|包含1個景點的路線
+관광지 2곳 이상 코스|Courses with 2 or more attractions|観光地が2か所以上のコース|包含2个或更多景点的路线|包含2個或以上景點的路線
+자세한 정보 보기|View details|詳細を見る|查看详情|查看詳情
+자세한 정보 접기|Hide details|詳細を閉じる|收起详情|收起詳情
+코스 상세 정보|Course details|コース詳細|路线详情|路線詳情
+관광지 {{count}}곳|{{count}} attractions|観光地{{count}}か所|{{count}}个景点|{{count}}個景點
+코스 유형|Course type|コースの種類|路线类型|路線類型
+단일 코스|Single course|単一コース|单景点路线|單一景點路線
+복합 코스|Multi-stop course|複数スポットのコース|多景点路线|多景點路線
+복합 코스 목록|Multi-attraction courses|複数スポットのコース|多景点路线|多景點路線
+일정 페이지|Itinerary pages|日程ページ|行程分页|行程分頁
+이전|Previous|前へ|上一页|上一頁
+다음|Next|次へ|下一页|下一頁
 예상 도착 {{time}}|Estimated arrival {{time}}|到着見込み {{time}}|预计到达 {{time}}|預計抵達 {{time}}
 열차 {{time}} 출발|Train departs {{time}}|列車 {{time}}発|列车 {{time}}发车|列車 {{time}}發車
 열차 {{time}} 도착|Train arrives {{time}}|列車 {{time}}着|列车 {{time}}到达|列車 {{time}}抵達
 역까지 약 {{count}}분 (추정)|About {{count}} min to station (estimate)|駅まで約{{count}}分（推定）|到车站约{{count}}分钟（估算）|到車站約{{count}}分鐘（估算）
 목적지까지 약 {{count}}분 (추정)|About {{count}} min to destination (estimate)|目的地まで約{{count}}分（推定）|到目的地约{{count}}分钟（估算）|到目的地約{{count}}分鐘（估算）
-출발지와 역, 역과 목적지 사이의 이동 시간은 거리 구간별 설정값을 적용한 추정치로 일정과 도착 시각에 포함합니다. 실제 도보 경로와 현장 상황에 따라 달라질 수 있어 계산 결과는 참고용입니다. 버스 경로와 실시간 운행 정보는 포함하지 않습니다.|Estimated times based on distance bands are included for travel between the start and station, and between station and destination. Actual walking time varies by route and conditions, so results are for reference. Bus routes and live service data are not included.|出発地と駅、駅と目的地の間は距離区分ごとの推定時間を適用し、旅程と到着時刻に含めます。実際の徒歩経路や現地状況により異なるため、計算結果は参考用です。バス経路とリアルタイム運行情報は含まれません。|出发地与车站、车站与目的地之间按距离区间估算并计入行程和到达时间。实际步行时间因路线和现场情况而异，计算结果仅供参考。不包含公交路线和实时运行信息。|出發地與車站、車站與目的地之間依距離區間估算並計入行程與抵達時間。實際步行時間會因路線和現場情況而異，計算結果僅供參考。不包含公車路線與即時營運資訊。`.split("\n").map((line) => line.split("|")).concat(aboutMessages, statusMessages, geoMessages);
+테마 코스 일정|Themed course itinerary|テーマコースの日程|主题路线行程|主題路線行程
+대중교통 운행 시간표를 사용하지 않고 체류 시간만으로 일정을 계산합니다.|Calculates the schedule from visit durations without using transit timetables.|公共交通の時刻表を使わず、滞在時間のみで日程を計算します。|不使用公共交通时刻表，仅按停留时间计算行程。|不使用大眾運輸時刻表，僅依停留時間計算行程。
+테마 일정 계산|Calculate themed itinerary|テーマ日程を計算|计算主题行程|計算主題行程
+테마 코스에 경유지를 추가해 주세요.|Add a stop to the themed course.|テーマコースに立ち寄り先を追加してください。|请为主题路线添加途经点。|請為主題路線新增途經點。
+체류 시간을 줄이거나 도착 희망 시각을 늦춰 주세요.|Reduce visit durations or set a later arrival time.|滞在時間を短くするか、到着希望時刻を遅くしてください。|请缩短停留时间或延后希望到达时间。|請縮短停留時間或延後希望抵達時間。
+계산한 테마 일정|Calculated themed itinerary|計算したテーマ日程|计算的主题行程|計算的主題行程
+체류 시간 기준 종료 {{time}}|Finishes at {{time}} based on visit durations|滞在時間基準の終了 {{time}}|按停留时间计算结束于 {{time}}|依停留時間計算結束於 {{time}}
+체류 {{count}}분|Visit {{count}} min|滞在 {{count}}分|停留 {{count}}分钟|停留 {{count}}分鐘
+이동 시간은 포함하지 않았습니다. 실제 이동 시간과 장소 운영 정보를 확인해 주세요.|Travel time is not included. Check actual travel times and venue hours.|移動時間は含まれていません。実際の移動時間と施設の営業時間をご確認ください。|未包含交通时间，请确认实际交通时间和场所开放时间。|未包含交通時間，請確認實際交通時間與場所營業資訊。`.split("\n").map((line) => line.split("|")).concat(aboutMessages, statusMessages, geoMessages);

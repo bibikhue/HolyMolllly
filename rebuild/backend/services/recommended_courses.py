@@ -402,13 +402,16 @@ def _generate_grounded_answer(
     ).strip()
 
 
-def search(question: str, district: str, theme: str, limit: int, language: str = "ko"):
+def search(question: str, district: str, theme: str, limit: int, language: str = "ko", travel_date: str | None = None):
     inferred_district, inferred_theme = theme_course_store.infer_filters(question)
     district = district or inferred_district
     theme = theme or inferred_theme
+    season = _season_for_date(travel_date)
     courses = _enrich_course_places(
         _enrich_course_locations(theme_course_store.search_courses(question, district, theme, limit))
     )
+    if season:
+        courses.sort(key=lambda course: _seasonal_signal(course, season) != 1)
     needs_specific_stats = bool(ANALYTICS_TERMS.search(question))
     stats_question = question if needs_specific_stats else (
         f"{district} 관광객 방문 현황과 최근 추이" if district

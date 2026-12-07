@@ -9,6 +9,7 @@ from services import recommended_courses
 
 class RecommendationRequest(BaseModel):
     question: str = Field(min_length=2, max_length=1000)
+    travel_date: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
     district: str = Field(default="", max_length=30)
     theme: str = Field(default="", max_length=30)
     limit: int = Field(default=5, ge=1, le=10)
@@ -58,6 +59,7 @@ def search(payload: RecommendationRequest):
             theme=payload.theme.strip(),
             limit=payload.limit,
             language=payload.language,
+            travel_date=payload.travel_date,
         )
     except ValueError as error:
         if len(error.args) == 2 and isinstance(error.args[0], int):
