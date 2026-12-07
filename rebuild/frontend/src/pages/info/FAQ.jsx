@@ -1,11 +1,15 @@
 import { useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { FAQ_CATEGORIES } from "../../constants/faq.js";
+import { PATHS } from "../../constants/paths.js";
 import FAQFeedback from "./FAQFeedback.jsx";
+import FAQInquiry from "./FAQInquiry.jsx";
 import "./FAQ.css";
 
 function FAQ() {
   const { t } = useTranslation();
+  const [searchParams] = useSearchParams();
   const [category, setCategory] = useState(FAQ_CATEGORIES[0].id);
   const [openQuestion, setOpenQuestion] = useState(null);
   const [searchInput, setSearchInput] = useState("");
@@ -26,11 +30,16 @@ function FAQ() {
     setOpenQuestion(null);
   }
 
+  if (searchParams.get("view") === "inquiry") return <FAQInquiry />;
+
   return (
     <article className="faq-page">
       <header className="faq-page__header">
         <span className="faq-page__eyebrow">{t("서비스 이용 안내")}</span>
-        <h1>{t("주요 질문 및 답변")}</h1>
+        <div className="faq-page__title-row">
+          <h1>{t("주요 질문 및 답변")}</h1>
+          <Link className="faq-page__inquiry-link" to={`${PATHS.FAQ}?view=inquiry`}>{t("1:1 문의하기")} <span aria-hidden="true">↗</span></Link>
+        </div>
         <p className="faq-page__description">{t("궁금한 질문을 선택하면 답변을 확인할 수 있습니다.")}</p>
       </header>
 

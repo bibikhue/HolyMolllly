@@ -1,20 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { getMonthlyVisitsByCountry, getVisitsByCountry } from "../../apis/admin";
 import LoadingSpinner from "../../components/LoadingSpinner";
 import trendArrowUp from "../../assets/trend-arrow-up.svg";
 import trendArrowDown from "../../assets/trend-arrow-down.svg";
-
-function average(values) {
-  if (!values.length) return null;
-  return values.reduce((total, value) => total + value, 0) / values.length;
-}
-
-// Population standard deviation across all available years for the same month.
-function standardDeviation(values) {
-  const mean = average(values);
-  if (mean === null) return null;
-  return Math.sqrt(average(values.map((value) => (value - mean) ** 2)));
-}
+import { average, getMonthlyVisitorStats, VISITOR_STATISTICS_START_MONTH } from "./visitorTrendData.js";
 
 function monthLabel(month) {
   return `${month}월`;
@@ -47,7 +36,6 @@ export default function VisitorTrendPanel() {
     getVisitsByCountry({}, controller.signal)
       .then(({ data }) => {
         setCountryList(data);
-        setCountryCode((current) => current || data.data[0]?.country_cd || "");
       })
       .catch((error) => {
         if (!controller.signal.aborted) {
@@ -57,16 +45,17 @@ export default function VisitorTrendPanel() {
     return () => controller.abort();
   }, [retry]);
 
-  const availablePeriod = countryList?.data || [];
+  const availablePeriod = (countryList?.data || []).filter(({ country_nm }) => country_nm?.trim() !== "기타");
   const firstAvailableMonth = countryList?.start_ym || "";
   const latestAvailableMonth = countryList?.end_ym || "";
   const startMonth = firstAvailableMonth;
   const endMonth = latestAvailableMonth;
+  const statisticsStartMonth = startMonth > VISITOR_STATISTICS_START_MONTH ? startMonth : VISITOR_STATISTICS_START_MONTH;
   const queryKey = `${countryCode}:${startMonth}:${endMonth}:${retry}`;
   useEffect(() => {
-    if (!countryCode || !startMonth || !endMonth) return undefined;
+    if (!startMonth || !endMonth) return undefined;
     const controller = new AbortController();
-    getMonthlyVisitsByCountry({ start_ym: startMonth, end_ym: endMonth, country_cd: countryCode }, controller.signal)
+    getMonthlyVisitsByCountry({ start_ym: startMonth, end_ym: endMonth, country_cd: countryCode || undefined }, controller.signal)
       .then(({ data }) => setMonthlyResult({ key: queryKey, rows: data.data }))
       .catch((error) => {
         if (!controller.signal.aborted) {
@@ -77,56 +66,33 @@ export default function VisitorTrendPanel() {
   }, [countryCode, endMonth, startMonth, queryKey]);
 
   const countryData = availablePeriod.find((country) => country.country_cd === countryCode);
-  const months = useMemo(() => Array.from({ length: 12 }, (_, index) => String(index + 1).padStart(2, "0")), []);
   const rows = monthlyResult?.key === queryKey ? monthlyResult.rows : [];
-  const monthlyValues = months.map((month) => {
-    const yearlyValues = new Map(rows
-      .filter((row) => row.base_ym.slice(-2) === month && row.tourist_cnt != null)
-      .map((row) => [row.base_ym.slice(0, 4), Number(row.tourist_cnt)])
-      .filter(([, count]) => Number.isFinite(count)));
-    const comparableYears = [...yearlyValues.keys()]
-      .filter((year) => yearlyValues.has(String(Number(year) - 1)))
-      .sort((left, right) => Number(right) - Number(left));
-    const comparisonYear = comparableYears[0];
-    const currentCount = comparisonYear ? yearlyValues.get(comparisonYear) : null;
-    const previousCount = comparisonYear ? yearlyValues.get(String(Number(comparisonYear) - 1)) : null;
-    const yearOverYearChange = Number.isFinite(currentCount) && Number.isFinite(previousCount)
-      ? currentCount - previousCount
-      : null;
-    const deviationPercent = Number.isFinite(yearOverYearChange) && previousCount !== 0
-      ? (yearOverYearChange / previousCount) * 100
-      : null;
-    return {
-      month,
-      value: average([...yearlyValues.values()]),
-      standardDeviation: standardDeviation([...yearlyValues.values()]),
-      yearOverYearChange,
-      deviationPercent,
-    };
-  });
+  const monthlyValues = getMonthlyVisitorStats(rows);
   const overallAverage = average(monthlyValues.map(({ value }) => value).filter(Number.isFinite));
-  const loading = !countryFailure && (!countryList || (countryCode && startMonth && endMonth && monthlyResult?.key !== queryKey && monthlyFailure?.key !== queryKey));
-  const error = countryFailure || (monthlyFailure?.key === queryKey ? monthlyFailure.message : "");
+  const error = countryFailure || (monthlyFailure?.key === queryKey ? monthlyFailure.message : "") ||
+    (endMonth && endMonth < VISITOR_STATISTICS_START_MONTH ? "2023년 이후 방문객 자료가 없습니다." : "");
+  const loading = !error && (!countryList || (startMonth && endMonth && monthlyResult?.key !== queryKey && monthlyFailure?.key !== queryKey));
 
   return (
     <aside className="calendar-visitors" aria-labelledby="calendar-visitors-title" aria-busy={loading}>
       <header className="calendar-visitors__header">
         <div>
           <h2 id="calendar-visitors-title">성수기·비수기 달력</h2>
-          <small className="calendar-visitors__subtitle">월평균이 전체 월평균 이상이면 성수기, 미만이면 비수기</small>
+          <small className="calendar-visitors__subtitle">코로나 기간을 제외한 2023년 이후 매년 동월 평균 및 편차를 나타낸 값입니다.<br />성수기 기준: 동월 평균 방문객 수가 12개월 평균 이상이면 성수기, 미만이면 비수기</small>
         </div>
       </header>
       <div className="calendar-visitors__overview">
         <div className="calendar-visitors__filters">
           <label>국가
             <select value={countryCode} onChange={(event) => setCountryCode(event.target.value)} disabled={!availablePeriod.length}>
+              <option value="">전체</option>
               {availablePeriod.map((country) => <option key={country.country_cd} value={country.country_cd}>{country.country_nm}</option>)}
             </select>
           </label>
         </div>
         {!loading && !error && (
           <div className="calendar-visitors__summary">
-            <span>{countryData?.country_nm || "선택 국가"} · {startMonth.slice(0, 4)}~{endMonth.slice(0, 4)}년</span>
+            <span>{countryCode ? countryData?.country_nm || "선택 국가" : "전체"} · {statisticsStartMonth.slice(0, 4)}~{endMonth.slice(0, 4)}년</span>
             <strong>12개월 평균 {formatVisitors(overallAverage)}</strong>
           </div>
         )}
@@ -140,6 +106,8 @@ export default function VisitorTrendPanel() {
               const trend = !Number.isFinite(yearOverYearChange)
                 ? "missing"
                 : yearOverYearChange > 0 ? "up" : yearOverYearChange < 0 ? "down" : "equal";
+              const percentTone = !Number.isFinite(deviationPercent) ? "neutral"
+                : deviationPercent > 0 ? "up" : deviationPercent < 0 ? "down" : "neutral";
               return (
                 <div className={`visitor-month visitor-month--${trend}`} key={month}>
                   <div className="visitor-month__heading">
@@ -159,7 +127,7 @@ export default function VisitorTrendPanel() {
                           <span>표준편차</span>
                           <span>{formatVisitors(spread)}</span>
                         </span>
-                        <small className="visitor-month__percent">전년 대비 {Number.isFinite(deviationPercent) ? `${deviationPercent > 0 ? "+" : ""}${deviationPercent.toFixed(1)}%` : "—"}</small>
+                        <small className="visitor-month__percent">전년 대비 <span className={`visitor-month__percent-value visitor-month__percent-value--${percentTone}`}>{Number.isFinite(deviationPercent) ? `${deviationPercent > 0 ? "+" : ""}${deviationPercent.toFixed(1)}%` : "—"}</span></small>
                       </span>
                     </span>
                   </div>
