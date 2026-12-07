@@ -118,12 +118,17 @@ function Footer({ onOpen, dataStatus }) {
   return <footer className="site-footer">
     <div className="footer-inner">
       <div className="footer-top">
+        <div className="footer-brand-group">
         <a className="footer-brand" href={appHashHref('#/')} aria-label={`${SITE_NAME} 홈`}>
           <img className="footer-emblem" src="/brand/mapsosa-emblem-clear.png" alt="" width="44" height="44" />
           <span className="footer-brand-copy"><strong>{SITE_NAME}</strong><span>외국인 관광 데이터로 읽는 부산</span></span>
         </a>
-        <nav className="footer-links" aria-label="푸터 메뉴">
+        <nav className="footer-support-links" aria-label="이용 문의 메뉴">
           <a href={appHashHref('#/project?focus=faq')} onClick={event => { event.preventDefault(); onOpen('FAQ') }}>FAQ</a>
+          <a href={appHashHref('#/project?focus=inquiry')} onClick={event => { event.preventDefault(); onOpen('1:1 문의하기') }}>1:1 문의하기</a>
+        </nav>
+        </div>
+        <nav className="footer-links" aria-label="푸터 메뉴">
           <a href={appHashHref('#/project?focus=about')} onClick={event => { event.preventDefault(); onOpen('프로젝트 소개') }}>프로젝트 소개</a>
           <a href={appHashHref('#/project?focus=scope')} onClick={event => { event.preventDefault(); onOpen('분석 범위 안내') }}>분석 범위 안내</a>
           <a className="footer-data-link" href={appHashHref('#/project?focus=data')} onClick={event => { event.preventDefault(); onOpen('데이터 출처·기준') }}>데이터 출처·기준</a>
@@ -173,7 +178,8 @@ function App() {
   }, [])
   useEffect(() => {
     const pageTitles = { notFound: '화면을 찾을 수 없음', events: '부산 행사 캘린더', reports: '자동 분석 리포트', project: '프로젝트 소개', visitors: '부산 관광 한눈에', countries: '국가별 관광', outlook: '관광수요 전망' }
-    const title = page === 'project' && projectFocus(pageHash) === 'faq' ? '자주 묻는 질문 FAQ' : pageTitles[page]
+    const projectTitles = { faq: '자주 묻는 질문 FAQ', inquiry: '1:1 문의하기' }
+    const title = page === 'project' ? projectTitles[projectFocus(pageHash)] || pageTitles.project : pageTitles[page]
     document.title = title ? `${title} | ${SITE_NAME}` : `${SITE_NAME} | 외국인 관광 대시보드`
   }, [page, pageHash])
   useEffect(() => {

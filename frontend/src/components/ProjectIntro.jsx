@@ -15,7 +15,7 @@ const validFocus = value => projectSections.some(section => section.id === value
 
 function ProjectTabs({ activeFocus }) {
   return <nav className="project-section-nav" aria-label="프로젝트 소개 하위 메뉴">
-    {projectSections.map(section => <a key={section.id} href={'#/project?focus=' + section.id} aria-current={activeFocus === section.id ? 'location' : undefined}>{section.label}</a>)}
+    {projectSections.filter(section => section.id !== 'faq' && section.id !== 'inquiry').map(section => <a key={section.id} href={'#/project?focus=' + section.id} aria-current={activeFocus === section.id ? 'location' : undefined}>{section.label}</a>)}
   </nav>
 }
 
@@ -78,8 +78,9 @@ export default function ProjectIntro({ focus = 'about', navigationKey }) {
   }, [activeFocus, navigationKey])
 
   return <div className="project-intro-page">
-    <div className="project-nav-shell"><ProjectTabs activeFocus={activeFocus} /></div>
-    {activeFocus === 'faq' && <Faq />}
+    {activeFocus !== 'faq' && activeFocus !== 'inquiry' && <div className="project-nav-shell"><ProjectTabs activeFocus={activeFocus} /></div>}
+    {activeFocus === 'faq' && <Faq key="faq" />}
+    {activeFocus === 'inquiry' && <Faq key="inquiry" mode="inquiry" />}
     {activeFocus === 'about' && <AboutSection />}
     {activeFocus === 'scope' && <ScopeSection />}
     {activeFocus === 'data' && <DataSection />}
