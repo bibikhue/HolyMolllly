@@ -8,10 +8,9 @@ import { countChatDatasets } from "./chatDatasets";
 import { AnalysisFiltersContext } from "./analysisFilters";
 import "./Chatbot.css";
 
-function Chatbot({ graphContext, refreshGraphContext, isAuthenticated, onRequireLogin }) {
+function Chatbot({ isOpen, onOpenChange, graphContext, refreshGraphContext, isAuthenticated, onRequireLogin }) {
   const { t } = useTranslation();
   const { filters } = useContext(AnalysisFiltersContext);
-  const [isOpen, setIsOpen] = useState(false);
   const [draft, setDraft] = useState("");
   const [messages, setMessages] = useState([]);
   const [sending, setSending] = useState(false);
@@ -29,6 +28,7 @@ function Chatbot({ graphContext, refreshGraphContext, isAuthenticated, onRequire
   const dataCounts = countChatDatasets(graphContext);
   useEffect(() => () => request.current?.abort(), []);
   useEffect(() => { end.current?.scrollIntoView({ block: "nearest" }); }, [messages, sending, isOpen]);
+  useEffect(() => { if (isOpen) composer.current?.focus(); }, [isOpen]);
 
   const resetChat = () => {
     request.current?.abort();
@@ -110,7 +110,7 @@ function Chatbot({ graphContext, refreshGraphContext, isAuthenticated, onRequire
             <button
               type="button"
               aria-label={t("챗봇 닫기")}
-              onClick={() => setIsOpen(false)}
+              onClick={() => onOpenChange(false)}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19" /></svg>
             </button>
@@ -162,7 +162,7 @@ function Chatbot({ graphContext, refreshGraphContext, isAuthenticated, onRequire
         aria-label={isOpen ? t("챗봇 닫기") : t("챗봇 열기")}
         aria-expanded={isOpen}
         aria-controls="chatbot-panel"
-        onClick={() => setIsOpen((open) => !open)}
+        onClick={() => onOpenChange(!isOpen)}
       >
         {!isOpen && <img src="/mapsosa-chat-mabi.png" alt="" />}
       </button>

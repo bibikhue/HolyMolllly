@@ -1,6 +1,7 @@
 ﻿import { aboutMessages } from "./aboutMessages.js";
 import { statusMessages } from "./statusMessages.js";
 import { geoMessages } from "./geoMessages.js";
+import { welcomeGuideMessages } from "./welcomeGuideMessages.js";
 // Korean source key | English | Japanese | Simplified Chinese | Traditional Chinese
 export const messages = `부산 관광 나침반|Busan Tourism Compass|釜山観光コンパス|釜山旅游指南针|釜山旅遊指南針
 외국인 관광 데이터로 읽는 부산|Busan through tourism data|観光データで見る釜山|用旅游数据了解釜山|用旅遊資料了解釜山
@@ -412,4 +413,4 @@ SUBWAY SCHEDULE OVERVIEW|SUBWAY SCHEDULE OVERVIEW|地下鉄時刻表の概要|�
 계산한 테마 일정|Calculated themed itinerary|計算したテーマ日程|计算的主题行程|計算的主題行程
 체류 시간 기준 종료 {{time}}|Finishes at {{time}} based on visit durations|滞在時間基準の終了 {{time}}|按停留时间计算结束于 {{time}}|依停留時間計算結束於 {{time}}
 체류 {{count}}분|Visit {{count}} min|滞在 {{count}}分|停留 {{count}}分钟|停留 {{count}}分鐘
-이동 시간은 포함하지 않았습니다. 실제 이동 시간과 장소 운영 정보를 확인해 주세요.|Travel time is not included. Check actual travel times and venue hours.|移動時間は含まれていません。実際の移動時間と施設の営業時間をご確認ください。|未包含交通时间，请确认实际交通时间和场所开放时间。|未包含交通時間，請確認實際交通時間與場所營業資訊。`.split("\n").map((line) => line.split("|")).concat(aboutMessages, statusMessages, geoMessages);
+이동 시간은 포함하지 않았습니다. 실제 이동 시간과 장소 운영 정보를 확인해 주세요.|Travel time is not included. Check actual travel times and venue hours.|移動時間は含まれていません。実際の移動時間と施設の営業時間をご確認ください。|未包含交通时间，请确认实际交通时间和场所开放时间。|未包含交通時間，請確認實際交通時間與場所營業資訊。`.split("\n").map((line) => line.split("|")).concat(aboutMessages, statusMessages, geoMessages, welcomeGuideMessages);

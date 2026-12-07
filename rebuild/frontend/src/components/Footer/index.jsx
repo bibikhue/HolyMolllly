@@ -2,10 +2,10 @@ import Bottom from "./Bottom";
 import "./index.css";
 import Top from "./Top";
 
-function Footer() {
+function Footer({ onOpenGuide }) {
   return (
     <footer>
-      <Top />
+      <Top onOpenGuide={onOpenGuide} />
       <Bottom />
     </footer>
   );
