@@ -522,104 +522,7 @@ main:has(> .recommended-courses-page) { display: flex; flex-direction: column; }
 .theme-date-range label > span { color: #617487; }
 .theme-date-range input { width: 100%; min-width: 0; min-height: 44px; padding: 0 9px; border: 1px solid #ccd9e4; border-radius: 8px; background: #fff; color: #18324b; font: inherit; font-weight: 400; }
 .course-season-note { margin: 10px 0 0; color: #617487; font-size: 12px; }
-<<<<<<< HEAD
-
-/* 부산 테마 코스 화면 */
-.recommended-courses-page__intro {
-  margin: 0 calc(-1 * var(--page-inline-padding)) 28px;
-  padding: clamp(30px, 5vw, 58px) var(--page-inline-padding) 28px;
-  border-bottom: 1px solid #dce5ed;
-  background: #f5f8fb;
-}
-
-.recommended-courses-page__intro .recommended-courses-page__eyebrow { color: #2878b5; }
-.recommended-courses-page__intro h1 { max-width: 760px; font-size: clamp(30px, 4vw, 44px); }
-.recommended-courses-page__intro > p:last-child { color: #617487; }
-
-.recommended-courses-tabs {
-  padding: 0;
-  border: 0;
-  border-left: 1px solid #dce5ed;
-  border-radius: 0;
-  background: transparent;
-}
-
-.recommended-courses-tabs a,
-.recommended-courses-tabs a[aria-current="page"] {
-  margin: 0;
-  padding: 12px;
-  border: 0;
-  border-radius: 9px;
-}
-
-.recommended-courses-tabs a[aria-current="page"] {
-  border-left: 3px solid #176da5;
-  background: #eaf3f8;
-  color: #176da5;
-  box-shadow: none;
-}
-
-.theme-itinerary-builder {
-  position: static;
-  overflow: visible;
-  border: 1px solid #c8e1e5;
-  background: #f1f9fa;
-  box-shadow: none;
-}
-
-.theme-itinerary-builder::before { content: none; }
-.theme-itinerary-builder > * { position: static; }
-.theme-itinerary-builder .itinerary-builder__heading h2 { color: #18324b; }
-.theme-itinerary-builder .itinerary-builder__heading .recommended-courses-page__eyebrow { color: #16818a; }
-.theme-itinerary-builder .itinerary-builder__heading p:not(.recommended-courses-page__eyebrow) { color: #617487; }
-
-.theme-date-range {
-  padding: 12px;
-  border: 1px solid #cfe3e2;
-  border-radius: 11px;
-  background: #eaf5f3;
-}
-
-.theme-date-range label > span { color: #3e7274; }
-.theme-date-range input { border-color: #bcd9d8; }
-
-.theme-itinerary-builder .itinerary-day {
-  border-color: #cfe3e4;
-  background: #fff;
-  box-shadow: none;
-}
-
-.theme-itinerary-builder .itinerary-day__heading {
-  margin: -18px -18px 0;
-  padding: 13px 18px;
-  border-bottom: 1px solid #d5e8e4;
-  border-radius: 12px 12px 0 0;
-  background: #e7f5f1;
-}
-
-.theme-itinerary-builder .itinerary-day__heading h3 { color: #29445a; }
-.theme-itinerary-builder .itinerary-day:nth-of-type(odd) { border-left: 3px solid #58a9aa; }
-.theme-itinerary-builder .itinerary-day:nth-of-type(even) { border-left: 3px solid #e5aa60; }
-.theme-itinerary-builder .theme-itinerary-day__fields { margin: 16px -2px 0; padding: 13px; border: 1px solid #d7e9e8; border-radius: 10px; background: #f0f8f7; }
-.theme-itinerary-builder .theme-itinerary-day__fields label > span { color: #3e7274; }
-.theme-itinerary-builder .theme-itinerary-day__fields input { border-color: #bcd9d8; }
-.theme-itinerary-builder .course-results__day-select { padding: 12px; border: 1px solid #cfe3e2; border-radius: 11px; background: #eaf5f3; }
-.theme-itinerary-builder .course-results__day-select > span { color: #3e7274; }
-.theme-itinerary-builder .course-results__day-select select { border-color: #bcd9d8; }
-.theme-itinerary-builder .course-search { border-color: #d2e5e6; background: #fff; box-shadow: 0 4px 14px rgb(36 72 96 / 5%); }
-.theme-itinerary-builder .course-search__filters label { color: #29445a; }
-.theme-itinerary-builder .course-search select { border-color: #ccd9e4; background-color: #fff; }
-.theme-itinerary-builder .course-search__submit { background: #4b8b99; box-shadow: 0 3px 8px rgb(53 119 132 / 16%); }
-.theme-itinerary-builder .course-search__submit:hover:not(:disabled) { background: #3d7887; }
-.theme-itinerary-builder .itinerary-builder__submit { margin-top: 22px; }
-
-.itinerary-results { border-color: #cfe3df; background: #eff8f4; }
-.itinerary-result-day { border-color: #e1e9f0; background: #fff; }
-.theme-itinerary-schedule li { border-left: 3px solid #55a6a2; background: #edf7f4; }
-.theme-itinerary-day__fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; margin-top: 15px; }
-=======
 .theme-itinerary-day__fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; margin-top: 15px; }
->>>>>>> e0b0886c9935605aaef5522c897a93eea565293b
 .theme-itinerary-day__fields label { display: grid; gap: 6px; color: #29445a; font-size: 12px; font-weight: 700; }
 .theme-itinerary-day__fields label > span { color: #617487; }
 .theme-itinerary-day__fields input { width: 100%; min-width: 0; min-height: 44px; padding: 0 10px; border: 1px solid #ccd9e4; border-radius: 8px; background: #fff; color: #18324b; font: inherit; font-weight: 400; }
@@ -629,7 +532,6 @@ main:has(> .recommended-courses-page) { display: flex; flex-direction: column; }
 .theme-itinerary-pagination { display: flex; justify-content: center; align-items: center; gap: 14px; margin: 14px 0; color: #617487; font-size: 13px; }
 .theme-itinerary-pagination button { padding: 7px 12px; border: 1px solid #ccd9e4; border-radius: 8px; background: #fff; color: #176da5; font: inherit; font-weight: 700; cursor: pointer; }
 .theme-itinerary-pagination button:disabled { opacity: .45; cursor: default; }
-.theme-itinerary-schedule time { color: #557e8e; font-weight: 700; }
 
 .itinerary-builder__heading,
 .itinerary-results__heading,
