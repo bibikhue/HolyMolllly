@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { THEME_SEARCH_CACHE_KEY, readThemeSearchCache, saveThemeSearchCache, THEME_ITINERARY_STORAGE_KEY, clearThemeDraft, readThemeDraft, saveThemeDraft, validThemeDraft } from '../src/pages/visitors/themeItineraryStorage.js';
+import { courseThemeStops } from '../src/pages/visitors/automaticThemeStops.js';
+import { buildThemeDaySchedule } from '../src/pages/visitors/themeSchedule.js';
 
 function sample() {
   const stop = { name: 'F1963', source_course_id: 'c1', address: '부산 수영구', homepage: 'https://example.com', visit_minutes: 30, place_details: [{ name: '전시관', address: '장소 주소', usage_amount: '무료' }] };
@@ -20,6 +22,26 @@ test('round trips a final result together with editable inputs and place details
   assert.equal(loaded.itinerary[0].schedule[0].place_details[0].usage_amount, '무료');
   assert.equal(loaded.dayFilters['2027-06-01'].district, '수영구');
   assert.equal(loaded.days[0].start_time, '09:00');
+});
+
+test('keeps a compound course as one editable item after saving and reloading', () => {
+  const draft = sample();
+  const stops = courseThemeStops({ id: 'compound', title: '부산 하루 코스', place_items: [
+    { name: 'A', address: '부산 수영구', usage_amount: '무료' },
+    { name: 'B', address: '부산 해운대구', holiday: '월요일' },
+  ] });
+  stops[0].visit_minutes = 120;
+  draft.days[0].stops = stops;
+  draft.itinerary[0] = { ...draft.itinerary[0], ...buildThemeDaySchedule(draft.days[0], stops) };
+  const storage = memoryStorage();
+  assert.equal(saveThemeDraft(draft, storage), true);
+  const loaded = readThemeDraft(storage);
+  assert.equal(loaded.days[0].stops.length, 1);
+  assert.equal(loaded.itinerary[0].schedule.length, 1);
+  assert.equal(loaded.days[0].stops[0].name, '부산 하루 코스');
+  assert.equal(loaded.days[0].stops[0].visit_minutes, 120);
+  assert.deepEqual(loaded.days[0].stops[0].place_details.map((place) => place.name), ['A', 'B']);
+  assert.equal(loaded.itinerary[0].schedule[0].place_details[1].holiday, '월요일');
 });
 
 test('clears only this itinerary and leaves other browser data intact', () => {

@@ -314,6 +314,44 @@ SUBWAY TIMETABLE + WALK ESTIMATES|Subway timetable + walking estimates|地下鉄
 구간 삭제|Remove band|区分を削除|删除区间|刪除區間
 날짜 삭제|Remove day|日程を削除|删除日期|刪除日期
 날짜 추가|Add day|日程を追加|添加日期|新增日期
+버스는 포함하지 않습니다. 도보 거리는 직선거리이며 경사와 실제 보행 경로를 반영하지 않습니다.|Buses are not included. Walking distances are straight-line estimates and do not reflect slopes or actual walking routes.|バスは含みません。徒歩距離は直線距離で、坂道や実際の歩行経路は反映しません。|不含公交。步行距离为直线估算，不反映坡度和实际步行路线。|不含公車。步行距離為直線估算，不反映坡度及實際步行路線。
+도보 이동 약 {{count}}분 (추정)|Walk approx. {{count}} min (estimated)|徒歩 約{{count}}分（目安）|步行约{{count}}分钟（估算）|步行約{{count}}分鐘（估算）
+지하철 탑승 구간|Subway ride sections|地下鉄の乗車区間|地铁乘车区间|地鐵乘車區間
+예상 운행 시각|Estimated service times|運行時刻の目安|预计运行时刻|預計運行時刻
+탑승 시간|Ride time|乗車時間|乘车时间|乘車時間
+추정 시간|Estimated time|目安時間|估算时间|估算時間
+열차 탑승 {{count}}분|Train ride {{count}} min|列車乗車 {{count}}分|列车乘坐{{count}}分钟|列車乘坐{{count}}分鐘
+{{count}}정거장|{{count}} stops|{{count}}駅|{{count}}站|{{count}}站
+승차 전 대기 {{count}}분|Wait before boarding {{count}} min|乗車前の待ち時間 {{count}}分|上车前等待{{count}}分钟|上車前等候{{count}}分鐘
+저장된 지하철 시간표 기준: {{date}}. 실시간 운행 시각과 다를 수 있습니다.|Stored subway timetable as of {{date}}. Actual operating times may differ.|保存済み地下鉄時刻表の基準日：{{date}}。実際の運行時刻とは異なる場合があります。|地铁时刻表基准日期：{{date}}。可能与实际运行时刻不同。|地鐵時刻表基準日期：{{date}}。可能與實際運行時刻不同。
+도보|Walking|徒歩|步行|步行
+{{count}}분|{{count}} min|{{count}}分|{{count}}分钟|{{count}}分鐘
+{{name}} 순서 변경|Reorder {{name}}|{{name}}の順序変更|调整{{name}}顺序|調整{{name}}順序
+손잡이를 드래그하거나 방향키 위·아래로 순서를 변경하세요. Escape로 드래그를 취소합니다.|Drag the handle or use the up/down arrow keys to reorder. Press Escape to cancel dragging.|ハンドルをドラッグするか上下キーで順序を変更できます。Escapeでドラッグを中止します。|拖动手柄或使用上下方向键调整顺序，按Escape取消拖动。|拖曳把手或使用上下方向鍵調整順序，按Escape取消拖曳。
+{{name}}: {{position}}번째로 이동했습니다.|{{name}} moved to position {{position}}.|{{name}}を{{position}}番目に移動しました。|{{name}}已移至第{{position}}位。|{{name}}已移至第{{position}}位。
+추가 이동이 적은 순으로 추천합니다. 체류시간은 포함하며 운영 정보는 방문 전에 확인해 주세요.|Ranked by less added travel, including visit time. Check opening information before visiting.|追加移動が少ない順で、滞在時間も含めて提案します。訪問前に営業情報をご確認ください。|按新增交通时间从少到多推荐，已计入停留时间。到访前请确认营业信息。|按新增交通時間由少到多推薦，已計入停留時間。造訪前請確認營業資訊。
+이동 시간 약 {{count}}분 단축|Travel time reduced by approx. {{count}} min|移動時間を約{{count}}分短縮|交通时间缩短约{{count}}分钟|交通時間縮短約{{count}}分鐘
+추가 이동 약 {{count}}분|Approx. {{count}} min extra travel|追加移動 約{{count}}分|新增交通约{{count}}分钟|新增交通約{{count}}分鐘
+추가 후 최종 도착 {{time}}|Final arrival with this stop: {{time}}|追加後の最終到着 {{time}}|添加后最终到达 {{time}}|加入後最終抵達 {{time}}
+경유지 이름|Stop name|立ち寄り先の名前|途经点名称|途經點名稱
+경유지 이름을 입력해 주세요.|Enter a stop name.|立ち寄り先の名前を入力してください。|请输入途经点名称。|請輸入途經點名稱。
+경유지 주소 또는 장소 이름을 입력해 주세요.|Enter a stop address or place name.|立ち寄り先の住所または場所名を入力してください。|请输入途经点地址或地点名称。|請輸入途經點地址或地點名稱。
+주소를 입력하면 위치를 다시 검색합니다.|Enter an address to search for the location again.|住所を入力すると場所を再検索します。|输入地址后将重新搜索位置。|輸入地址後會重新搜尋位置。
+경유지 순서 및 삭제|Stop order and removal|立ち寄り先の順序と削除|途经点排序与删除|途經點排序及刪除
+{{name}} 위로 이동|Move {{name}} up|{{name}}を上に移動|上移{{name}}|上移{{name}}
+{{name}} 아래로 이동|Move {{name}} down|{{name}}を下に移動|下移{{name}}|下移{{name}}
+위로|Up|上へ|上移|上移
+아래로|Down|下へ|下移|下移
+대중교통 이동 구간|Transit journey legs|公共交通の移動区間|公共交通行程区间|大眾運輸行程區間
+버스 {{route}}|Bus {{route}}|バス {{route}}|公交 {{route}}|公車 {{route}}
+예상 {{departure}} → {{arrival}}|Estimated {{departure}} → {{arrival}}|予定 {{departure}} → {{arrival}}|预计 {{departure}} → {{arrival}}|預計 {{departure}} → {{arrival}}
+약 {{count}}분 (추정)|Approx. {{count}} min (estimated)|約{{count}}分（目安）|约{{count}}分钟（估算）|約{{count}}分鐘（估算）
+탑승 전 대기 약 {{count}}분|Approx. {{count}} min wait before boarding|乗車前の待ち時間 約{{count}}分|上车前约{{count}}分钟等待|上車前約{{count}}分鐘等待
+TRANSIT ITINERARY OVERVIEW|TRANSIT ITINERARY OVERVIEW|公共交通の旅程|公共交通行程概览|大眾運輸行程概覽
+부산 버스 노선과 지하철 시간표를 비교합니다. 버스 운행·대기 시간은 추정값이며 실시간 도착정보는 반영하지 않습니다.|Compares Busan bus routes and subway timetables. Bus travel and waiting times are estimates; live arrivals are not included.|釜山のバス路線と地下鉄時刻表を比較します。バスの運行・待ち時間は目安で、リアルタイム到着情報は反映しません。|比较釜山公交线路与地铁时刻表。公交运行和等待时间为估算，不含实时到站信息。|比較釜山公車路線與地鐵時刻表。公車行駛及等候時間為估算，不含即時到站資訊。
+버스 시각은 배차간격과 이동거리로 추정합니다. 도보는 직선거리 기준이며 실제 보행 경로와 경사를 반영하지 않습니다.|Bus times are estimated from headways and travel distances. Walking uses straight-line distances without actual paths or slopes.|バス時刻は運行間隔と移動距離から推定します。徒歩は直線距離で、実際の経路や坂道は反映しません。|公交时刻按发车间隔和距离估算。步行为直线距离，不反映实际路线及坡度。|公車時刻按班距及距離估算。步行為直線距離，不反映實際路線及坡度。
+버스 노선 데이터가 없거나 오래되어 현재 결과는 지하철과 도보만 고려했습니다.|Bus route data is missing or outdated; these results consider subway and walking only.|バス路線データが未取得または古いため、この結果は地下鉄と徒歩のみです。|公交线路数据缺失或过期，当前结果仅考虑地铁和步行。|公車路線資料缺失或過期，目前結果僅考慮地鐵及步行。
+운행 정보가 부족한 일부 버스 노선은 경로 계산에서 제외됩니다.|Some bus routes with insufficient operating data are excluded.|運行情報が不足する一部のバス路線は検索対象外です。|部分运行信息不足的公交线路不参与计算。|部分運行資訊不足的公車路線不參與計算。
 대중교통 일정|Transit itinerary|公共交通の旅程|公共交通行程|公共交通行程
 대중교통 일정 계산|Plan transit itinerary|公共交通の旅程を計算|计算公共交通行程|計算公共交通行程
 대중교통 일정을 계산하지 못했습니다.|Could not calculate the transit itinerary.|公共交通の旅程を計算できませんでした。|无法计算公共交通行程。|無法計算公共交通行程。

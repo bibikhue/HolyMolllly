@@ -25,10 +25,12 @@ test('only creates web links from valid http/https addresses', () => {
 test('automatic recommendations retain the details of each individual place', () => {
   const day = { start_time: '09:00', arrival_by: '18:00' };
   const stops = chooseAutomaticStops(day, [{ id: 'c', title: '복합', usage_amount: '코스 전체 요금', place_items: [{ name: 'A', address: '주소 A', operating_hours: '09:00~17:00', usage_amount: '무료', homepage: 'https://example.com/a' }, { name: 'B', address: '주소 B', holiday: '월요일' }] }], () => 10);
-  assert.equal(stops[0].usage_amount, '무료');
-  assert.equal(stops[0].homepage, 'https://example.com/a');
-  assert.equal(stops[1].holiday, '월요일');
-  assert.equal(stops[1].usage_amount, '');
+  assert.equal(stops.length, 1);
+  assert.equal(stops[0].usage_amount, '코스 전체 요금');
+  assert.equal(stops[0].place_details[0].usage_amount, '무료');
+  assert.equal(stops[0].place_details[0].homepage, 'https://example.com/a');
+  assert.equal(stops[0].place_details[1].holiday, '월요일');
+  assert.equal(stops[0].place_details[1].usage_amount, '');
 });
 
 test('refresh fills missing fields without replacing existing facts, times or nested place identity', () => {

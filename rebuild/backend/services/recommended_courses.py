@@ -9,6 +9,7 @@ from repositories import theme_course_store
 from repositories.course_selection import course_place_names
 from repositories.place_enrichment import detail_value_present, normalize_place_name
 from services import transit_itinerary
+from services.stop_recommendations import rank_stops
 
 
 ANALYTICS_TERMS = re.compile(
@@ -198,8 +199,6 @@ def plan_itinerary(days: list[dict], walk_bands: list[dict]) -> dict:
         recommendations = _recommend_stops(
             original_day,
             result_day,
-            result_day["free_minutes"],
-            result_day["resolved_locations"][-1],
             walk_bands,
             existing_locations,
         )
@@ -208,161 +207,66 @@ def plan_itinerary(days: list[dict], walk_bands: list[dict]) -> dict:
     return itinerary
 
 
-def _filter_feasible_stops(
-    day: dict,
-    result_day: dict,
-    candidates: list[dict],
-    resolved_end: dict,
-    walk_bands: list[dict],
-    existing_locations: list[dict],
-) -> list[dict]:
+def _filter_feasible_stops(day, result_day, candidates, walk_bands, existing_locations):
     season = _season_for_date(day.get("date", ""))
-    if season:
-        candidates = [
-            candidate
-            for candidate in candidates
-            if _seasonal_signal(candidate, season) >= 0
-        ]
-        candidates = sorted(
-            candidates,
-            key=lambda candidate: _seasonal_signal(candidate, season) != 1,
-        )
-
-    start_minute = transit_itinerary._minutes(day["start_time"])
-    deadline = transit_itinerary._minutes(day["arrival_by"])
-    if start_minute is None or deadline is None:
-        return []
-    if deadline < start_minute:
-        deadline += 1440
-
-    stops = day.get("stops", [])
-    if stops:
-        origin = result_day["resolved_locations"][-2]
-        current_minute = result_day["segments"][-2]["arrival_minute"] + int(stops[-1].get("visit_minutes", 0))
-    else:
-        origin = result_day["resolved_locations"][0]
-        current_minute = start_minute
-
-    feasible = []
-    for candidate in candidates:
-        if _is_existing_location(candidate, existing_locations):
-            continue
-        if candidate.get("latitude") is None or candidate.get("longitude") is None:
-            continue
-        try:
-            to_stop = transit_itinerary.plan_leg(
-                origin, candidate, current_minute, day["service_day"], walk_bands,
-            )
-            to_destination = transit_itinerary.plan_leg(
-                candidate, resolved_end, to_stop["arrival_minute"], day["service_day"], walk_bands,
-            )
-        except ValueError:
-            continue
-        if to_destination["arrival_minute"] <= deadline:
-            feasible.append(candidate)
-        if len(feasible) == 3:
-            break
-    return feasible
+    eligible = [
+        {**candidate, "_seasonal_priority": 0 if _seasonal_signal(candidate, season) == 1 else 1}
+        for candidate in candidates
+        if _seasonal_signal(candidate, season) >= 0
+    ]
+    return rank_stops(day, result_day, eligible, walk_bands, existing_locations)
 
 
-def _is_existing_location(candidate: dict, existing_locations: list[dict]) -> bool:
-    candidate_names = {
-        _normalize_place(candidate.get(key, ""))
-        for key in ("name", "address", "title")
-        if _normalize_place(candidate.get(key, ""))
-    }
-    for existing in existing_locations:
-        existing_names = {
-            _normalize_place(existing.get(key, ""))
-            for key in ("name", "address", "label", "resolved_address")
-            if _normalize_place(existing.get(key, ""))
-        }
-        if candidate_names & existing_names:
-            return True
-        if all(existing.get(key) is not None for key in ("latitude", "longitude")) and all(
-            candidate.get(key) is not None for key in ("latitude", "longitude")
-        ):
-            if transit_itinerary._distance_m(candidate, existing) <= 50:
-                return True
-    return False
-
-
-def _recommend_stops(
-    day: dict,
-    result_day: dict,
-    free_minutes: int,
-    resolved_end: dict,
-    walk_bands: list[dict],
-    existing_locations: list[dict],
-) -> dict:
-    start = day.get("start", {})
-    end = day.get("end", {})
-    query = " ".join((
-        start.get("name", ""), start.get("address", ""),
-        end.get("name", ""), end.get("address", ""), "부산 테마 여행 코스",
-    )).strip()
+def _recommend_stops(day, result_day, walk_bands, existing_locations):
+    if len(day.get("stops", [])) >= 8:
+        return {"source": "none", "items": []}
+    locations = [day.get("start", {}), *day.get("stops", []), day.get("end", {})]
+    query = " ".join(
+        str(location.get(field) or "")
+        for location in locations for field in ("name", "address")
+    ) + " 부산 여행 경유지"
     try:
-        courses = _enrich_course_locations(theme_course_store.search_courses(query, limit=10))
+        courses = _enrich_course_places(_enrich_course_locations(
+            theme_course_store.search_courses(query, limit=30, single_limit=30, multi_limit=0)
+        ))
     except Exception:
         courses = []
 
-    themed = [
-        {
-            "id": course.get("id"),
-            "name": course.get("title") or course.get("headline") or "테마 코스 장소",
-            "address": course.get("address", ""),
-            "latitude": course.get("latitude"),
-            "longitude": course.get("longitude"),
+    candidates = []
+    for course in courses:
+        # A multi-place route cannot be visited at its representative coordinate.
+        places = course.get("place_items", [])
+        if len(places) != 1:
+            continue
+        place = places[0]
+        candidates.append({
+            "id": f"theme:{course.get('id', '')}",
+            "name": place.get("name") or course.get("title", ""),
+            "address": place.get("address") or course.get("address", ""),
+            "latitude": place.get("latitude") if place.get("latitude") is not None else course.get("latitude"),
+            "longitude": place.get("longitude") if place.get("longitude") is not None else course.get("longitude"),
             "theme": course.get("theme", ""),
-            "description": course.get("headline") or course.get("subtitle") or course.get("places", ""),
-            "location_source": course.get("location_source", "theme_course"),
-            "visit_minutes": 0,
-        }
-        for course in courses
-        if course.get("address") or (
-            course.get("latitude") is not None and course.get("longitude") is not None
-        )
-    ]
-    feasible_themed = _filter_feasible_stops(
-        day, result_day, themed, resolved_end, walk_bands, existing_locations,
-    )
-    if feasible_themed:
-        return {"source": "theme_course", "items": feasible_themed}
+            "description": course.get("title", ""),
+            "location_source": "theme_course",
+            "visit_minutes": 30,
+        })
 
     try:
         from repositories.stays import get_tourist_attractions
-
         attractions = get_tourist_attractions()
     except Exception:
         attractions = []
-    end_location = resolved_end
-    if end_location["latitude"] is None or end_location["longitude"] is None:
-        return {"source": "tourism_list", "items": []}
-    attractions = sorted(
-        attractions,
-        key=lambda place: transit_itinerary._distance_m(end_location, place),
-    )
-    tourism_candidates = [
-        {
-            "id": place.get("id"),
-            "name": place.get("name", "관광지"),
-            "address": place.get("address", ""),
-            "latitude": place.get("latitude"),
-            "longitude": place.get("longitude"),
-            "theme": place.get("category", "관광지"),
-            "description": f"도착지에서 가까운 관광지 · 도착 전 여유 약 {free_minutes}분",
-            "location_source": "tourism_list",
-            "visit_minutes": 0,
-        }
-        for place in attractions
-    ]
-    feasible_attractions = _filter_feasible_stops(
-        day, result_day, tourism_candidates, resolved_end, walk_bands, existing_locations,
-    )
-    return {
-        "source": "tourism_list",
-        "items": feasible_attractions,
-    }
+    candidates.extend({
+        "id": f"tourism:{place.get('id', '')}",
+        "name": place.get("name", "관광지"),
+        "address": place.get("address", ""),
+        "latitude": place.get("latitude"), "longitude": place.get("longitude"),
+        "theme": place.get("category", "관광지"),
+        "description": "", "location_source": "tourism_list", "visit_minutes": 30,
+    } for place in attractions)
+    items = _filter_feasible_stops(day, result_day, candidates, walk_bands, existing_locations)
+    sources = {item["location_source"] for item in items}
+    return {"source": next(iter(sources)) if len(sources) == 1 else "mixed" if sources else "none", "items": items}
 
 
 def _generate_grounded_answer(

@@ -14,6 +14,8 @@ import MultiCourseBrowser from "./MultiCourseBrowser.jsx";
 import { coursePlaceImage } from "./coursePlaceImage.js";
 import CourseCarousel from "./CourseCarousel.jsx";
 import TripDateCalendar from "./TripDateCalendar.jsx";
+import TransitJourney from "./TransitJourney.jsx";
+import TransitStopList from "./TransitStopList.jsx";
 import "./RecommendedCourses.css";
 
 function getRequestError(error, fallback) {
@@ -131,6 +133,7 @@ function VisitorsRecommendedCourses() {
   const [loadingOptions, setLoadingOptions] = useState(true);
   const [searching, setSearching] = useState(false);
   const [days, setDays] = useState(() => [createDay()]);
+  const nextTransitStopId = useRef(0);
   const [selectedDay, setSelectedDay] = useState(0);
   const [manualStop, setManualStop] = useState({ query: "", visit_minutes: 30 });
   const [planning, setPlanning] = useState(false);
@@ -265,6 +268,7 @@ function VisitorsRecommendedCourses() {
     const query = manualStop.query.trim();
     if (!query || !manualStop.visit_minutes) return;
     const stop = {
+      client_id: `transit-stop-${nextTransitStopId.current++}`,
       name: query,
       address: query,
       visit_minutes: Number(manualStop.visit_minutes),
@@ -560,9 +564,15 @@ function VisitorsRecommendedCourses() {
   function addSuggestedStop(dayIndex, suggestion) {
     if (!suggestion.address && (suggestion.latitude == null || suggestion.longitude == null)) return;
     if (days[dayIndex]?.stops.length >= 8) return;
-    setDays((current) => current.map((day, index) => index === dayIndex
-      ? { ...day, stops: [...day.stops, { ...suggestion, visit_minutes: suggestion.visit_minutes || 30 }] }
-      : day));
+    const stop = { ...suggestion, client_id: `transit-stop-${nextTransitStopId.current++}`, visit_minutes: suggestion.visit_minutes || 30 };
+    setDays((current) => current.map((day, index) => {
+      if (index !== dayIndex) return day;
+      const insertion = Number.isInteger(suggestion.insert_at)
+        ? Math.max(0, Math.min(suggestion.insert_at, day.stops.length)) : day.stops.length;
+      const stops = [...day.stops];
+      stops.splice(insertion, 0, stop);
+      return { ...day, stops };
+    }));
     setSelectedDay(dayIndex);
     setItinerary(null);
   }
@@ -571,10 +581,30 @@ function VisitorsRecommendedCourses() {
     setDays((current) => current.map((day, index) => index !== dayIndex ? day : {
       ...day,
       stops: day.stops.map((stop, itemIndex) => itemIndex === stopIndex
-        ? { ...stop, [field]: field === "visit_minutes" ? Number(value) : value }
+        ? {
+          ...stop,
+          [field]: field === "visit_minutes" ? Number(value) : value,
+          // Manually entered place names also serve as the lookup query.
+          ...(field === "name" && stop.address === stop.name && stop.latitude == null && stop.longitude == null ? { address: value } : {}),
+          ...(field === "address" ? { latitude: undefined, longitude: undefined } : {}),
+        }
         : stop),
     }));
     setItinerary(null);
+    setPlanningError("");
+  }
+
+  function reorderStops(dayIndex, stopIndex, targetIndex) {
+    setDays((current) => current.map((day, index) => {
+      if (index !== dayIndex) return day;
+      if (targetIndex < 0 || targetIndex >= day.stops.length) return day;
+      const stops = [...day.stops];
+      const [moved] = stops.splice(stopIndex, 1);
+      stops.splice(targetIndex, 0, moved);
+      return { ...day, stops };
+    }));
+    setItinerary(null);
+    setPlanningError("");
   }
 
   function removeStop(dayIndex, stopIndex) {
@@ -597,6 +627,14 @@ function VisitorsRecommendedCourses() {
     }
     if (days.some((day) => day.stops.some((stop) => !stop.visit_minutes || stop.visit_minutes < 1))) {
       setPlanningError(t("경유지를 추가했다면 각 장소의 체류 시간을 입력해 주세요."));
+      return;
+    }
+    if (days.some((day) => day.stops.some((stop) => !stop.name?.trim()))) {
+      setPlanningError(t("경유지 이름을 입력해 주세요."));
+      return;
+    }
+    if (days.some((day) => day.stops.some((stop) => !stop.address?.trim() && (stop.latitude == null || stop.longitude == null)))) {
+      setPlanningError(t("경유지 주소 또는 장소 이름을 입력해 주세요."));
       return;
     }
     setPlanning(true);
@@ -789,14 +827,14 @@ function VisitorsRecommendedCourses() {
             <div className="itinerary-day__heading"><h3>{themeStep === 2 ? <button type="button" className="theme-day-toggle" id={`theme-day-toggle-${dayIndex}`} aria-expanded={isThemeDayOpen && selectedThemeDay === dayIndex} aria-controls={`theme-day-panel-${dayIndex}`} disabled={searching} onClick={() => selectThemeDay(dayIndex, selectedThemeDay === dayIndex ? !isThemeDayOpen : true)}>
               <span><strong>{t("{{count}}일차", { count: dayIndex + 1 })}</strong><span className="theme-day-date">{new Intl.DateTimeFormat(i18n.resolvedLanguage || i18n.language || "ko", { month: "short", day: "numeric", weekday: "short" }).format(new Date(`${day.date}T12:00:00`))}</span></span>
               {day.stops.length > 0 && <span className="theme-day-toggle__course" title={[...new Set(day.stops.map((stop) => typeof stop.source_course_title === "string" ? stop.source_course_title : stop.name))].join(" · ")}>{[...new Set(day.stops.map((stop) => typeof stop.source_course_title === "string" ? stop.source_course_title : stop.name))].join(" · ")}</span>}
-              <span className="theme-day-toggle__summary"><span>{automaticPlanning && automaticProgress?.dayIndex === dayIndex && !day.stops.length ? t("추천 중…") : day.stops.length > 0 ? t("관광지 {{count}}곳", { count: day.stops.length }) : `${day.start_time} ~ ${day.arrival_by}`}</span><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg></span>
+              <span className="theme-day-toggle__summary"><span>{automaticPlanning && automaticProgress?.dayIndex === dayIndex && !day.stops.length ? t("추천 중…") : day.stops.length > 0 ? t("관광지 {{count}}곳", { count: day.stops.reduce((total, stop) => total + (stop.place_details?.length || 1), 0) }) : `${day.start_time} ~ ${day.arrival_by}`}</span><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg></span>
             </button> : <><strong>{t("{{count}}일차", { count: dayIndex + 1 })}</strong><span className="theme-day-date">{new Intl.DateTimeFormat(i18n.resolvedLanguage || i18n.language || "ko", { month: "short", day: "numeric", weekday: "short" }).format(new Date(`${day.date}T12:00:00`))}</span></>}</h3></div>
             <div className="theme-itinerary-day__fields" hidden={themeStep !== 1}>
               <div className="theme-time-field"><span>{t("출발 시각")}</span><TimeField label={`${t("{{count}}일차", { count: dayIndex + 1 })} ${t("출발 시각")}`} value={day.start_time} onChange={(value) => { setThemeDays((current) => current.map((item, index) => index === dayIndex ? { ...item, start_time: value } : item)); setThemeItinerary(null); }} /></div>
               <div className="theme-time-field"><span>{t("도착 희망 시각")}</span><TimeField label={`${t("{{count}}일차", { count: dayIndex + 1 })} ${t("도착 희망 시각")}`} value={day.arrival_by} onChange={(value) => { setThemeDays((current) => current.map((item, index) => index === dayIndex ? { ...item, arrival_by: value } : item)); setThemeItinerary(null); }} /></div>
             </div>
             {themeStep === 2 && <div id={`theme-day-panel-${dayIndex}`} role="region" aria-labelledby={`theme-day-toggle-${dayIndex}`} hidden={!isThemeDayOpen || selectedThemeDay !== dayIndex} className="theme-day-panel">
-            {day.stops.length > 0 && <ol className="itinerary-stop-list">{day.stops.map((stop, stopIndex) => <li key={`${stop.name}-${stopIndex}`}><strong>{stop.name}</strong><span>{stop.address || t("주소를 확인합니다")}</span><label><span>{t("체류 분")}</span><input type="number" min="5" max="1440" step="5" value={stop.visit_minutes} onChange={(event) => updateThemeStop(dayIndex, stopIndex, "visit_minutes", event.target.value)} /></label><button type="button" className="itinerary-link-button" onClick={() => { setThemeDays((current) => current.map((item, index) => index === dayIndex ? { ...item, stops: item.stops.filter((_, itemIndex) => itemIndex !== stopIndex) } : item)); setThemeItinerary(null); }}>{t("삭제")}</button></li>)}</ol>}
+            {day.stops.length > 0 && <ol className="itinerary-stop-list">{day.stops.map((stop, stopIndex) => <li key={`${stop.name}-${stopIndex}`}><strong>{stop.name}</strong><span>{(stop.place_details?.length > 1 ? stop.place_details.map((place) => place.name).join(" → ") : stop.address) || t("주소를 확인합니다")}</span><label><span>{t("체류 분")}</span><input type="number" min="5" max="1440" step="5" value={stop.visit_minutes} onChange={(event) => updateThemeStop(dayIndex, stopIndex, "visit_minutes", event.target.value)} /></label><button type="button" className="itinerary-link-button" onClick={() => { setThemeDays((current) => current.map((item, index) => index === dayIndex ? { ...item, stops: item.stops.filter((_, itemIndex) => itemIndex !== stopIndex) } : item)); setThemeItinerary(null); }}>{t("삭제")}</button></li>)}</ol>}
             {isThemeDayOpen && selectedThemeDay === dayIndex && renderThemeSearchPanel()}
             </div>}
           </section>; })}
@@ -830,6 +868,7 @@ function VisitorsRecommendedCourses() {
             <p className="recommended-courses-page__eyebrow">{t("BUSAN TRANSIT PLANNER")}</p>
             <h2 id="itinerary-builder-title">{t("대중교통으로 일정 짜기")}</h2>
             <p>{t("지하철 운행 시각을 사용하고, 역과 장소 사이 도보 시간은 거리별 추정값을 적용합니다.")}</p>
+            <p>{t("부산 버스 노선과 지하철 시간표를 비교합니다. 버스 운행·대기 시간은 추정값이며 실시간 도착정보는 반영하지 않습니다.")}</p>
           </div>
           <button className="itinerary-builder__add-day" type="button" onClick={addDay} disabled={planning || days.length >= 7}>
             {t("날짜 추가")}
@@ -883,18 +922,12 @@ function VisitorsRecommendedCourses() {
                   <input type="text" value={day.end.address} onChange={(event) => updateDayLocation(dayIndex, "end", "address", event.target.value)} placeholder={t("예: 해운대해수욕장 또는 도로명 주소")} maxLength={300} disabled={planning} />
                 </label>
               </div>
-              {day.stops.length > 0 && (
-                <ol className="itinerary-stop-list" aria-label={t("경유지 목록")}>
-                  {day.stops.map((stop, stopIndex) => (
-                    <li key={`${stop.name}-${stopIndex}`}>
-                      <strong>{stop.name}</strong>
-                      <span>{stop.address || t("주소를 확인합니다")}</span>
-                      <label><span>{t("체류 분")}</span><input type="number" min="5" max="1440" step="5" value={stop.visit_minutes || 30} onChange={(event) => updateStop(dayIndex, stopIndex, "visit_minutes", event.target.value)} disabled={planning} /></label>
-                      <button type="button" className="itinerary-link-button" onClick={() => removeStop(dayIndex, stopIndex)} disabled={planning}>{t("삭제")}</button>
-                    </li>
-                  ))}
-                </ol>
-              )}
+              {day.stops.length > 0 && <TransitStopList
+                stops={day.stops} disabled={planning}
+                onUpdate={(stopIndex, field, value) => updateStop(dayIndex, stopIndex, field, value)}
+                onReorder={(from, to) => reorderStops(dayIndex, from, to)}
+                onRemove={(stopIndex) => removeStop(dayIndex, stopIndex)}
+              />}
             </section>
           ))}
         </div>
@@ -917,10 +950,14 @@ function VisitorsRecommendedCourses() {
         <section className="itinerary-results transit-itinerary-results" aria-live="polite">
           <div className="itinerary-results__heading">
             <div>
-              <p className="recommended-courses-page__eyebrow">{t("SUBWAY SCHEDULE OVERVIEW")}</p>
               <h2>{t("대중교통 일정")}</h2>
             </div>
           </div>
+          {itinerary.subway_timetable?.reference_date && <p>{t("저장된 지하철 시간표 기준: {{date}}. 실시간 운행 시각과 다를 수 있습니다.", { date: itinerary.subway_timetable.reference_date })}</p>}
+          <p>{t(itinerary.bus_routing?.status === "ready"
+            ? "버스 시각은 배차간격과 이동거리로 추정합니다. 도보는 직선거리 기준이며 실제 보행 경로와 경사를 반영하지 않습니다."
+            : "버스 노선 데이터가 없거나 오래되어 현재 결과는 지하철과 도보만 고려했습니다.")}</p>
+          {itinerary.bus_routing?.excluded_routes?.length > 0 && <p>{t("운행 정보가 부족한 일부 버스 노선은 경로 계산에서 제외됩니다.")}</p>}
           {itinerary.days.map((day) => (
             <article className="itinerary-result-day" key={`${day.date}-${day.day}`}>
               <div className="itinerary-result-day__heading">
@@ -931,10 +968,26 @@ function VisitorsRecommendedCourses() {
                 {day.segments.map((segment, segmentIndex) => (
                   <li key={`${segment.from}-${segment.to}-${segmentIndex}`}>
                     <div className="itinerary-result-segment__heading"><strong>{segment.from} → {segment.to}</strong><span>{t("예상 도착 {{time}}", { time: segment.arrival_time })}</span></div>
-                    <div className="itinerary-station-summary">
+                    {segment.journey ? <TransitJourney journey={segment.journey} /> : segment.mode === "walk" ? (
+                      <TransitJourney journey={[{
+                        kind: "walk", from_name: segment.from, to_name: segment.to,
+                        departure_time: segment.departure_time, arrival_time: segment.arrival_time,
+                        minutes: segment.walk_estimate_minutes, distance_m: segment.distance_m,
+                      }]} />
+                    ) : <div className="itinerary-station-summary">
                       <div className="transit-station"><span className="transit-station__label">{t("출발역")}</span><div><strong>{segment.start_station}역</strong><span className="transit-station__time">{t("열차 {{time}} 출발", { time: segment.departure_time })}</span><p>{segment.start_station_distance_m}m · {t("역까지 약 {{count}}분 (추정)", { count: segment.start_walk_estimate_minutes })}</p></div></div>
                       <div className="transit-station"><span className="transit-station__label">{t("도착역")}</span><div><strong>{segment.end_station}역</strong><span className="transit-station__time">{t("열차 {{time}} 도착", { time: segment.train_arrival_time })}</span><p>{segment.end_station_distance_m}m · {t("목적지까지 약 {{count}}분 (추정)", { count: segment.end_walk_estimate_minutes })}</p></div></div>
-                    </div>
+                    </div>}
+                    {segment.rides?.length > 0 && (
+                      <ol className="itinerary-transfer-list" aria-label={t("지하철 탑승 구간")}>
+                        {segment.rides.map((ride, rideIndex) => (
+                          <li key={`${ride.line_id}-${ride.train_no}-${rideIndex}`}>
+                            <strong>{t("{{line}}호선", { line: ride.line_id.replace("L", "") })} · {ride.from_name}역 → {ride.to_name}역</strong>
+                            <span>{ride.departure_time} → {ride.arrival_time}</span>
+                          </li>
+                        ))}
+                      </ol>
+                    )}
                     {segment.transfers?.length > 0 && (
                       <ul className="itinerary-transfer-list" aria-label={t("환승 구간")}>
                         {segment.transfers.map((transfer, transferIndex) => (
@@ -951,24 +1004,25 @@ function VisitorsRecommendedCourses() {
               {day.on_time && day.free_minutes > 0 && day.recommendations?.length > 0 && (
                 <section className="itinerary-stop-recommendations" aria-label={t("남는 시간 경유지 추천")}>
                   <div className="transit-recommendations-heading"><h4>{t("추가로 들러볼 곳")}</h4><span>{t("여유 {{count}}분", { count: day.free_minutes })}</span></div>
-                  <p>{t("체류 시간과 운영 정보를 확인한 뒤 경유지로 추가해 보세요.")}</p>
+                  <p>{t("추가 이동이 적은 순으로 추천합니다. 체류시간은 포함하며 운영 정보는 방문 전에 확인해 주세요.")}</p>
                   <ul>
                     {day.recommendations.map((suggestion) => (
                       <li key={`${suggestion.id}-${suggestion.name}`}>
-                        <div><strong>{suggestion.name}</strong><span>{suggestion.theme}{suggestion.description && suggestion.description !== suggestion.name ? ` · ${suggestion.description}` : ""}</span></div>
+                        <div>
+                          <strong>{suggestion.name}</strong>
+                          <span>{suggestion.theme}{suggestion.description && suggestion.description !== suggestion.name ? ` · ${suggestion.description}` : ""}</span>
+                          {Number.isFinite(suggestion.additional_travel_minutes) && <span className="transit-suggestion__impact">
+                            <span>{t(suggestion.additional_travel_minutes < 0 ? "이동 시간 약 {{count}}분 단축" : "추가 이동 약 {{count}}분", { count: Math.abs(suggestion.additional_travel_minutes) })}</span>
+                            <span>{t("체류 {{count}}분", { count: suggestion.visit_minutes })}</span>
+                            <span>{t("추가 후 최종 도착 {{time}}", { time: suggestion.arrival_with_stop_time })}</span>
+                          </span>}
+                          {suggestion.insert_after && suggestion.insert_before && <span className="transit-suggestion__position">{suggestion.insert_after} → {suggestion.name} → {suggestion.insert_before}</span>}
+                        </div>
                         <button type="button" onClick={() => addSuggestedStop(day.day - 1, suggestion)} disabled={planning || days[day.day - 1]?.stops.length >= 8}>{t("경유지로 추가")}</button>
                       </li>
                     ))}
                   </ul>
                 </section>
-              )}
-              {day.resolved_locations.some((location) => location.resolved_address) && (
-                <details className="itinerary-resolved-addresses">
-                  <summary>{t("주소 검색 결과 확인")}</summary>
-                  <ul>{day.resolved_locations.map((location, index) => location.resolved_address
-                    ? <li key={`${location.label}-${index}`}>{location.label}: {location.resolved_address}</li>
-                    : null)}</ul>
-                </details>
               )}
             </article>
           ))}

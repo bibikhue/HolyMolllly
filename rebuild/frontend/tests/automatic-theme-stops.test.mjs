@@ -28,17 +28,22 @@ test('supplements a sparse district while keeping its courses together', () => {
 });
 test('uses only one complete compound route without mixing another route or single fallback', () => {
   const stops = chooseAutomaticStops(day, [multi('m1', 3), multi('m2', 2), single('s')]);
-  assert.equal(stops.length, 3);
+  assert.equal(stops.length, 1);
   assert.ok(stops.every((stop) => stop.source_course_id === 'm1' && stop.source_course_type === 'multi'));
-  assert.deepEqual(stops.map((stop) => stop.name), ['m1-0', 'm1-1', 'm1-2']);
+  assert.equal(stops[0].name, '복합 m1');
+  assert.deepEqual(stops[0].place_details.map((place) => place.name), ['m1-0', 'm1-1', 'm1-2']);
 });
-test('skips overlong compound routes instead of truncating them', () => {
-  const stops = chooseAutomaticStops(day, [multi('too-long', 8), multi('fits', 2)]);
-  assert.equal(stops.length, 2);
-  assert.ok(stops.every((stop) => stop.source_course_id === 'fits'));
+test('a compound course occupies one stop even when it contains more than eight places', () => {
+  const stops = courseThemeStops(multi('whole', 10));
+  assert.equal(stops.length, 1);
+  assert.equal(stops[0].place_details.length, 10);
+  assert.equal(stops[0].visit_minutes, 90);
 });
-test('requires actual per-place locations for compound routes; accepts coordinates for singles', () => {
-  assert.deepEqual(courseThemeStops({ id: 'bad', title: '복합', address: '대표 주소', place_items: [{ name: 'A' }, { name: 'B' }] }), []);
+test('uses the course location for a whole compound course; accepts coordinates for singles', () => {
+  const stops = courseThemeStops({ id: 'group', title: '복합', address: '대표 주소', place_items: [{ name: 'A' }, { name: 'B' }] });
+  assert.equal(stops.length, 1);
+  assert.equal(stops[0].address, '대표 주소');
+  assert.deepEqual(stops[0].place_details.map((place) => place.address), ['', '']);
   assert.equal(chooseAutomaticStops(day, [{ id: 'coords', title: '좌표', place_items: [{ name: 'A', latitude: 35.1, longitude: 129.1 }] }])[0].name, 'A');
 });
 test('skips duplicate IDs and place names', () => {
@@ -71,7 +76,8 @@ test('respects edited stay durations and rejects overfilled final timetables', (
 
 test('a compound route can win even when enough singles are available', () => {
   const stops = chooseAutomaticStops(day, [...Array.from({ length: 10 }, (_, i) => single(i)), multi('full-day', 4)]);
-  assert.equal(stops.length, 4);
+  assert.equal(stops.length, 1);
+  assert.equal(stops[0].place_details.length, 4);
   assert.ok(stops.every((stop) => stop.source_course_id === 'full-day'));
 });
 test('mixes similarly suitable types across dates instead of always choosing singles', () => {
@@ -93,15 +99,22 @@ test('does not force a much shorter or scattered route just for type balance', (
 });
 test('compares all compound routes and keeps exactly one complete source route', () => {
   const stops = chooseAutomaticStops(day, [multi('short', 2), multi('better', 4)]);
-  assert.equal(stops.length, 4);
+  assert.equal(stops.length, 1);
+  assert.equal(stops[0].place_details.length, 4);
   assert.ok(stops.every((stop) => stop.source_course_id === 'better'));
 });
 
-test('fits all five compound places with hour-long stays instead of rejecting a feasible route', () => {
+test('calculates one course-wide stay instead of separate visits and transfers for compound places', () => {
   const stops = chooseAutomaticStops(day, [...Array.from({ length: 10 }, (_, i) => single(i)), multi('five', 5)], { previousDays: [{ stops: courseThemeStops(single('previous')) }] });
-  assert.equal(stops.length, 5);
-  assert.ok(stops.every((stop) => stop.source_course_id === 'five' && stop.visit_minutes === 60));
+  assert.equal(stops.length, 1);
+  assert.equal(stops[0].source_course_id, 'five');
+  assert.equal(stops[0].place_details.length, 5);
   const plan = buildThemeDaySchedule(day, stops);
-  assert.deepEqual(plan.schedule.map((stop) => stop.arrival), ['09:00', '10:30', '14:00', '15:30', '17:00']);
-  assert.equal(plan.finish_time, '18:00');
+  assert.equal(plan.schedule.length, 1);
+  assert.equal(plan.schedule[0].name, '복합 five');
+  assert.equal(plan.schedule[0].travel_minutes, 0);
+  assert.equal(plan.finish_time, '10:30');
+  const edited = buildThemeDaySchedule(day, [{ ...stops[0], visit_minutes: 120 }]);
+  assert.equal(edited.finish_time, '11:00');
+  assert.equal(edited.schedule[0].place_details.length, 5);
 });
