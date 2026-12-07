@@ -1,0 +1,13 @@
+.time-field { position: relative; min-width: 0; }
+.theme-itinerary-day__fields .time-field > input[type="text"] { padding-right: 44px; font-variant-numeric: tabular-nums; cursor: pointer; }
+.time-field__clock { position: absolute; right: 5px; top: 50%; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; transform: translateY(-50%); border: 0; border-radius: 6px; background: transparent; color: #617487; cursor: pointer; }
+.time-field__clock svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.time-field__clock:hover { color: #176da5; background: #edf6fc; }
+.time-field__clock:focus-visible { outline: 3px solid #83b4d1; }
+.theme-itinerary-day__fields .time-field > .time-field__native { position: absolute; bottom: 0; left: 0; width: 1px; min-width: 0; height: 1px; min-height: 0; padding: 0; border: 0; opacity: 0; pointer-events: none; }
+.theme-time-field { display: grid; min-width: 0; gap: 6px; }
+.theme-time-field > span { color: #617487; font-size: 12px; font-weight: 700; }
+.theme-day-list--time .theme-time-field > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 680px) {
+  .theme-day-list--time .theme-time-field > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; }
+}

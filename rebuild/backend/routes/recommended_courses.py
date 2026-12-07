@@ -22,3 +22,10 @@ router.add_api_route(
     methods=["POST"],
     summary="테마 코스와 지하철 시간표 기반 다일 일정 계산",
 )
+
+router.add_api_route(
+    "/visitors/recommended-courses/details",
+    recommended_courses.get_place_details,
+    methods=["POST"],
+    summary="벡터스토어 본문과 동일 장소 문서를 활용한 상세 정보 보완",
+)

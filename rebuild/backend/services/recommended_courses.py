@@ -6,6 +6,8 @@ import re
 from datetime import date
 
 from repositories import theme_course_store
+from repositories.course_selection import course_place_names
+from repositories.place_enrichment import detail_value_present, normalize_place_name
 from services import transit_itinerary
 
 
@@ -61,11 +63,26 @@ def get_options():
     return theme_course_store.get_filter_options()
 
 
+def get_place_details(place_names: list[str]) -> dict:
+    matches = theme_course_store.find_place_details(place_names)
+    return {"places": [{"name": name, **matches.get(normalize_place_name(name), {})} for name in place_names]}
+
+
 def _normalize_place(value: str) -> str:
-    return re.sub(r"[^0-9a-z가-힣]", "", (value or "").casefold())
+    return normalize_place_name(value)
 
 
 def _enrich_course_locations(courses: list[dict]) -> list[dict]:
+    try:
+        indexed_details = theme_course_store.find_place_details([course.get("title", "") for course in courses])
+    except Exception:
+        indexed_details = {}
+    for course in courses:
+        detail = indexed_details.get(_normalize_place(course.get("title", "")), {})
+        for field in ("address", "homepage", "usage_day", "holiday", "operating_hours", "usage_amount", "transit", "image", "latitude", "longitude"):
+            if not detail_value_present(course.get(field)) and detail_value_present(detail.get(field)):
+                course[field] = detail[field]
+        course["detail_sources"] = detail.get("detail_sources", {})
     needs_fallback = any(
         not course.get("address") or course.get("latitude") is None or course.get("longitude") is None
         for course in courses
@@ -120,13 +137,7 @@ def _nearest_station(place: dict) -> dict | None:
 
 def _enrich_course_places(courses: list[dict]) -> list[dict]:
     for course in courses:
-        ordered_names = [
-            name.strip()
-            for name in re.split(r"[,，、→>+/|\n]+", course.get("places", ""))
-            if name.strip()
-        ]
-        if not ordered_names:
-            ordered_names = [course.get("title", "장소")]
+        ordered_names = course_place_names(course.get("places", ""), course.get("title", "장소"))
 
         try:
             theme_details = theme_course_store.find_place_details(ordered_names)
@@ -134,7 +145,7 @@ def _enrich_course_places(courses: list[dict]) -> list[dict]:
             theme_details = {}
         normalized_names = {_normalize_place(name) for name in ordered_names}
         attractions = []
-        if any(name not in theme_details for name in normalized_names):
+        if any(not theme_details.get(name, {}).get("address") or theme_details.get(name, {}).get("latitude") is None or theme_details.get(name, {}).get("longitude") is None for name in normalized_names):
             try:
                 from repositories.stays import get_tourist_attractions
 
@@ -151,12 +162,17 @@ def _enrich_course_places(courses: list[dict]) -> list[dict]:
             )
             place = {
                 "name": name,
-                "image": detail.get("image", ""),
+                "image": detail.get("image") or (course.get("image", "") if len(ordered_names) == 1 else ""),
+                "image_source": "place" if detail.get("image") else "course" if len(ordered_names) == 1 and course.get("image") else "",
+                "fallback_image": "",
                 "address": detail.get("address", "") or (attraction or {}).get("address", ""),
                 "transit": detail.get("transit", ""),
                 "usage_day": detail.get("usage_day", ""),
                 "operating_hours": detail.get("operating_hours", ""),
+                "holiday": detail.get("holiday", ""),
+                "usage_amount": detail.get("usage_amount", ""),
                 "homepage": detail.get("homepage", ""),
+                "detail_sources": detail.get("detail_sources", {}),
                 "latitude": detail.get("latitude") or (attraction or {}).get("latitude"),
                 "longitude": detail.get("longitude") or (attraction or {}).get("longitude"),
             }
@@ -402,16 +418,18 @@ def _generate_grounded_answer(
     ).strip()
 
 
-def search(question: str, district: str, theme: str, limit: int, language: str = "ko", travel_date: str | None = None):
+def search(question: str, district: str, theme: str, limit: int, language: str = "ko", travel_date: str | None = None, exclude_course_ids: list[str] | None = None, single_limit: int | None = None, multi_limit: int | None = None, include_context: bool = True):
     inferred_district, inferred_theme = theme_course_store.infer_filters(question)
     district = district or inferred_district
     theme = theme or inferred_theme
     season = _season_for_date(travel_date)
     courses = _enrich_course_places(
-        _enrich_course_locations(theme_course_store.search_courses(question, district, theme, limit))
+        _enrich_course_locations(theme_course_store.search_courses(question, district, theme, limit, exclude_course_ids=exclude_course_ids, single_limit=single_limit, multi_limit=multi_limit))
     )
     if season:
         courses.sort(key=lambda course: _seasonal_signal(course, season) != 1)
+    if not include_context:
+        return {"courses": courses, "answer": "", "analytics": None, "analytics_contextual": False, "analytics_note": None}
     needs_specific_stats = bool(ANALYTICS_TERMS.search(question))
     stats_question = question if needs_specific_stats else (
         f"{district} 관광객 방문 현황과 최근 추이" if district
