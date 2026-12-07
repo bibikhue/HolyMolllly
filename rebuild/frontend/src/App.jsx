@@ -13,6 +13,8 @@ import { getCurrentUser, logout } from "./apis/auth";
 import useGraphContext from "./components/useGraphContext";
 import { AnalysisFiltersContext, initialAnalysisFilters } from "./components/analysisFilters";
 import useCurrentLocation from "./components/Map/useCurrentLocation.js";
+import WelcomeGuide from "./components/WelcomeGuide.jsx";
+import { shouldShowWelcomeGuide } from "./components/welcomeGuideStorage.js";
 
 const Home = lazy(() => import("./pages/home/index.jsx"));
 const Chatbot = lazy(() => import("./components/Chatbot.jsx"));
@@ -34,6 +36,8 @@ const VisitorsAttractions = lazy(() => import("./pages/visitors/Attractions.jsx"
 const VisitorsRecommendedCourses = lazy(() => import("./pages/visitors/RecommendedCourses.jsx"));
 
 function App() {
+  const [isGuideOpen, setIsGuideOpen] = useState(shouldShowWelcomeGuide);
+  const [isChatbotOpen, setIsChatbotOpen] = useState(false);
   const { location, requestLocation } = useCurrentLocation();
   const [filters, setFilters] = useState(initialAnalysisFilters);
   const filterContext = useMemo(() => ({ filters, setFilters }), [filters]);
@@ -123,10 +127,11 @@ function App() {
         </Routes>
         </Suspense>
       </main>
-      <Footer />
+      <Footer onOpenGuide={() => { setIsChatbotOpen(false); setIsGuideOpen(true); }} />
       <Suspense fallback={null}>
-        <Chatbot graphContext={graphContext} refreshGraphContext={refreshGraphContext} isAuthenticated={Boolean(authenticatedUser)} onRequireLogin={() => { setLoginPurpose("planning"); setIsLoginOpen(true); }} />
+        <Chatbot isOpen={isChatbotOpen} onOpenChange={setIsChatbotOpen} graphContext={graphContext} refreshGraphContext={refreshGraphContext} isAuthenticated={Boolean(authenticatedUser)} onRequireLogin={() => { setLoginPurpose("planning"); setIsLoginOpen(true); }} />
       </Suspense>
+      {isGuideOpen && <WelcomeGuide onDismiss={() => setIsGuideOpen(false)} onOpenChat={() => setIsChatbotOpen(true)} />}
       {isLoginOpen && (
         <Login
           requireAdmin={loginPurpose === "admin"}

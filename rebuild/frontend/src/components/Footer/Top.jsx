@@ -3,13 +3,14 @@ import { useTranslation } from "react-i18next";
 import Logo from "../Logo";
 import { FOOTER_LIST, RELATED_SITES } from "../../constants/navigation";
 
-function Top() {
+function Top({ onOpenGuide }) {
   const { t } = useTranslation();
   return (
     <div className="footer-top">
       <Logo />
       <nav className="footer-links" aria-label={t("사이트 안내")}>
         <ul>
+          <li><button type="button" onClick={onOpenGuide} aria-haspopup="dialog">{t("이용 가이드")}</button></li>
           {FOOTER_LIST.map(({ name, link }) => (
             <li key={link}>
               <Link to={link}>{t(name)}</Link>

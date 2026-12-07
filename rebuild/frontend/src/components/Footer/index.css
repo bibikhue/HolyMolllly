@@ -38,6 +38,7 @@ footer .logo-text span {
 }
 
 .footer-links > ul > li > a,
+.footer-links > ul > li > button,
 .footer-sites > summary {
   display: inline-flex;
   align-items: center;
@@ -46,6 +47,10 @@ footer .logo-text span {
   padding: 0;
   line-height: 20px;
 }
+
+.footer-links > ul > li > button { border: 0; background: transparent; color: inherit; font: inherit; }
+.footer-links > ul > li > button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.footer-links > ul > li > button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
 .footer-sites {
   position: relative;

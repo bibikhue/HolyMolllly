@@ -1,0 +1,62 @@
+.welcome-guide { width: min(660px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); margin: auto; padding: 0; overflow: auto; overscroll-behavior: contain; border: 1px solid #dce5ed; border-radius: 20px; background: #fff; color: #12324a; box-shadow: 0 24px 80px #12324a33; text-align: left; word-break: keep-all; overflow-wrap: anywhere; }
+.welcome-guide::backdrop { background: #0b1c30a6; }
+.welcome-guide__header { padding: 22px 28px 0; }
+.welcome-guide__topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.welcome-guide__eyebrow { color: #247bc1; font-size: 12px; font-weight: 700; }
+.welcome-guide__utilities { display: flex; align-items: center; gap: 8px; }
+.welcome-guide .header-language select { width: 100px; min-height: 36px; border-radius: 6px; background: #f5f9fc; }
+.welcome-guide__close { display: grid; place-items: center; flex: 0 0 36px; width: 36px; height: 36px; padding: 8px; border: 0; border-radius: 8px; background: transparent; color: #617487; }
+.welcome-guide__close svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.welcome-guide__close:hover { background: #eef5fa; }
+.welcome-guide__header h2 { margin: 18px 0 10px; color: #12324a; font-size: clamp(23px, 3vw, 28px); line-height: 1.4; letter-spacing: -.035em; text-wrap: balance; }
+.welcome-guide__header h2:focus { outline: none; }
+.welcome-guide__header > p { margin: 0; color: #617487; font-size: 14px; line-height: 1.7; }
+.welcome-guide__content { padding: 24px 28px; }
+.welcome-guide__welcome { display: grid; justify-items: center; gap: 16px; padding: 20px 16px; border: 1px solid #e2edf5; border-radius: 16px; background: linear-gradient(145deg, #f0f8fe, #fff); text-align: center; }
+.welcome-guide__welcome > img { width: 112px; height: 112px; object-fit: contain; }
+.welcome-guide__welcome > p { margin: 0; color: #304b69; font-size: 16px; font-weight: 600; }
+.welcome-guide__chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.welcome-guide__chips li { padding: 6px 10px; border: 1px solid #dce7f0; border-radius: 999px; background: #fff; color: #4f6577; font-size: 12px; }
+.welcome-guide__menus { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.welcome-guide__menus > li { display: flex; align-items: flex-start; gap: 10px; min-width: 0; padding: 16px; border: 1px solid #dce7f0; border-radius: 12px; background: #f8fbfd; }
+.welcome-guide__menu-number { display: grid; place-items: center; flex: 0 0 25px; width: 25px; height: 25px; border-radius: 8px; background: #e7f2fa; color: #0068a9; font-size: 12px; font-weight: 700; text-align: center; }
+.welcome-guide__content h3 { margin: 0 0 6px; color: #17334d; font-size: 14px; line-height: 1.5; }
+.welcome-guide__menus p, .welcome-guide__chat-features p { margin: 0; color: #617487; font-size: 13px; line-height: 1.7; overflow-wrap: anywhere; }
+.welcome-guide__chat-preview { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; padding: 16px; border: 1px solid #dce7f0; border-radius: 12px; background: #f0f8fe; }
+.welcome-guide__chat-preview > img { flex: 0 0 64px; width: 64px; height: 64px; object-fit: contain; }
+.welcome-guide__chat-preview strong { color: #12324a; font-size: 17px; }
+.welcome-guide__chat-preview p { margin: 5px 0 0; color: #617487; font-size: 13px; line-height: 1.6; }
+.welcome-guide__chat-features { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.welcome-guide__chat-features h3 { display: inline-block; padding: 4px 9px; border: 1px solid #d5e3ed; border-radius: 6px; color: #0068a9; background: #f5f9fc; font-size: 12px; }
+.welcome-guide__help { display: grid; gap: 12px; }
+.welcome-guide__help a { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px; border: 1px solid #dce7f0; border-radius: 12px; color: #304b69; font-size: 14px; line-height: 1.6; text-decoration: none; }
+.welcome-guide__help a:hover { border-color: #a9cce5; background: #f5f9fc; }
+.welcome-guide__help > p { margin: 6px 0 0; color: #617487; font-size: 13px; line-height: 1.7; }
+.welcome-guide__bottom { position: sticky; bottom: 0; z-index: 1; padding: 12px 28px 24px; background: #fff; }
+.welcome-guide__progress { display: flex; align-items: center; gap: 6px; margin-bottom: 18px; }
+.welcome-guide__counter { margin-right: 6px; color: #617487; font-size: 12px; font-variant-numeric: tabular-nums; }
+.welcome-guide__segment { width: 22px; height: 4px; border-radius: 4px; background: #e2ebf2; }
+.welcome-guide__segment.is-active { background: #1674b8; }
+.welcome-guide__actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding-top: 18px; border-top: 1px solid #e2eaf1; }
+.welcome-guide__actions button { min-height: 44px; padding: 10px 14px; border: 1px solid transparent; border-radius: 9px; font-size: 13px; line-height: 1.5; }
+.welcome-guide__skip { background: transparent; color: #617487; }
+.welcome-guide__skip:hover { color: #0068a9; text-decoration: underline; text-underline-offset: 3px; }
+.welcome-guide__navigation { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.welcome-guide__navigation .welcome-guide__secondary { border-color: #d5e2ed; background: #fff; color: #4f6577; }
+.welcome-guide__navigation .welcome-guide__primary { display: inline-flex; align-items: center; justify-content: center; gap: 14px; border-color: #0068a9; background: #0068a9; color: #fff; font-weight: 600; }
+.welcome-guide__primary:hover { background: #00558a; }
+.welcome-guide__secondary:hover { background: #f5f9fc; }
+.welcome-guide button:focus-visible, .welcome-guide a:focus-visible { outline: 3px solid #1674b8; outline-offset: 3px; }
+body:has(.welcome-guide[open]) { overflow: hidden; }
+
+@media (max-width: 480px) {
+  .welcome-guide__header { padding: 16px 18px 0; }
+  .welcome-guide__topline { gap: 8px; }
+  .welcome-guide__utilities { gap: 2px; }
+  .welcome-guide .header-language select { width: 86px; }
+  .welcome-guide__content { padding: 20px 18px; }
+  .welcome-guide__menus { grid-template-columns: minmax(0, 1fr); }
+  .welcome-guide__menus > li { padding: 12px; }
+  .welcome-guide__bottom { padding: 12px 18px 18px; }
+  .welcome-guide__actions button { padding-inline: 11px; }
+}
