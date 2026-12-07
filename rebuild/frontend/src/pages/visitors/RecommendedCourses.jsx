@@ -914,7 +914,7 @@ function VisitorsRecommendedCourses() {
       </section>
 
       {isTransitTab && activeResults === "itinerary" && itinerary && (
-        <section className="itinerary-results" aria-live="polite">
+        <section className="itinerary-results transit-itinerary-results" aria-live="polite">
           <div className="itinerary-results__heading">
             <div>
               <p className="recommended-courses-page__eyebrow">{t("SUBWAY SCHEDULE OVERVIEW")}</p>
@@ -925,18 +925,15 @@ function VisitorsRecommendedCourses() {
             <article className="itinerary-result-day" key={`${day.date}-${day.day}`}>
               <div className="itinerary-result-day__heading">
                 <h3>{day.date} · {t("{{count}}일차", { count: day.day })}</h3>
-                <strong className={day.on_time ? "is-on-time" : "is-late"}>
-                  {day.on_time ? t("희망 시각 안에 도착할 것으로 추정") : t("희망 시각보다 늦게 도착할 것으로 추정")}
-                  {" · "}{t("예상 도착 {{time}}", { time: day.arrival_time })}
-                </strong>
+                <div className="transit-day-arrival"><span className={day.on_time ? "is-on-time" : "is-late"}>{day.on_time ? t("희망 시각 내 도착 예상") : t("희망 시각 초과 예상")}</span><strong>{t("예상 도착")} <time>{day.arrival_time}</time></strong></div>
               </div>
               <ol className="itinerary-result-segments">
                 {day.segments.map((segment, segmentIndex) => (
                   <li key={`${segment.from}-${segment.to}-${segmentIndex}`}>
                     <div className="itinerary-result-segment__heading"><strong>{segment.from} → {segment.to}</strong><span>{t("예상 도착 {{time}}", { time: segment.arrival_time })}</span></div>
                     <div className="itinerary-station-summary">
-                      <p>{t("출발지 인근역")}: <strong>{segment.start_station}역</strong> · {segment.start_station_distance_m}m · {t("열차 {{time}} 출발", { time: segment.departure_time })} · {t("역까지 약 {{count}}분 (추정)", { count: segment.start_walk_estimate_minutes })}</p>
-                      <p>{t("도착지 인근역")}: <strong>{segment.end_station}역</strong> · {segment.end_station_distance_m}m · {t("열차 {{time}} 도착", { time: segment.train_arrival_time })} · {t("목적지까지 약 {{count}}분 (추정)", { count: segment.end_walk_estimate_minutes })}</p>
+                      <div className="transit-station"><span className="transit-station__label">{t("출발역")}</span><div><strong>{segment.start_station}역</strong><span className="transit-station__time">{t("열차 {{time}} 출발", { time: segment.departure_time })}</span><p>{segment.start_station_distance_m}m · {t("역까지 약 {{count}}분 (추정)", { count: segment.start_walk_estimate_minutes })}</p></div></div>
+                      <div className="transit-station"><span className="transit-station__label">{t("도착역")}</span><div><strong>{segment.end_station}역</strong><span className="transit-station__time">{t("열차 {{time}} 도착", { time: segment.train_arrival_time })}</span><p>{segment.end_station_distance_m}m · {t("목적지까지 약 {{count}}분 (추정)", { count: segment.end_walk_estimate_minutes })}</p></div></div>
                     </div>
                     {segment.transfers?.length > 0 && (
                       <ul className="itinerary-transfer-list" aria-label={t("환승 구간")}>
@@ -953,21 +950,16 @@ function VisitorsRecommendedCourses() {
               </ol>
               {day.on_time && day.free_minutes > 0 && day.recommendations?.length > 0 && (
                 <section className="itinerary-stop-recommendations" aria-label={t("남는 시간 경유지 추천")}>
-                  <div>
-                    <h4>{t("경유지를 추가해 볼까요?")}</h4>
-                    <p>{day.recommendation_source === "theme_course"
-                      ? t("도착 희망 시각까지 약 {{count}}분 여유가 있습니다. 이동 시간 기준으로 가능한 테마 코스 후보입니다. 체류 시간과 운영 정보를 확인해 주세요.", { count: day.free_minutes })
-                      : t("도착 희망 시각까지 약 {{count}}분 여유가 있습니다. 가능한 테마 코스 후보가 없어 관광지 목록에서 이동 시간이 맞는 장소를 골랐습니다. 체류 시간은 별도로 확인해 주세요.", { count: day.free_minutes })}</p>
-                  </div>
+                  <div className="transit-recommendations-heading"><h4>{t("추가로 들러볼 곳")}</h4><span>{t("여유 {{count}}분", { count: day.free_minutes })}</span></div>
+                  <p>{t("체류 시간과 운영 정보를 확인한 뒤 경유지로 추가해 보세요.")}</p>
                   <ul>
                     {day.recommendations.map((suggestion) => (
                       <li key={`${suggestion.id}-${suggestion.name}`}>
-                        <div><strong>{suggestion.name}</strong><span>{suggestion.theme}{suggestion.description ? ` · ${suggestion.description}` : ""}</span></div>
+                        <div><strong>{suggestion.name}</strong><span>{suggestion.theme}{suggestion.description && suggestion.description !== suggestion.name ? ` · ${suggestion.description}` : ""}</span></div>
                         <button type="button" onClick={() => addSuggestedStop(day.day - 1, suggestion)} disabled={planning || days[day.day - 1]?.stops.length >= 8}>{t("경유지로 추가")}</button>
                       </li>
                     ))}
                   </ul>
-                  <small>{day.recommendation_source === "theme_course" ? t("추천 출처: 테마 코스") : t("추천 출처: 관광지 목록")}</small>
                 </section>
               )}
               {day.resolved_locations.some((location) => location.resolved_address) && (
