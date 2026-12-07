@@ -22,7 +22,6 @@ const SITE_NAME = '부산 관광 나침반'
 const menus = [
   { title: '부산시 관계자', page: 'visitors', lead: '부산 관광 현황과 정책 자료를 살펴보세요.', items: ['국가별 방문현황', '국가별 소비분석', '분석리포트', 'What-if 시뮬레이터'] },
   { title: '소상공인', page: 'visitors', lead: '관광객 흐름과 소비 정보를 확인하세요.', items: ['방문 패턴 분석', '소비 패턴 분석', '주간행사일정'] },
-  { title: '외국인 관광객', page: 'visitors', lead: '부산 관광과 이동 정보를 찾아보세요.', items: ['교통이 편한 숙소찾기', '다양한 관광지 찾기', '추천 코스'] },
   { title: '통합캘린더', page: 'events', lead: '부산에서 열리는 MICE 행사와 축제 일정을 확인하세요.', items: ['통합캘린더'] },
 ]
 // 프로젝트 소개는 주 메뉴에서 숨기고(11/11 결정) 사이트맵과 푸터에서만 연결함.
@@ -39,7 +38,6 @@ const outlookFocus = hash => { const focus = new URLSearchParams(hash.split('?')
 const projectRoutes = Object.fromEntries(projectSections.map(section => [section.label, section.id]))
 const projectFocus = hash => { const focus = new URLSearchParams(hash.split('?')[1] || '').get('focus'); return Object.values(projectRoutes).includes(focus) ? focus : 'about' }
 const reportRoutes = { '자동 리포트': 'overview', '분석리포트': 'overview', '관광수요 주요 변화': 'overview', '국가별 수요 특징': 'markets', '국가별 분석 결과': 'markets', '정책·마케팅 시사점': 'implications' }
-const touristTabs = { '교통이 편한 숙소찾기': 'lodging', '다양한 관광지 찾기': 'attractions', '추천 코스': 'routes' }
 const reportFocus = (hash) => new URLSearchParams(hash.split('?')[1] || '').get('focus') || 'overview'
 const getPage = () => resolvePage(window.location.pathname, window.location.hash)
 const appHashHref = hash => window.location.pathname === '/' || window.location.pathname === '/index.html' ? hash : `/${hash}`
@@ -160,7 +158,6 @@ function App() {
   const [visitorDataStatus, setVisitorDataStatus] = useState(null)
   const [page, setPage] = useState(getPage)
   const [pageHash, setPageHash] = useState(() => window.location.hash)
-  const [touristTab, setTouristTab] = useState(null)
   const visibleDataStatus = page === 'visitors' ? visitorDataStatus : dataStatus
   const menuButtons = useRef([])
   const navigation = useRef(null)
@@ -270,13 +267,6 @@ function App() {
       openCountryHash(title)
       return
     }
-    if (Object.hasOwn(touristTabs, title)) {
-      setDialog(null)
-      setActiveMenu(null)
-      setPage('dashboard')
-      setTouristTab(touristTabs[title])
-      return
-    }
     if (Object.hasOwn(visitorRoutes, title)) {
       setDialog(null)
       if (getPage() !== 'notFound') setPage('visitors')
@@ -365,7 +355,7 @@ function App() {
       </div>
     </header>
     <main className="dashboard-main" id="main-content" tabIndex={-1} aria-label={page === 'notFound' ? '잘못된 주소 안내' : '대시보드'} onClick={() => setActiveMenu(null)}>
-      {page === 'notFound' ? <NotFound key={pageHash} requestedAddress={`${window.location.pathname}${window.location.search}${pageHash}`} onOpenSitemap={() => openDialog('사이트맵')} /> : page === 'events' ? <EventCalendarPage /> : page === 'reports' ? <AnalysisReport key={pageHash} initialFocus={reportFocus(pageHash)} /> : page === 'project' ? <ProjectIntro focus={projectFocus(pageHash)} navigationKey={pageHash} /> : page === 'visitors' ? <VisitorOverview focus={visitorFocus(pageHash)} navigationKey={pageHash} onDataStatus={setVisitorDataStatus} /> : page === 'countries' ? <CountryTourism focus={countryFocus(pageHash)} country={countryCode(pageHash)} navigationKey={pageHash} onOpen={openDialog} /> : page === 'outlook' ? <ForecastOutlook focus={outlookFocus(pageHash)} navigationKey={pageHash} /> : <DashboardHome touristTab={touristTab} onTouristTabChange={setTouristTab} />}
+      {page === 'notFound' ? <NotFound key={pageHash} requestedAddress={`${window.location.pathname}${window.location.search}${pageHash}`} onOpenSitemap={() => openDialog('사이트맵')} /> : page === 'events' ? <EventCalendarPage /> : page === 'reports' ? <AnalysisReport key={pageHash} initialFocus={reportFocus(pageHash)} /> : page === 'project' ? <ProjectIntro focus={projectFocus(pageHash)} navigationKey={pageHash} /> : page === 'visitors' ? <VisitorOverview focus={visitorFocus(pageHash)} navigationKey={pageHash} onDataStatus={setVisitorDataStatus} /> : page === 'countries' ? <CountryTourism focus={countryFocus(pageHash)} country={countryCode(pageHash)} navigationKey={pageHash} onOpen={openDialog} /> : page === 'outlook' ? <ForecastOutlook focus={outlookFocus(pageHash)} navigationKey={pageHash} /> : <DashboardHome />}
     </main>
     <Footer onOpen={openDialog} dataStatus={visibleDataStatus} />
     <DataChatbot />

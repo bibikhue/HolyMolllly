@@ -3,7 +3,6 @@ import { getOverview, selectableMonths, monthLabel, numberLabel } from '../data/
 import { tourismOverviewMock } from '../data/tourismOverviewMock.js'
 import { billionWonLabel, billionWonNumber } from '../data/displayFormat.js'
 import { buildM1Rows } from '../data/forecastM1.js'
-import ForeignTouristPage from '../features/tour-course/ForeignTouristPage.jsx'
 import './DashboardHome.css'
 
 const flagColors = {
@@ -27,8 +26,7 @@ function CountryFlag({ code }) {
   </svg>
 }
 
-export default function DashboardHome({ touristTab, onTouristTabChange }) {
-  if (touristTab) return <ForeignTouristPage initialTab={touristTab} onBack={() => onTouristTabChange(null)} />
+export default function DashboardHome() {
   const end = selectableMonths.at(-1)
   const start = `${end.slice(0, 4)}-01`
   const annual = getOverview(start, end)
