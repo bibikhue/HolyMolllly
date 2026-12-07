@@ -24,7 +24,7 @@ const AnalysisScope = lazy(() => import("./pages/info/AnalysisScope.jsx"));
 const DataSources = lazy(() => import("./pages/info/DataSources.jsx"));
 const Admin = lazy(() => import("./pages/admin/index.jsx"));
 const CountryStatistics = lazy(() => import("./pages/admin/CountryStatistics.jsx"));
-const AdminReport = lazy(() => import("./pages/admin/Report.jsx"));
+const AdminReport = lazy(() => import("./pages/admin/MonthlyPolicyReport.jsx"));
 const AdminForecast = lazy(() => import("./pages/admin/Forecast.jsx"));
 const Owners = lazy(() => import("./pages/owners/index.jsx"));
 const OwnersStatistics = lazy(() => import("./pages/owners/Statistics.jsx"));

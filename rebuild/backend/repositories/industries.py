@@ -63,6 +63,12 @@ def get_sales_overview(start_ym, end_ym):
     return [dict(row) for row in rows]
 
 
+def get_sales_overview_months():
+    with get_connection() as connection:
+        rows = connection.execute(text("SELECT DISTINCT base_ym FROM foreign_epay_spending ORDER BY base_ym")).scalars().all()
+    return [str(value)[:7] for value in rows]
+
+
 def get_sales_patterns(sgg_cd, start_ym, end_ym, industry_nm=None):
     with get_connection() as connection:
         rows = connection.execute(text("""

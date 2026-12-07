@@ -38,6 +38,12 @@ def get_period_bounds(country_cd=None, sgg_cd=None):
         return dict(connection.execute(text(query), params).mappings().one())
 
 
+def get_visit_months():
+    with get_connection() as connection:
+        rows = connection.execute(text("SELECT DISTINCT base_ym FROM tourist_counts ORDER BY base_ym")).scalars().all()
+    return [str(value)[:7] for value in rows]
+
+
 def get_country_summary(start_ym=None, end_ym=None, country_cd=None, sgg_cd=None):
     query = """
         SELECT c.country_cd, c.country_nm, SUM(tc.tourist_cnt) AS tourist_cnt
