@@ -1,11 +1,19 @@
 import { useEffect, useMemo, useState } from "react";
 import { getMonthlyVisitsByCountry, getVisitsByCountry } from "../../apis/admin";
 import LoadingSpinner from "../../components/LoadingSpinner";
-import trendArrow from "../../assets/zigzag_arrow.png";
+import trendArrowUp from "../../assets/trend-arrow-up.svg";
+import trendArrowDown from "../../assets/trend-arrow-down.svg";
 
 function average(values) {
   if (!values.length) return null;
   return values.reduce((total, value) => total + value, 0) / values.length;
+}
+
+// Population standard deviation across all available years for the same month.
+function standardDeviation(values) {
+  const mean = average(values);
+  if (mean === null) return null;
+  return Math.sqrt(average(values.map((value) => (value - mean) ** 2)));
 }
 
 function monthLabel(month) {
@@ -82,16 +90,17 @@ export default function VisitorTrendPanel() {
     const comparisonYear = comparableYears[0];
     const currentCount = comparisonYear ? yearlyValues.get(comparisonYear) : null;
     const previousCount = comparisonYear ? yearlyValues.get(String(Number(comparisonYear) - 1)) : null;
-    const deviation = Number.isFinite(currentCount) && Number.isFinite(previousCount)
+    const yearOverYearChange = Number.isFinite(currentCount) && Number.isFinite(previousCount)
       ? currentCount - previousCount
       : null;
-    const deviationPercent = Number.isFinite(deviation) && previousCount !== 0
-      ? (deviation / previousCount) * 100
+    const deviationPercent = Number.isFinite(yearOverYearChange) && previousCount !== 0
+      ? (yearOverYearChange / previousCount) * 100
       : null;
     return {
       month,
       value: average([...yearlyValues.values()]),
-      deviation,
+      standardDeviation: standardDeviation([...yearlyValues.values()]),
+      yearOverYearChange,
       deviationPercent,
     };
   });
@@ -127,10 +136,10 @@ export default function VisitorTrendPanel() {
       ) : (
         <>
           <div className="visitor-month-grid">
-            {monthlyValues.map(({ month, value, deviation, deviationPercent }) => {
-              const trend = !Number.isFinite(deviation)
+            {monthlyValues.map(({ month, value, standardDeviation: spread, yearOverYearChange, deviationPercent }) => {
+              const trend = !Number.isFinite(yearOverYearChange)
                 ? "missing"
-                : deviation > 0 ? "up" : deviation < 0 ? "down" : "equal";
+                : yearOverYearChange > 0 ? "up" : yearOverYearChange < 0 ? "down" : "equal";
               return (
                 <div className={`visitor-month visitor-month--${trend}`} key={month}>
                   <div className="visitor-month__heading">
@@ -140,18 +149,20 @@ export default function VisitorTrendPanel() {
                   <div className="visitor-month__value">
                     <span className="visitor-month__trend" aria-label={trend}>
                       {trend === "up" || trend === "down" ? (
-                        <img className={`visitor-month__arrow visitor-month__arrow--${trend}`} src={trendArrow} alt="" />
+                        <img className={`visitor-month__arrow visitor-month__arrow--${trend}`} src={trend === "up" ? trendArrowUp : trendArrowDown} alt="" />
                       ) : trend === "equal" ? "−" : "—"}
                     </span>
                     <span className="visitor-month__average">
                       <strong>{formatVisitors(value)}</strong>
-                      <small className="visitor-month__percent">전년 대비 {Number.isFinite(deviationPercent) ? `${deviationPercent > 0 ? "+" : ""}${deviationPercent.toFixed(1)}%` : "—"}</small>
+                      <span className="visitor-month__details">
+                        <span className="visitor-month__deviation">
+                          <span>표준편차</span>
+                          <span>{formatVisitors(spread)}</span>
+                        </span>
+                        <small className="visitor-month__percent">전년 대비 {Number.isFinite(deviationPercent) ? `${deviationPercent > 0 ? "+" : ""}${deviationPercent.toFixed(1)}%` : "—"}</small>
+                      </span>
                     </span>
                   </div>
-                  <span className="visitor-month__deviation">
-                    <span>편차</span>
-                    <span>{formatVisitors(deviation, { signed: true })}</span>
-                  </span>
                 </div>
               );
             })}

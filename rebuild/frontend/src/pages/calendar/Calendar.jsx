@@ -5,6 +5,7 @@ import { getCalendarEvents } from "./events";
 import { EVENT_CATEGORIES as CATEGORIES, getEventCategory } from "./eventCategories.js";
 import HolidayCountrySelect from "./HolidayCountrySelect";
 import VisitorTrendPanel from "./VisitorTrendPanel";
+import CalendarDateNumber from "./CalendarDateNumber";
 import "./Calendar.css";
 
 const EMPTY_EVENTS = [];
@@ -137,7 +138,7 @@ export default function Calendar() {
               <button type="button" role="gridcell" aria-pressed={date === selectedDate} aria-current={date === today ? "date" : undefined}
                 className={`calendar-grid__day ${index % 7 === 0 ? "is-sunday" : index % 7 === 6 ? "is-saturday" : ""} ${holidayNames.length ? "is-holiday" : ""} ${date === selectedDate ? "is-selected" : ""} ${date === today ? "is-today" : ""}`}
                 key={date} onClick={() => { setSelectedDate(date); setAgendaPage(0); }}>
-                <span>{day}</span>
+                <CalendarDateNumber day={day} />
                 {count > 0 && <span className="calendar-grid__event-count">일정 {count}건</span>}
                 {holidayNames.length > 0 && <span className="calendar-grid__holiday" title={holidayNames.join("\n")}>공휴일</span>}
               </button>

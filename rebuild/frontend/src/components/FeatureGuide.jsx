@@ -10,27 +10,29 @@ const EYEBROWS = {
   visitors: "BUSAN TRAVEL GUIDE",
 };
 
-// Visible content bounds in square GIFs, excluding recorded black bars.
+// Visible content bounds: left, top, width, height, source width, source height.
+// New recordings already contain the full viewport without black bars.
 const ART_BOUNDS = {
-  "국가방문소비.gif": [0, 60, 400, 280],
-  "유형화챗봇v1.gif": [0, 124, 518, 270, 518],
+  "00_관광정책지원_방문_소비.gif": [0, 0, 1570, 1009, 1570, 1009],
+  "01_관광정책지원_국가별특성.gif": [0, 0, 1570, 1009, 1570, 1009],
+  "03_상권분석지원_방문_및_소비.gif": [0, 0, 1570, 1009, 1570, 1009],
+  "04_상권분석지원_주간행사.gif": [0, 0, 1570, 1009, 1570, 1009],
+  "05_관광안내_숙박시설.gif": [0, 0, 1570, 1009, 1570, 1009],
+  "06_관광안내_체험형시설.gif": [0, 0, 1570, 1009, 1570, 1009],
   "분석리포트V4.gif": [2, 71, 396, 258],
-  "방문패턴분석.gif": [0, 71, 400, 258],
-  "교통숙박시설.gif": [0, 46, 400, 308],
-  "관광지및체험시설.gif": [0, 58, 400, 285],
   "추천코스.gif": [0, 31, 400, 339],
 };
 
 function GuideArtwork({ src, alt = "", loading, children }) {
   const bounds = ART_BOUNDS[src.split("/").at(-1)];
   if (!bounds) return <span className="feature-guide__artwork feature-guide__artwork--natural"><img src={src} alt={alt} loading={loading} />{children}</span>;
-  const [left, top, width, height, imageSize = 400] = bounds;
+  const [left, top, width, height, imageWidth = 400, imageHeight = imageWidth] = bounds;
   return <span className="feature-guide__artwork" style={{
     "--guide-crop-ratio": width / height,
     "--guide-image-left": `${-left / width * 100}%`,
     "--guide-image-top": `${-top / height * 100}%`,
-    "--guide-image-width": `${imageSize / width * 100}%`,
-    "--guide-image-height": `${imageSize / height * 100}%`,
+    "--guide-image-width": `${imageWidth / width * 100}%`,
+    "--guide-image-height": `${imageHeight / height * 100}%`,
   }}><span className="feature-guide__artwork-crop"><img src={src} alt={alt} loading={loading} /></span>{children}</span>;
 }
 

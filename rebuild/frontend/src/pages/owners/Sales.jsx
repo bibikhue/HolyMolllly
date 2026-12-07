@@ -19,10 +19,10 @@ function PerVisitorTrend({ district, countryCode, period }) {
   const [response, setResponse] = useState(null);
   const [failure, setFailure] = useState(null);
   const requestKey = `${district}:${countryCode}:${period.start_ym}:${period.end_ym}`;
-  useChatDataset("owners-per-visitor", { period, district, country: countryCode, unit: "원/방문객", status: failure?.key === requestKey ? "error" : response?.requestKey === requestKey ? "ready" : "loading", data: response?.requestKey === requestKey ? response : null });
+  useChatDataset("owners-per-visitor", { period, district: district || "부산 전체", country: countryCode, unit: "원/방문객", status: failure?.key === requestKey ? "error" : response?.requestKey === requestKey ? "ready" : "loading", data: response?.requestKey === requestKey ? response : null });
   useEffect(() => {
     const controller = new AbortController();
-    getMonthlySalesPerVisitor({ ...period, country_cd: countryCode, sgg_cd: district }, controller.signal)
+    getMonthlySalesPerVisitor({ ...period, country_cd: countryCode, ...(district && { sgg_cd: district }) }, controller.signal)
       .then(({ data }) => { if (!controller.signal.aborted) setResponse({ ...data, requestKey }); })
       .catch((error) => { if (!controller.signal.aborted) setFailure({ key: requestKey, message: error.response?.data?.message || "1인당 소비 추이를 불러오지 못했습니다." }); });
     return () => controller.abort();
@@ -31,7 +31,7 @@ function PerVisitorTrend({ district, countryCode, period }) {
   if (response?.requestKey !== requestKey) return <LoadingSpinner label="1인당 소비 추이를 불러오는 중입니다." />;
   const series = response.series.map((row, index) => ({ name: `${row.year}년`, x: MONTHS, y: row.sales_per_visitor, color: CHART_COLORS[index % CHART_COLORS.length] }));
   const maximum = Math.max(0, ...series.flatMap((row) => row.y.filter(Number.isFinite)));
-  return <LineChart title={`${response.country_nm} 연도별 월간 1인당 관광소비 추이`} series={series} responsive height={280} unit="원" yTitle="1인당 관광소비액 (원)" legendTitle="연도"
+  return <LineChart title={`${district ? "" : "부산 전체 · "}${response.country_nm} 연도별 월간 1인당 관광소비 추이`} series={series} responsive height={280} unit="원" yTitle="1인당 관광소비액 (원)" legendTitle="연도"
     formatValue={(value) => Math.round(value).toLocaleString("ko-KR")}
     xAxis={{ type: "linear", title: { text: "월" }, tickangle: 0, tickformat: undefined, tickvals: MONTHS, ticktext: MONTHS.map((month) => `${month}월`), range: [.7, 12.3] }}
     yAxis={{ range: [0, maximum ? maximum * 1.08 : 1], autorange: false, tickformat: ",.0f", ticksuffix: "원" }} />;
@@ -44,13 +44,15 @@ export default function OwnersSales({ period, view }) {
   const [patterns, setPatterns] = useState(null);
   const [patternsError, setPatternsError] = useState(null);
   const [district, setDistrict] = useAnalysisFilter("district");
+  const [allTrendDistricts, setAllTrendDistricts] = useState(false);
+  const trendDistrict = allTrendDistricts ? "" : district;
   const [industry, setIndustry] = useState("");
   const [month, setMonth] = useAnalysisFilter("month");
   const [countryCode, setCountryCode] = useAnalysisFilter("country");
   const [availableCountries, setAvailableCountries] = useState(null);
   const [countriesError, setCountriesError] = useState(null);
   const periodKey = `${period.start_ym}:${period.end_ym}`;
-  const countriesKey = `${periodKey}:${district}`;
+  const countriesKey = `${periodKey}:${trendDistrict || "ALL"}`;
   const detailKey = `${periodKey}:${district}:${industry}`;
   useEffect(() => {
     const controller = new AbortController();
@@ -68,13 +70,13 @@ export default function OwnersSales({ period, view }) {
   }, [period, district, industry, detailKey]);
   useEffect(() => {
     const controller = new AbortController();
-    getPerVisitorCountries({ ...period, sgg_cd: district }, controller.signal)
+    getPerVisitorCountries({ ...period, ...(trendDistrict && { sgg_cd: trendDistrict }) }, controller.signal)
       .then(({ data }) => {
         if (!controller.signal.aborted) setAvailableCountries({ key: countriesKey, data: data.data.filter((row) => row.country_cd && row.country_nm !== "기타" && Number(row.sales_amt) > 0).sort((a, b) => a.country_nm.localeCompare(b.country_nm, "ko")) });
       })
       .catch((error) => { if (!controller.signal.aborted) setCountriesError({ key: countriesKey, message: error.response?.data?.message || "지원 국가를 불러오지 못했습니다." }); });
     return () => controller.abort();
-  }, [period, district, countriesKey]);
+  }, [period, trendDistrict, countriesKey]);
   const countryOptions = availableCountries?.key === countriesKey ? availableCountries.data : [];
   const selectedCountryCode = countryOptions.find((row) => String(row.country_cd) === countryCode)?.country_cd ?? "";
 
@@ -114,6 +116,11 @@ export default function OwnersSales({ period, view }) {
   const monthlySeries = SALES_COUNTRIES.map((country) => ({ ...country, x: seriesMonths.map((ym) => `${ym}-01`), y: seriesMonths.map((ym) => monthCounts.get(`${country.name}:${ym}`) ?? null) }));
   const monthlyMaximum = Math.max(0, ...monthlySeries.flatMap((row) => row.y.filter(Number.isFinite))) / 100000;
   const districtSelect = <label>{t("구·군")}<select aria-label="소비 분석 구·군" value={district} onChange={(event) => setDistrict(event.target.value)}>{districts.length ? districts.map((row) => <option value={t(row.code)} key={t(row.code)}>{t(row.name)}</option>) : <option value="26350">{t("해운대구")}</option>}</select></label>;
+  const trendDistrictSelect = <label>{t("구·군")}<select aria-label="1인당 소비 추이 구·군" value={trendDistrict} onChange={(event) => {
+    const code = event.target.value;
+    setAllTrendDistricts(code === "");
+    if (code) setDistrict(code);
+  }}><option value="">{t("전체")}</option>{districts.map((row) => <option value={String(row.code)} key={row.code}>{t(row.name)}</option>)}</select></label>;
   const industrySelect = <label>{t("업종")}<select aria-label="소비 분석 업종" value={industry} onChange={(event) => setIndustry(event.target.value)}><option value="">{t("전체 업종")}</option>{industries.map((name) => <option value={t(name)} key={t(name)}>{t(name)}</option>)}</select></label>;
   const monthSelect = <label>{t("월")}<select aria-label="소비 지도 월" value={selectedMonth} onChange={(event) => setMonth(event.target.value)} disabled={!months.length}>{months.map((ym) => <option value={t(ym)} key={t(ym)}>{ym.replace("-", "년 ")}{t("월")}</option>)}</select></label>;
 
@@ -127,8 +134,8 @@ export default function OwnersSales({ period, view }) {
         <SalesDistrictMap values={mapValues} selected={district} onSelect={setDistrict} />
       </section>
 
-      <section className="owners-sales__chart owners-sales__divider"><div className="owners-sales__filters">{districtSelect}<label>{t("국가")}<select aria-label="1인당 소비 추이 국가" value={countryCode} disabled={!countryOptions.length} onChange={(event) => setCountryCode(event.target.value)}>{!selectedCountryCode && <option value={t(countryCode)} disabled>선택 국가 데이터 없음</option>}{countryOptions.map((country) => <option value={t(country.country_cd)} key={t(country.country_cd)}>{t(country.country_nm)}</option>)}</select></label></div>
-        {countriesError?.key === countriesKey ? <p role="alert">{countriesError.message}</p> : availableCountries?.key !== countriesKey ? <LoadingSpinner label="지원 국가를 불러오는 중입니다." /> : selectedCountryCode ? <PerVisitorTrend district={district} countryCode={selectedCountryCode} period={period} /> : <p>선택한 구·군과 기간에 1인당 소비를 계산할 수 있는 국가가 없습니다.</p>}
+      <section className="owners-sales__chart owners-sales__divider"><div className="owners-sales__filters">{trendDistrictSelect}<label>{t("국가")}<select aria-label="1인당 소비 추이 국가" value={countryCode} disabled={!countryOptions.length} onChange={(event) => setCountryCode(event.target.value)}>{!selectedCountryCode && <option value={t(countryCode)} disabled>선택 국가 데이터 없음</option>}{countryOptions.map((country) => <option value={t(country.country_cd)} key={t(country.country_cd)}>{t(country.country_nm)}</option>)}</select></label></div>
+        {countriesError?.key === countriesKey ? <p role="alert">{countriesError.message}</p> : availableCountries?.key !== countriesKey ? <LoadingSpinner label="지원 국가를 불러오는 중입니다." /> : selectedCountryCode ? <PerVisitorTrend district={trendDistrict} countryCode={selectedCountryCode} period={period} /> : <p>선택한 구·군과 기간에 1인당 소비를 계산할 수 있는 국가가 없습니다.</p>}
       </section>
       <div className="owners-sales__divider">
         {patternsError?.key === detailKey ? <p role="alert">{patternsError.message}</p> : !detail ? <LoadingSpinner label="국적별 소비를 불러오는 중입니다." /> : (

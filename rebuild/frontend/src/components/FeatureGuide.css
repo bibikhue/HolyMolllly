@@ -41,7 +41,7 @@ main:has(.feature-guide) { display: flex; flex-direction: column; }
 .feature-guide__artwork-crop { position: absolute; left: 0; top: 0; display: block; width: 100%; height: 100%; }
 .feature-guide__artwork-crop > img { position: absolute; left: var(--guide-image-left); top: var(--guide-image-top); width: var(--guide-image-width); height: var(--guide-image-height); max-width: none; }
 .feature-guide__preview .feature-guide__artwork { width: 100%; height: 184px; aspect-ratio: auto; }
-.feature-guide__preview .feature-guide__artwork-crop { position: absolute; left: 50%; top: 50%; width: max(100%, calc(184px * var(--guide-crop-ratio))); height: auto; aspect-ratio: var(--guide-crop-ratio); transform: translate(-50%, -50%); }
+.feature-guide__preview .feature-guide__artwork-crop { position: absolute; left: 50%; top: 50%; width: min(100%, calc(184px * var(--guide-crop-ratio))); height: auto; aspect-ratio: var(--guide-crop-ratio); transform: translate(-50%, -50%); }
 .feature-guide__artwork--natural { width: auto; max-width: 100%; aspect-ratio: auto; }
 .feature-guide__artwork--natural > img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .feature-guide__preview:focus-visible { outline: 3px solid #0068a9; outline-offset: 3px; }
