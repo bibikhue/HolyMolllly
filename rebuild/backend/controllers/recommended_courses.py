@@ -13,7 +13,19 @@ class RecommendationRequest(BaseModel):
     district: str = Field(default="", max_length=30)
     theme: str = Field(default="", max_length=30)
     limit: int = Field(default=5, ge=1, le=10)
+    single_limit: int | None = Field(default=None, ge=1, le=30)
+    multi_limit: int | None = Field(default=None, ge=1, le=20)
+    include_context: bool = True
+    exclude_course_ids: list[str] = Field(default_factory=list, max_length=5000)
     language: str = Field(default="ko", pattern="^(ko|en|ja|zh-CN|zh-TW)$")
+
+
+class PlaceDetailsRequest(BaseModel):
+    place_names: list[str] = Field(min_length=1, max_length=1000)
+
+
+def get_place_details(payload: PlaceDetailsRequest):
+    return handle_service_error(recommended_courses.get_place_details, payload.place_names)
 
 
 class RouteLocation(BaseModel):
@@ -60,6 +72,10 @@ def search(payload: RecommendationRequest):
             limit=payload.limit,
             language=payload.language,
             travel_date=payload.travel_date,
+            exclude_course_ids=payload.exclude_course_ids,
+            single_limit=payload.single_limit,
+            multi_limit=payload.multi_limit,
+            include_context=payload.include_context,
         )
     except ValueError as error:
         if len(error.args) == 2 and isinstance(error.args[0], int):

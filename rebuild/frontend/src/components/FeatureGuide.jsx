@@ -21,6 +21,7 @@ const ART_BOUNDS = {
   "06_관광안내_체험형시설.gif": [0, 0, 1570, 1009, 1570, 1009],
   "분석리포트V4.gif": [2, 71, 396, 258],
   "추천코스.gif": [0, 31, 400, 339],
+  "07_추천코스.webp": [0, 0, 1552, 1110, 1552, 1110],
 };
 
 function GuideArtwork({ src, alt = "", loading, children }) {

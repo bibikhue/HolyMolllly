@@ -1,0 +1,45 @@
+.trip-date-picker { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: start; gap: 28px; max-width: 860px; margin: 0 auto; }
+.trip-date-calendar { padding: 20px; border: 1px solid #dce8ef; border-radius: 16px; background: #fff; }
+.trip-date-calendar__heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+.trip-date-calendar__heading h4 { margin: 0; color: #29445a; font-size: 18px; }
+.trip-date-calendar__heading > button { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 1px solid #dce8ef; border-radius: 9px; background: #fff; color: #176da5; font-size: 26px; line-height: 1; cursor: pointer; }
+.trip-date-calendar__weekdays, .trip-date-calendar__days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.trip-date-calendar__weekdays { margin-bottom: 10px; color: #617487; font-size: 12px; text-align: center; }
+.trip-date-calendar__days { row-gap: 6px; }
+.trip-date-calendar__cell { display: flex; align-items: center; justify-content: center; min-width: 0; height: 44px; }
+.trip-date-calendar__cell.is-in-range { background: #e8f3fb; }
+.trip-date-calendar__cell.is-start { border-radius: 24px 0 0 24px; }
+.trip-date-calendar__cell.is-end { border-radius: 0 24px 24px 0; }
+.trip-date-calendar__cell.is-start.is-end { border-radius: 24px; }
+.trip-date-calendar__cell > button { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #29445a; font: inherit; font-size: 14px; line-height: 1; cursor: pointer; }
+.trip-date-calendar__cell > button[aria-current="date"] { box-shadow: inset 0 0 0 1px #83b4d1; }
+.trip-date-calendar__cell > button:hover:not(:disabled) { background: #d7eafb; }
+.trip-date-calendar__cell:is(.is-start, .is-end) > button { background: #176da5; color: #fff; font-weight: 700; }
+.trip-date-calendar button:focus-visible { outline: 3px solid #83b4d1; outline-offset: 2px; }
+.trip-date-picker__summary { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 18px; color: #617487; font-size: 13px; line-height: 1.6; }
+.trip-date-picker__summary strong { color: #29445a; font-size: 15px; }
+.trip-date-picker__duration { margin-left: auto; color: #176da5; font-weight: 700; }
+@media (max-width: 480px) {
+  .trip-date-calendar { padding: 14px 8px; }
+  .trip-date-calendar__cell { height: 40px; }
+  .trip-date-calendar__cell > button { width: 32px; height: 32px; font-size: 13px; }
+  .trip-date-picker__duration { margin-left: 0; }
+}
+
+.trip-date-picker__details { min-width: 0; padding-top: 4px; }
+.trip-date-picker__inputs { display: grid; gap: 18px; }
+.trip-date-picker__inputs label { display: grid; min-width: 0; gap: 8px; color: #617487; font-size: 12px; font-weight: 700; }
+.trip-date-picker__inputs input { box-sizing: border-box; width: 100%; min-width: 0; min-height: 44px; padding: 0 12px; border: 1px solid #ccd9e4; border-radius: 8px; background: #fff; color: #18324b; font: inherit; font-size: 14px; font-weight: 400; }
+.trip-date-picker__details .trip-date-picker__summary { align-items: flex-start; flex-direction: column; gap: 6px; margin-top: 24px; padding-top: 20px; border-top: 1px solid #dce8ef; }
+.trip-date-picker__details .trip-date-picker__duration { margin-left: 0; }
+@media (max-width: 680px) {
+  .trip-date-picker { grid-template-columns: minmax(0, 1fr); gap: 20px; max-width: 520px; }
+  .trip-date-picker__details { padding-top: 0; }
+  .trip-date-picker__inputs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+}
+@media (max-width: 380px) {
+  .trip-date-picker__inputs { grid-template-columns: minmax(0, 1fr); }
+}
+
+.trip-date-calendar__cell > button:disabled { color: #bcc7d0; cursor: default; }
+.trip-date-calendar__heading > button:disabled { border-color: #e8eef3; color: #bcc7d0; cursor: default; }

@@ -7,6 +7,9 @@ import re
 import threading
 from pathlib import Path
 
+from repositories.course_selection import select_course_types
+from repositories.place_enrichment import PlaceDetailsIndex
+
 from langchain_core.documents import Document
 from langchain_community.vectorstores import FAISS
 from langchain_huggingface import HuggingFaceEmbeddings
@@ -21,6 +24,7 @@ INDEX_VERSION = 2
 _lock = threading.RLock()
 _documents = None
 _store = None
+_place_detail_index = None
 
 
 def _plain_text(value: str) -> str:
@@ -83,7 +87,7 @@ def get_filter_options() -> dict:
     return get_filter_options_from_documents(documents)
 
 
-def search_courses(question: str, district: str = "", theme: str = "", limit: int = 5) -> list[dict]:
+def search_courses(question: str, district: str = "", theme: str = "", limit: int = 5, exclude_course_ids: list[str] | None = None, single_limit: int | None = None, multi_limit: int | None = None) -> list[dict]:
     documents, store = _load_resources()
     options = get_filter_options_from_documents(documents)
     if district and district not in options["districts"]:
@@ -100,39 +104,29 @@ def search_courses(question: str, district: str = "", theme: str = "", limit: in
     # The CSV is indexed once as a complete FAISS store. Apply its metadata filter
     # during vector-store retrieval, with a full-corpus fetch so filtered matches
     # are not lost when a district/theme has few candidates.
+    excluded = {str(course_id) for course_id in (exclude_course_ids or [])}
+    per_type = single_limit is not None or multi_limit is not None
     ranked = store.similarity_search(
         question,
-        k=min(limit, len(documents)),
+        k=len(documents) if per_type else min(limit + len(excluded), len(documents)),
         filter=metadata_filter or None,
         fetch_k=len(documents),
     )
-    return [_serialize_course(document, rank) for rank, document in enumerate(ranked, start=1)]
+    eligible = [document for document in ranked if str(document.metadata.get("UC_SEQ", "")) not in excluded]
+    if per_type:
+        serialized = [_serialize_course(document, rank) for rank, document in enumerate(eligible, start=1)]
+        return select_course_types(serialized, single_limit if single_limit is not None else 10, multi_limit if multi_limit is not None else 5)
+    return [_serialize_course(document, rank) for rank, document in enumerate(eligible[:limit], start=1)]
 
 
 def find_place_details(place_names: list[str]) -> dict[str, dict]:
-    """Return exact indexed course matches keyed by normalized place name."""
+    """Merge exact-place fields and explicitly labelled sections across the index."""
+    global _place_detail_index
     documents, _ = _load_resources()
-    targets = {
-        re.sub(r"[^0-9a-z가-힣]", "", name.casefold())
-        for name in place_names
-        if name
-    }
-    matches = {}
-    for document in documents:
-        metadata = document.metadata
-        aliases = [metadata.get("MAIN_TITLE", ""), metadata.get("TITLE", ""), metadata.get("SUBTITLE", "")]
-        aliases.extend(re.split(r"[,，、→>+/|\n]+", metadata.get("PLACE", "")))
-        normalized_aliases = {
-            re.sub(r"[^0-9a-z가-힣]", "", alias.casefold())
-            for alias in aliases
-            if alias
-        }
-        for target in targets & normalized_aliases:
-            current = matches.get(target)
-            image = metadata.get("MAIN_IMG_NORMAL", "")
-            if current is None or (not current.get("image") and image):
-                matches[target] = _serialize_course(document, 1)
-    return matches
+    with _lock:
+        if _place_detail_index is None:
+            _place_detail_index = PlaceDetailsIndex([_serialize_course(document, 1) for document in documents])
+        return _place_detail_index.find(place_names)
 
 
 def infer_filters(question: str) -> tuple[str, str]:

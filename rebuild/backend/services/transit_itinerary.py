@@ -29,6 +29,7 @@ GEOCODER_USER_AGENT = os.getenv(
     "BUSAN_GEOCODER_USER_AGENT",
     "HolyMollllyBusanTourismDashboard/1.0 (http://54.253.247.179)",
 ).strip()
+SUBWAY_TIMETABLE_REFERENCE_DATE = "2026-07-22"
 
 _geocode_lock = threading.Lock()
 _geocode_cache: dict[str, dict] = {}
@@ -120,6 +121,14 @@ def _network() -> tuple[dict, dict, dict]:
                     key = (properties.get("line_id"), destination, weekday, str(train_no))
                     node_trips[key] = {"arrival": arrival, "departure": departure}
 
+        # The source labels the shared Sunday/holiday service as 공휴일 on
+        # lines 1–3 and 일요일 on line 4. Preserve explicit calendars if both exist.
+        service_days = {key[2] for key in node_trips}
+        for key, timings in list(node_trips.items()):
+            alias = {"공휴일": "일요일", "일요일": "공휴일"}.get(key[2])
+            if alias and alias not in service_days:
+                node_trips[(key[0], key[1], alias, key[3])] = timings
+
     for feature in data.get("features", []):
         properties = feature.get("properties", {})
         if properties.get("feat_type") != "link":
@@ -197,6 +206,16 @@ def _nearest_stations(point: dict, stations: dict, count: int = 1) -> list[tuple
     return ranked[:count]
 
 
+def _station_candidates(point: dict, stations: dict) -> list[tuple[dict, float]]:
+    ranked = _nearest_stations(point, stations, count=6)
+    if not ranked:
+        return []
+    # Keep the closest station even in outlying areas, without treating every
+    # distant station as a 20-minute walk when the final walking band is open.
+    radius = max(1500, ranked[0][1])
+    return [item for item in ranked if item[1] <= radius]
+
+
 def _earliest_train_step(
     current_id: str,
     next_id: str,
@@ -241,7 +260,7 @@ def _earliest_train_step(
 
 def _transit_route(
     start_id: str,
-    end_id: str,
+    end_id: str | dict[str, int],
     start_time: int,
     weekday: str,
     stations: dict,
@@ -249,18 +268,29 @@ def _transit_route(
     trips: dict,
     walk_bands: list[dict],
 ) -> tuple[int, list[dict]] | None:
+    # Search all destination platforms in one pass per origin. Destination
+    # walking time participates in the choice of the earliest complete journey.
+    destination_walks = {end_id: 0} if isinstance(end_id, str) else end_id
+    if isinstance(end_id, str) and start_id == end_id:
+        return start_time, []
     heap = [(start_time, start_id)]
     best_time = {start_id: start_time}
     previous = {}
+    terminal = None
+    best_arrival = float("inf")
     while heap:
         current_time, current_id = heappop(heap)
         if current_time != best_time.get(current_id):
             continue
-        if current_id == end_id:
+        if current_time >= best_arrival:
             break
         for edge in adjacency.get(current_id, []):
             next_id = edge["to"]
             if edge["kind"] == "transfer":
+                # Choose the actual boarding/alighting platform as a candidate.
+                # Entering or leaving a station is not a train interchange.
+                if current_id == start_id:
+                    continue
                 arrival_at = current_time + _walk_minutes(edge["distance_m"], walk_bands)
                 step = {
                     "kind": "transfer",
@@ -278,48 +308,66 @@ def _transit_route(
                 if step is None:
                     continue
                 arrival_at = step["arrival_minute"]
+                if next_id in destination_walks and arrival_at + destination_walks[next_id] < best_arrival:
+                    best_arrival = arrival_at + destination_walks[next_id]
+                    terminal = (current_id, step)
             if arrival_at < best_time.get(next_id, float("inf")):
                 best_time[next_id] = arrival_at
                 previous[next_id] = (current_id, step)
                 heappush(heap, (arrival_at, next_id))
 
-    if end_id not in best_time:
+    if terminal is None:
         return None
-    steps = []
-    cursor = end_id
+    cursor, final_step = terminal
+    steps = [final_step]
     while cursor != start_id:
         parent, step = previous[cursor]
         steps.append(step)
         cursor = parent
     steps.reverse()
-    return best_time[end_id], steps
+    return final_step["arrival_minute"], steps
 
 
-def plan_leg(start: dict, end: dict, start_time: str, weekday: str, walk_bands: list[dict]) -> dict:
+def _subway_leg(start: dict, end: dict, start_time: str, weekday: str, walk_bands: list[dict]) -> dict:
     """Find a subway route and apply configurable walking-time estimates."""
     stations, adjacency, trips = _network()
     start_minute = start_time if isinstance(start_time, int) else _minutes(start_time)
     if start_minute is None:
         raise ValueError(422, "출발 시각은 HH:MM 형식이어야 합니다.")
-    origins = _nearest_stations(start, stations)
-    destinations = _nearest_stations(end, stations)
+    origins = _station_candidates(start, stations)
+    destinations = _station_candidates(end, stations)
+    destination_by_id = {station["id"]: (station, distance) for station, distance in destinations}
+    destination_walks = {station["id"]: _walk_minutes(distance, walk_bands) for station, distance in destinations}
     candidates = []
     for origin, origin_distance in origins:
         origin_walk = _walk_minutes(origin_distance, walk_bands)
-        for destination, destination_distance in destinations:
-            route = _transit_route(
-                origin["id"], destination["id"], start_minute + origin_walk,
-                weekday, stations, adjacency, trips, walk_bands,
-            )
-            if route is None:
-                continue
-            rail_arrival, rail_steps = route
-            end_walk = _walk_minutes(destination_distance, walk_bands)
-            arrival = rail_arrival + end_walk
-            candidates.append((arrival, origin, origin_distance, destination, destination_distance, rail_steps, origin_walk, end_walk, rail_arrival))
+        route = _transit_route(
+            origin["id"], destination_walks, start_minute + origin_walk,
+            weekday, stations, adjacency, trips, walk_bands,
+        )
+        if route is None:
+            continue
+        rail_arrival, rail_steps = route
+        destination, destination_distance = destination_by_id[rail_steps[-1]["to_node"]]
+        end_walk = destination_walks[destination["id"]]
+        arrival = rail_arrival + end_walk
+        candidates.append((arrival, origin, origin_distance, destination, destination_distance, rail_steps, origin_walk, end_walk, rail_arrival))
+    direct_distance = _distance_m(start, end)
+    direct_walk = _walk_minutes(direct_distance, walk_bands) if direct_distance <= 1000 else None
+    if direct_walk is not None and (not candidates or start_minute + direct_walk <= min(item[0] for item in candidates)):
+        return {
+            "mode": "walk",
+            "distance_m": round(direct_distance),
+            "walk_estimate_minutes": direct_walk,
+            "departure_time": _format_time(start_minute),
+            "arrival_time": _format_time(start_minute + direct_walk),
+            "arrival_minute": start_minute + direct_walk,
+            "transfers": [],
+            "rides": [],
+        }
     if not candidates:
         raise ValueError(422, f"{weekday} 시간표에서 연결 가능한 지하철 경로를 찾지 못했습니다.")
-    candidates.sort(key=lambda item: (item[0], len(item[5])))
+    candidates.sort(key=lambda item: (item[0], sum(step["kind"] == "transfer" for step in item[5]), item[2] + item[4]))
     arrival, origin, origin_distance, destination, destination_distance, rail_steps, origin_walk, end_walk, rail_arrival = candidates[0]
     steps = []
     for item in rail_steps:
@@ -339,6 +387,15 @@ def plan_leg(start: dict, end: dict, start_time: str, weekday: str, walk_bands: 
                 "minutes": item["arrival_minute"] - item["departure_minute"],
             })
     rail_steps_only = [step for step in steps if step["kind"] == "rail"]
+    rides = []
+    for step in steps:
+        if step["kind"] != "rail":
+            continue
+        line = stations[step["from_node"]]["line_id"]
+        if rides and rides[-1]["train_no"] == step["train_no"] and rides[-1]["line_id"] == line and rides[-1]["to_node"] == step["from_node"]:
+            rides[-1].update(to_node=step["to_node"], to_name=step["to_name"], arrival_time=step["arrival_time"], arrival_minute=step["arrival_minute"])
+        else:
+            rides.append({**step, "line_id": line})
     transfers = []
     for index, step in enumerate(steps):
         if step["kind"] != "transfer":
@@ -357,6 +414,8 @@ def plan_leg(start: dict, end: dict, start_time: str, weekday: str, walk_bands: 
     departure = rail_steps_only[0] if rail_steps_only else None
     terminal = rail_steps_only[-1] if rail_steps_only else None
     return {
+        "mode": "subway",
+        "rides": rides,
         "start_station": origin["name"],
         "end_station": destination["name"],
         "start_station_distance_m": round(origin_distance),
@@ -369,6 +428,17 @@ def plan_leg(start: dict, end: dict, start_time: str, weekday: str, walk_bands: 
         "train_arrival_time": terminal["arrival_time"] if terminal else _format_time(rail_arrival),
         "transfers": transfers,
     }
+
+
+def plan_leg(start: dict, end: dict, start_time: str, weekday: str, walk_bands: list[dict]) -> dict:
+    from services import busan_bus_data, multimodal_itinerary
+
+    snapshot, _ = busan_bus_data.routing_snapshot()
+    if snapshot is not None:
+        result = multimodal_itinerary.plan_leg(start, end, start_time, weekday, walk_bands, snapshot)
+        if result is not None:
+            return result
+    return _subway_leg(start, end, start_time, weekday, walk_bands)
 
 
 def _resolve_location(location: dict) -> dict:
@@ -429,4 +499,13 @@ def plan_days(days: list[dict], walk_bands: list[dict]) -> dict:
             "segments": segments,
             "resolved_locations": resolved,
         })
-    return {"days": results, "attribution": "© OpenStreetMap contributors"}
+    from services import busan_bus_data
+    snapshot, bus_status = busan_bus_data.routing_snapshot()
+    return {
+        "days": results,
+        "attribution": "© OpenStreetMap contributors" + (" · 부산광역시 버스정보시스템" if snapshot else ""),
+        "bus_routing": {"status": bus_status, "synced_at": snapshot["synced_at"] if snapshot else None,
+                        "route_count": len(snapshot["routes"]) if snapshot else 0,
+                        "excluded_routes": snapshot.get("excluded_routes", []) if snapshot else []},
+        "subway_timetable": {"reference_date": SUBWAY_TIMETABLE_REFERENCE_DATE, "realtime": False},
+    }

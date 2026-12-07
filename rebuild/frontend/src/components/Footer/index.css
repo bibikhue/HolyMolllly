@@ -49,7 +49,12 @@ footer .logo-text span {
 }
 
 .footer-links > ul > li > button { border: 0; background: transparent; color: inherit; font: inherit; }
-.footer-links > ul > li > button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.footer-links a:is(:hover, :focus-visible),
+.footer-links > ul > li > button:is(:hover, :focus-visible),
+.footer-sites > summary:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .footer-links > ul > li > button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
 .footer-sites {

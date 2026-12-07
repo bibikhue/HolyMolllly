@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 
 from dotenv import load_dotenv
 from sqlalchemy import create_engine
@@ -6,7 +7,7 @@ from sqlalchemy.engine import URL
 from sqlalchemy.pool import QueuePool
 
 
-load_dotenv("../.env")
+load_dotenv(Path(__file__).resolve().parents[1] / ".env", override=False)
 
 engine = create_engine(
     URL.create(

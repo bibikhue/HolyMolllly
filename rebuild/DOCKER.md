@@ -103,3 +103,17 @@ Nginx 적용 명령은 상위 chocolab의 `nginx/README.md`를 참고합니다.
 Docker 구성이 이 계정을 운영 계정으로 바꾸지는 않습니다. 공개 전에 인증 방식을 정리해야 합니다.
 `AUTH_COOKIE_SECURE=true`가 기본 예시값이며, HTTPS 프록시 뒤에서 사용합니다.
 로컬 HTTP로 로그인 검증할 때만 false로 바꿉니다. 서버 재시작 시 메모리 세션은 초기화됩니다.
+
+## 부산 버스 경로 데이터
+
+`rebuild/.env.docker`에 승인된 부산버스정보시스템 공공데이터 키를 `OPEN_API_KEY`로 설정합니다.
+로컬 실행용은 `rebuild/.env`이며 상위 프로젝트 `.env`와 분리합니다. Compose 환경변수가 로컬 파일보다 우선합니다.
+
+```bash
+docker compose --env-file .env.docker exec backend python -m services.busan_bus_data
+```
+
+첫 동기화는 시내·마을버스 약 300회 조회가 필요합니다. 이후 일정 계산은 `rebuild/.bus-data/`의 저장 데이터를 읽습니다.
+이 디렉터리는 `/app` 바인드 마운트로 컨테이너에도 전달되며, `backend/.runtime` 이름 있는 볼륨과 별개입니다.
+일정 조회 시 하루 이상 지난 데이터는 백그라운드에서 갱신합니다. 동기화가 실패해도 이전 정상본을 유지합니다.
+버스 운행·대기 시각은 추정값이며 실시간 도착정보는 반영하지 않습니다.

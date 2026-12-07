@@ -1,0 +1,22 @@
+.course-carousel { position: relative; min-width: 0; --carousel-card-width: 50%; --carousel-gap: 18px; }
+.course-carousel__viewport { overflow: hidden; padding: 12px 0 18px; }
+.course-carousel__track { display: flex; align-items: stretch; gap: var(--carousel-gap); width: 100%; transform: translateX(calc((100% - var(--carousel-card-width)) / 2 - var(--slide-index) * (var(--carousel-card-width) + var(--carousel-gap)))); transition: transform 320ms cubic-bezier(.22, .61, .36, 1); }
+.course-carousel__track.is-resetting { transition: none; }
+.course-carousel__slide { display: flex; flex: 0 0 var(--carousel-card-width); min-width: 0; opacity: .58; }
+.course-carousel__slide.is-current { opacity: 1; }
+.course-carousel .course-card { flex: 1 1 100%; width: 100%; min-width: 0; min-height: 100%; box-shadow: 0 5px 16px rgb(35 63 88 / 6%); }
+.course-carousel .course-card__body { min-width: 0; padding: 20px; }
+.course-carousel .course-card h3 { min-height: 2.8em; font-size: 19px; overflow-wrap: anywhere; }
+.course-carousel .course-card__stops { display: block; overflow: visible; margin-top: 16px; }
+.course-carousel .course-place-card { width: 100%; }
+.course-carousel .course-card__route-action { margin-top: auto; }
+.course-carousel__arrow { position: absolute; z-index: 3; top: calc(50% - 35px); display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 1px solid #d5e2ed; border-radius: 50%; background: #fff; color: #176da5; box-shadow: 0 3px 12px rgb(35 63 88 / 14%); cursor: pointer; transition: background 140ms ease, box-shadow 140ms ease; }
+.course-carousel__arrow--previous { left: 6px; }
+.course-carousel__arrow--next { right: 6px; }
+.course-carousel__arrow svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.course-carousel__arrow:hover { background: #edf6fc; box-shadow: 0 4px 14px rgb(35 63 88 / 20%); }
+.course-carousel__arrow:focus-visible { outline: 3px solid #83b4d1; outline-offset: 3px; }
+.course-carousel__position { display: flex; justify-content: center; align-items: center; gap: 9px; margin: 0; color: #617487; font-size: 12px; font-variant-numeric: tabular-nums; }
+.course-carousel__position strong { color: #176da5; }
+.course-carousel--single { --carousel-card-width: 100%; }
+@media (prefers-reduced-motion: reduce) { .course-carousel__track { transition: none; } }

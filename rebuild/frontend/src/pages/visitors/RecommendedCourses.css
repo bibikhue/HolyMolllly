@@ -184,11 +184,10 @@ main:has(> .recommended-courses-page) { display: flex; flex-direction: column; }
 }
 
 .course-results {
-  margin-top: 20px;
-  padding: clamp(16px, 2.5vw, 24px);
-  border: 1px solid #e1e9f0;
-  border-radius: 14px;
-  background: #fff;
+  margin-top: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
 }
 
 .course-results__heading {
@@ -295,25 +294,26 @@ main:has(> .recommended-courses-page) { display: flex; flex-direction: column; }
 .course-result-tabs, .course-multi-course-tabs { display: flex; gap: 8px; overflow-x: auto; overflow-y: hidden; padding: 6px 4px 0; border-bottom: 0; scrollbar-width: none; }
 .course-result-tabs::-webkit-scrollbar, .course-multi-course-tabs::-webkit-scrollbar { display: none; }
 .course-result-tabs { margin: 0; }
-.course-result-tabs button, .course-multi-course-tabs button { display: grid; gap: 4px; flex: 0 0 auto; max-width: 320px; min-height: 42px; padding: 8px 13px 9px; border: 2px solid #b2c2d0; border-radius: 10px 10px 0 0; background: #f3f7fa; color: #526a7d; text-align: left; cursor: pointer; font: inherit; font-size: 12px; }
-.course-result-tabs button + button, .course-multi-course-tabs button + button { border-left: 1px solid #c4d3df; }
-.course-result-tabs button.is-active, .course-multi-course-tabs button.is-active { position: relative; z-index: 2; margin-bottom: -1px; border-color: #9bb8d1; border-bottom-color: transparent; border-radius: 10px 10px 0 0; background: #eaf2f8; color: #285d8c; box-shadow: none; }
+.course-result-tabs button, .course-multi-course-tabs button { display: grid; gap: 4px; flex: 0 0 auto; max-width: 320px; min-height: 42px; padding: 8px 13px 9px; border: 2px solid #cbd9e4; border-radius: 10px 10px 0 0; background: #f7f9fc; color: #526a7d; text-align: left; cursor: pointer; font: inherit; font-size: 12px; }
+.course-result-tabs button { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.course-result-tabs button + button, .course-multi-course-tabs button + button { border-left: 1px solid #cbd9e4; }
+.course-result-tabs button.is-active, .course-multi-course-tabs button.is-active { position: relative; z-index: 2; margin-bottom: -1px; border-color: #a9c6dc; border-bottom-color: transparent; border-radius: 10px 10px 0 0; background: #f3f8fc; color: #176da5; box-shadow: none; }
 .course-card--multi-selected { border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 .course-card--multi-selected .course-card__body { padding: 0 4px 4px; }
-.course-result-group:has(.course-multi-course-tabs) > [role="tabpanel"] { position: relative; margin-top: -1px; padding: 16px 12px 12px; border: 1px solid #9bb8d1; border-radius: 0 12px 12px 12px; background: #eaf2f8; }
+.course-result-group:has(.course-multi-course-tabs) > [role="tabpanel"] { position: relative; margin-top: -1px; padding: 16px 12px 12px; border: 1px solid #a9c6dc; border-radius: 0 12px 12px 12px; background: #f3f8fc; }
 .course-result-tabs button span { display: inline-grid; min-width: 20px; height: 20px; place-items: center; padding: 0 5px; border-radius: 999px; background: #eaf4fa; color: #176da5; font-size: 11px; }
-.course-result-tabs button.is-active span { background: #e8f1f8; color: #285d8c; }
-.course-result-tabs button.is-single-active { background: #eaf2f8; color: #285d8c; border-color: #9bb8d1; }
-.course-result-tabs button.is-multi-active { background: #f4f8f5; color: #326e56; border-color: #9bbda9; }
-.course-result-tabs button.is-multi-active span { background: #fff; color: #326e56; }
+.course-result-tabs button.is-active span { background: #e4f0f8; color: #176da5; }
+.course-result-tabs button.is-single-active { background: #f3f8fc; color: #176da5; border-color: #a9c6dc; }
+.course-result-tabs button.is-multi-active { background: #f3f8fc; color: #176da5; border-color: #a9c6dc; }
+.course-result-tabs button.is-multi-active span { background: #fff; color: #176da5; }
 .course-type-panel { position: relative; z-index: 1; margin-top: -2px; padding: 16px 14px; border: 2px solid; border-radius: 0 12px 12px 12px; }
-.course-type-panel--single { border-color: #789bb8; background: #f3f7fb; }
-.course-type-panel--multi { border-color: #7da88f; background: #f4f8f5; }
-.course-result-tabs button.is-single-active { border-bottom-color: #f3f7fb; background: #f3f7fb; }
-.course-result-tabs button.is-multi-active { border-bottom-color: #f4f8f5; background: #f4f8f5; }
-.course-type-panel--multi .course-multi-course-tabs button.is-active { border-color: #9bbda9; border-bottom-color: #fff; background: #fff; color: #326e56; }
-.course-type-panel--multi .course-multi-course-tabs button.is-active small { color: #557565; }
-.course-multi-selected-panel { margin-top: -2px; padding: 14px 10px 8px; border: 2px solid #7da88f; border-radius: 0 10px 10px 10px; background: #fff; }
+.course-type-panel--single { border-color: #bfd3e2; background: #f3f8fc; }
+.course-type-panel--multi { border-color: #bfd3e2; background: #f3f8fc; }
+.course-result-tabs button.is-single-active { border-bottom-color: #f3f8fc; background: #f3f8fc; }
+.course-result-tabs button.is-multi-active { border-bottom-color: #f3f8fc; background: #f3f8fc; }
+.course-type-panel--multi .course-multi-course-tabs button.is-active { border-color: #a9c6dc; border-bottom-color: #fff; background: #fff; color: #176da5; }
+.course-type-panel--multi .course-multi-course-tabs button.is-active small { color: #617487; }
+.course-multi-selected-panel { margin-top: -2px; padding: 14px 10px 8px; border: 2px solid #bfd3e2; border-radius: 0 10px 10px 10px; background: #fff; }
 .course-type-panel--multi .course-card--multi-selected .course-card__body { padding-top: 0; }
 .course-multi-course-tabs { margin: 4px 0 0; }
 .course-multi-course-tabs strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -522,104 +522,7 @@ main:has(> .recommended-courses-page) { display: flex; flex-direction: column; }
 .theme-date-range label > span { color: #617487; }
 .theme-date-range input { width: 100%; min-width: 0; min-height: 44px; padding: 0 9px; border: 1px solid #ccd9e4; border-radius: 8px; background: #fff; color: #18324b; font: inherit; font-weight: 400; }
 .course-season-note { margin: 10px 0 0; color: #617487; font-size: 12px; }
-<<<<<<< HEAD
-
-/* 부산 테마 코스 화면 */
-.recommended-courses-page__intro {
-  margin: 0 calc(-1 * var(--page-inline-padding)) 28px;
-  padding: clamp(30px, 5vw, 58px) var(--page-inline-padding) 28px;
-  border-bottom: 1px solid #dce5ed;
-  background: #f5f8fb;
-}
-
-.recommended-courses-page__intro .recommended-courses-page__eyebrow { color: #2878b5; }
-.recommended-courses-page__intro h1 { max-width: 760px; font-size: clamp(30px, 4vw, 44px); }
-.recommended-courses-page__intro > p:last-child { color: #617487; }
-
-.recommended-courses-tabs {
-  padding: 0;
-  border: 0;
-  border-left: 1px solid #dce5ed;
-  border-radius: 0;
-  background: transparent;
-}
-
-.recommended-courses-tabs a,
-.recommended-courses-tabs a[aria-current="page"] {
-  margin: 0;
-  padding: 12px;
-  border: 0;
-  border-radius: 9px;
-}
-
-.recommended-courses-tabs a[aria-current="page"] {
-  border-left: 3px solid #176da5;
-  background: #eaf3f8;
-  color: #176da5;
-  box-shadow: none;
-}
-
-.theme-itinerary-builder {
-  position: static;
-  overflow: visible;
-  border: 1px solid #c8e1e5;
-  background: #f1f9fa;
-  box-shadow: none;
-}
-
-.theme-itinerary-builder::before { content: none; }
-.theme-itinerary-builder > * { position: static; }
-.theme-itinerary-builder .itinerary-builder__heading h2 { color: #18324b; }
-.theme-itinerary-builder .itinerary-builder__heading .recommended-courses-page__eyebrow { color: #16818a; }
-.theme-itinerary-builder .itinerary-builder__heading p:not(.recommended-courses-page__eyebrow) { color: #617487; }
-
-.theme-date-range {
-  padding: 12px;
-  border: 1px solid #cfe3e2;
-  border-radius: 11px;
-  background: #eaf5f3;
-}
-
-.theme-date-range label > span { color: #3e7274; }
-.theme-date-range input { border-color: #bcd9d8; }
-
-.theme-itinerary-builder .itinerary-day {
-  border-color: #cfe3e4;
-  background: #fff;
-  box-shadow: none;
-}
-
-.theme-itinerary-builder .itinerary-day__heading {
-  margin: -18px -18px 0;
-  padding: 13px 18px;
-  border-bottom: 1px solid #d5e8e4;
-  border-radius: 12px 12px 0 0;
-  background: #e7f5f1;
-}
-
-.theme-itinerary-builder .itinerary-day__heading h3 { color: #29445a; }
-.theme-itinerary-builder .itinerary-day:nth-of-type(odd) { border-left: 3px solid #58a9aa; }
-.theme-itinerary-builder .itinerary-day:nth-of-type(even) { border-left: 3px solid #e5aa60; }
-.theme-itinerary-builder .theme-itinerary-day__fields { margin: 16px -2px 0; padding: 13px; border: 1px solid #d7e9e8; border-radius: 10px; background: #f0f8f7; }
-.theme-itinerary-builder .theme-itinerary-day__fields label > span { color: #3e7274; }
-.theme-itinerary-builder .theme-itinerary-day__fields input { border-color: #bcd9d8; }
-.theme-itinerary-builder .course-results__day-select { padding: 12px; border: 1px solid #cfe3e2; border-radius: 11px; background: #eaf5f3; }
-.theme-itinerary-builder .course-results__day-select > span { color: #3e7274; }
-.theme-itinerary-builder .course-results__day-select select { border-color: #bcd9d8; }
-.theme-itinerary-builder .course-search { border-color: #d2e5e6; background: #fff; box-shadow: 0 4px 14px rgb(36 72 96 / 5%); }
-.theme-itinerary-builder .course-search__filters label { color: #29445a; }
-.theme-itinerary-builder .course-search select { border-color: #ccd9e4; background-color: #fff; }
-.theme-itinerary-builder .course-search__submit { background: #4b8b99; box-shadow: 0 3px 8px rgb(53 119 132 / 16%); }
-.theme-itinerary-builder .course-search__submit:hover:not(:disabled) { background: #3d7887; }
-.theme-itinerary-builder .itinerary-builder__submit { margin-top: 22px; }
-
-.itinerary-results { border-color: #cfe3df; background: #eff8f4; }
-.itinerary-result-day { border-color: #e1e9f0; background: #fff; }
-.theme-itinerary-schedule li { border-left: 3px solid #55a6a2; background: #edf7f4; }
-.theme-itinerary-day__fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; margin-top: 15px; }
-=======
 .theme-itinerary-day__fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; margin-top: 15px; }
->>>>>>> e0b0886c9935605aaef5522c897a93eea565293b
 .theme-itinerary-day__fields label { display: grid; gap: 6px; color: #29445a; font-size: 12px; font-weight: 700; }
 .theme-itinerary-day__fields label > span { color: #617487; }
 .theme-itinerary-day__fields input { width: 100%; min-width: 0; min-height: 44px; padding: 0 10px; border: 1px solid #ccd9e4; border-radius: 8px; background: #fff; color: #18324b; font: inherit; font-weight: 400; }
@@ -629,7 +532,6 @@ main:has(> .recommended-courses-page) { display: flex; flex-direction: column; }
 .theme-itinerary-pagination { display: flex; justify-content: center; align-items: center; gap: 14px; margin: 14px 0; color: #617487; font-size: 13px; }
 .theme-itinerary-pagination button { padding: 7px 12px; border: 1px solid #ccd9e4; border-radius: 8px; background: #fff; color: #176da5; font: inherit; font-weight: 700; cursor: pointer; }
 .theme-itinerary-pagination button:disabled { opacity: .45; cursor: default; }
-.theme-itinerary-schedule time { color: #557e8e; font-weight: 700; }
 
 .itinerary-builder__heading,
 .itinerary-results__heading,
@@ -795,6 +697,99 @@ main:has(> .recommended-courses-page) { display: flex; flex-direction: column; }
   font: inherit;
   font-size: 12px;
   font-weight: 700;
+}
+
+.itinerary-stop-list li.transit-stop-editor {
+  grid-template-columns: 28px minmax(130px, 1fr) minmax(180px, 1.5fr) 100px auto;
+}
+
+.itinerary-stop-list .transit-stop-editor__location {
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+  gap: 4px;
+}
+
+.itinerary-stop-list .transit-stop-editor__location input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  color: #29445a;
+  font: inherit;
+}
+
+.transit-stop-editor__handle {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #8097a9;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.transit-stop-editor__handle:hover:not(:disabled) {
+  background: #e7eff5;
+  color: #176da5;
+}
+
+.transit-stop-editor__handle:disabled {
+  opacity: .35;
+  cursor: default;
+}
+
+.itinerary-stop-list li.transit-stop-editor.is-dragging {
+  outline: 2px solid #83b4d1;
+  background: #eaf3fa;
+  box-shadow: 0 4px 12px #29445a18;
+}
+
+.transit-stop-editor.is-dragging .transit-stop-editor__handle {
+  cursor: grabbing;
+  color: #176da5;
+}
+
+.transit-stop-editor__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.transit-stop-editor input:focus-visible,
+.transit-stop-editor button:focus-visible {
+  outline: 2px solid #176da5;
+  outline-offset: 2px;
+}
+
+@media (max-width: 760px) {
+  .itinerary-stop-list li.transit-stop-editor {
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+  }
+
+  .transit-stop-editor__handle {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    align-self: stretch;
+  }
+
+  .transit-stop-editor__location {
+    grid-column: 2 / -1;
+  }
+
+  .transit-stop-editor__duration {
+    grid-column: 2;
+  }
 }
 
 .itinerary-stop-adder {
@@ -1152,3 +1147,160 @@ main:has(> .recommended-courses-page) { display: flex; flex-direction: column; }
   .theme-itinerary-day__fields { grid-template-columns: minmax(0, 1fr); }
   .theme-itinerary-builder .course-search__submit { width: 100%; }
 }
+
+/* Theme itinerary steps */
+.theme-itinerary-builder [hidden] { display: none !important; }
+.theme-wizard-progress { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 24px 0; padding: 0; list-style: none; }
+.theme-wizard-progress li { min-width: 0; border-bottom: 2px solid #dce8ef; color: #617487; font-size: 13px; font-weight: 600; }
+.theme-wizard-progress button > span { display: grid; place-items: center; flex: 0 0 26px; height: 26px; border-radius: 50%; background: #e8f0f5; }
+.theme-wizard-progress li.is-active { border-color: #176da5; color: #176da5; }
+.theme-wizard-progress li.is-active button > span { background: #176da5; color: #fff; }
+.theme-wizard-progress li.is-complete { border-color: #83b4d1; }
+.theme-wizard-title { margin: 0 0 18px; color: #29445a; font-size: 18px; }
+.theme-wizard-title:focus { outline: none; }
+.theme-itinerary-builder .theme-date-range { margin-top: 0; }
+.theme-itinerary-builder .course-search { margin-top: 20px; padding: 20px; box-shadow: none; }
+.theme-wizard-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 24px; }
+.theme-itinerary-builder .theme-wizard-actions .course-search__submit { margin: 0; }
+.theme-wizard-back { min-height: 44px; padding: 0 22px; border: 1px solid #ccd9e4; border-radius: 10px; background: #fff; color: #176da5; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.theme-wizard-back:focus-visible { outline: 3px solid rgb(40 120 181 / 28%); outline-offset: 2px; }
+.theme-wizard-back:disabled { opacity: .5; cursor: wait; }
+@media (max-width: 480px) {
+  .theme-wizard-progress { gap: 6px; }
+  .theme-wizard-progress li { font-size: 12px; }
+  .theme-wizard-progress button { flex-direction: column; align-items: flex-start; }
+  .theme-itinerary-builder .course-search { padding: 16px; }
+  .theme-wizard-actions > button { flex: 1; }
+}
+
+/* Compact daily travel hours */
+.theme-day-date { margin-left: 10px; color: #617487; font-size: 13px; font-weight: 400; }
+.theme-time-toolbar { display: flex; justify-content: flex-end; margin-bottom: 16px; }
+.theme-time-toolbar .theme-wizard-back { min-height: 36px; padding: 0 12px; font-size: 12px; }
+.theme-day-list--time > .itinerary-day { display: grid; grid-template-columns: 180px minmax(0, 1fr); align-items: center; gap: 16px; margin: 0; padding: 14px 0; border: 0; border-bottom: 1px solid #dce8ef; border-radius: 0; background: transparent; }
+.theme-day-list--time > .itinerary-day:last-of-type { border-bottom: 0; }
+.theme-day-list--time .itinerary-day__heading { margin: 0; }
+.theme-day-list--time .itinerary-day__heading h3 { display: grid; gap: 4px; margin: 0; font-size: 14px; }
+.theme-day-list--time .theme-day-date { margin-left: 0; }
+.theme-day-list--time .theme-itinerary-day__fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 0; }
+.theme-day-list--time .theme-itinerary-day__fields label { gap: 0; }
+.theme-day-list--time .theme-itinerary-day__fields label > span { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 680px) {
+  .theme-day-list--time > .itinerary-day { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 16px 0; }
+  .theme-day-list--time .itinerary-day__heading h3 { display: flex; align-items: baseline; gap: 10px; }
+  .theme-day-list--time .theme-itinerary-day__fields label { gap: 6px; }
+  .theme-day-list--time .theme-itinerary-day__fields label > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; }
+}
+
+
+/* Expand each day's places directly beneath its heading. */
+.theme-day-list > .theme-day-accordion { margin: 10px 0 0; padding: 0; overflow: hidden; }
+.theme-day-accordion > .itinerary-day__heading { display: block; margin: 0; }
+.theme-day-accordion > .itinerary-day__heading h3 { margin: 0; }
+.theme-day-toggle { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-height: 58px; padding: 16px 18px; border: 0; background: #fff; color: #29445a; font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.theme-day-toggle:hover:not(:disabled), .theme-day-toggle[aria-expanded="true"] { background: #f1f8fc; }
+.theme-day-toggle:focus-visible { outline: 3px solid #83b4d1; outline-offset: -3px; }
+.theme-day-toggle:disabled { cursor: wait; }
+.theme-day-toggle__summary { display: flex; align-items: center; gap: 12px; flex-shrink: 0; color: #617487; font-size: 12px; font-weight: 400; }
+.theme-day-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+.theme-day-panel { padding: 0 18px 18px; border-top: 1px solid #e1e9f0; }
+.theme-itinerary-builder .theme-day-panel .course-search { margin-top: 16px; padding: 0; border: 0; border-radius: 0; }
+.theme-itinerary-builder .theme-day-panel .course-search__filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 680px) {
+  .theme-day-toggle { padding: 14px; gap: 8px; }
+  .theme-day-toggle > span:first-child { display: grid; gap: 4px; }
+  .theme-day-toggle .theme-day-date { margin-left: 0; }
+  .theme-day-panel { padding: 0 14px 14px; }
+  .theme-itinerary-builder .theme-day-panel .course-search__filters { grid-template-columns: minmax(0, 1fr); }
+}
+
+.theme-itinerary-builder label.course-search__include-added { display: flex; align-items: center; gap: 8px; margin-left: auto; white-space: nowrap; color: #617487; font-size: 12px; font-weight: 400; cursor: pointer; }
+.course-search__include-added input { width: 16px; height: 16px; margin: 0; accent-color: #176da5; }
+
+.theme-wizard-step-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+.theme-wizard-step-heading .theme-wizard-title { margin: 0; }
+
+.theme-itinerary-day__fields input[type="time"] { cursor: pointer; }
+
+.theme-final-itinerary > .itinerary-results { margin-top: 0; padding: 0; border: 0; background: transparent; }
+
+.theme-final-itinerary__actions .theme-reset-button { margin-right: auto; }
+
+.theme-wizard-progress button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 0 0 14px; border: 0; border-radius: 4px; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.theme-wizard-progress button:hover:not(:disabled) { color: #176da5; }
+.theme-wizard-progress button:focus-visible { outline: 3px solid #83b4d1; outline-offset: 4px; }
+.theme-wizard-progress button:disabled { cursor: default; opacity: .6; }
+.theme-wizard-progress li.is-active button:disabled { opacity: 1; }
+
+.theme-day-toggle__course { flex: 1; min-width: 0; overflow: hidden; color: #29445a; font-size: 12px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.theme-day-toggle > span:first-child { flex-shrink: 0; }
+.theme-auto-progress { margin: 0 0 16px; color: #176da5; font-size: 13px; font-weight: 600; }
+.course-result-tabs button:disabled { opacity: .5; cursor: default; }
+
+.theme-itinerary-schedule > .theme-itinerary-meal { display: flex; align-items: center; gap: 16px; padding: 10px 12px; background: transparent; color: #778797; font-size: 12px; }
+.theme-itinerary-meal time { font-variant-numeric: tabular-nums; }
+
+.course-place-card__image-empty { display: flex; height: 100%; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: #7b8b9a; font-size: 12px; font-weight: 400; }
+.course-place-card__image-empty > svg { opacity: .65; }
+
+/* Transit results: route details first, optional stops separated below. */
+.transit-itinerary-results { padding: 0; border: 0; border-radius: 0; background: transparent; }
+.transit-itinerary-results > .itinerary-results__heading { margin-bottom: 20px; }
+.transit-itinerary-results .itinerary-result-day { margin-top: 20px; padding: 24px; border-color: #dfe5ea; border-radius: 5px; }
+.transit-itinerary-results .itinerary-result-day__heading { padding-bottom: 18px; border-bottom: 1px solid #edf1f5; }
+.transit-day-arrival { display: flex; align-items: center; gap: 14px; }
+.transit-day-arrival > span { padding: 5px 9px; border-radius: 6px; background: #edf7f2; font-size: 11px; font-weight: 500; }
+.transit-day-arrival > span.is-late { background: #fff1f0; }
+.transit-day-arrival > strong { color: #617487; font-weight: 400; }
+.transit-day-arrival time { margin-left: 4px; color: #18324b; font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.transit-itinerary-results .itinerary-result-segments { counter-reset: transit-leg; gap: 0; margin: 22px 0 0; padding: 0; list-style: none; }
+.transit-itinerary-results .itinerary-result-segments > li { position: relative; counter-increment: transit-leg; padding-left: 28px; }
+.transit-itinerary-results .itinerary-result-segments > li::before { content: counter(transit-leg, decimal-leading-zero); position: absolute; top: 1px; left: 0; color: #73808c; font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.transit-itinerary-results .itinerary-result-segments > li + li { margin-top: 18px; padding-top: 22px; border-top: 1px solid #e6ebef; }
+.transit-itinerary-results .itinerary-result-segments > li + li::before { top: 23px; }
+.transit-itinerary-results > p { margin: 5px 0; color: #687682; font-size: 12px; line-height: 1.75; }
+.transit-itinerary-results .itinerary-result-segment__heading { align-items: baseline; color: #253744; font-size: 14px; }
+.transit-itinerary-results .itinerary-result-segment__heading > strong { font-weight: 600; }
+.transit-itinerary-results .itinerary-result-segment__heading > span { flex-shrink: 0; color: #687682; font-size: 11px; font-variant-numeric: tabular-nums; }
+.transit-itinerary-results .itinerary-station-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 12px; padding: 16px; background: #f6f9fc; }
+.transit-station { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
+.transit-station + .transit-station { padding-left: 20px; border-left: 1px solid #e1e9f0; }
+.transit-station__label { flex-shrink: 0; padding: 3px 7px; border: 1px solid #dce7f0; border-radius: 5px; background: #fff; color: #617487; font-size: 11px; }
+.transit-station > div { min-width: 0; line-height: 1.7; }
+.transit-station strong { font-size: 14px; }
+.transit-station__time { display: block; color: #29445a; font-size: 12px; }
+.transit-station p { color: #718396; font-size: 11px; }
+.transit-itinerary-results .itinerary-transfer-list { margin-top: 10px; }
+.transit-itinerary-results .itinerary-transfer-list li { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; padding: 11px 13px; border-left-width: 2px; background: #fffaf3; }
+.transit-itinerary-results .itinerary-transfer-list strong { font-weight: 600; }
+.transit-itinerary-results .itinerary-transfer-list span { color: #7c6d57; }
+.transit-itinerary-results .itinerary-stop-recommendations { margin-top: 24px; padding: 20px 0 0; border: 0; border-top: 1px solid #e8eef3; border-radius: 0; background: transparent; }
+.transit-recommendations-heading { display: flex; align-items: center; gap: 10px; }
+.transit-itinerary-results .transit-recommendations-heading h4 { color: #29445a; font-size: 14px; }
+.transit-recommendations-heading > span { padding: 4px 8px; border-radius: 5px; background: #eef5fb; color: #176da5; font-size: 11px; }
+.transit-itinerary-results .itinerary-stop-recommendations > p { margin-top: 6px; color: #718396; font-size: 12px; }
+.transit-itinerary-results .itinerary-stop-recommendations ul { gap: 0; margin-top: 12px; }
+.transit-itinerary-results .itinerary-stop-recommendations li { padding: 14px 0; border-bottom: 1px solid #edf1f5; border-radius: 0; }
+.transit-itinerary-results .itinerary-stop-recommendations li:last-child { border-bottom: 0; padding-bottom: 0; }
+.transit-itinerary-results .itinerary-stop-recommendations li strong { color: #29445a; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.transit-itinerary-results .itinerary-stop-recommendations li span { font-size: 12px; line-height: 1.6; }
+.transit-itinerary-results .itinerary-stop-recommendations button { min-height: 34px; padding: 0 12px; border: 1px solid #c7dced; border-radius: 7px; background: #fff; color: #176da5; font-size: 12px; font-weight: 600; }
+.transit-itinerary-results .itinerary-stop-recommendations button:hover:not(:disabled) { border-color: #176da5; background: #eff6fc; }
+.transit-itinerary-results .itinerary-stop-recommendations button:focus-visible { outline: 3px solid #83b4d1; outline-offset: 2px; }
+.transit-itinerary-results .itinerary-resolved-addresses { margin-top: 20px; padding-top: 14px; border-top: 1px solid #edf1f5; color: #718396; }
+
+@media (max-width: 600px) {
+  .transit-itinerary-results .itinerary-result-day { padding: 17px 12px; }
+  .transit-itinerary-results .itinerary-result-segments > li { padding-left: 0; }
+  .transit-itinerary-results .itinerary-result-segments > li::before { display: none; }
+  .transit-itinerary-results .itinerary-result-segment__heading { flex-wrap: wrap; gap: 4px 12px; font-size: 13px; }
+}
+
+.transit-itinerary-results .transit-suggestion__impact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 12px;
+  margin-top: 4px;
+}
+.transit-itinerary-results .transit-suggestion__impact > span { color: #3d596b; }
+.transit-itinerary-results .transit-suggestion__position { margin-top: 2px; color: #6c7b87; }
