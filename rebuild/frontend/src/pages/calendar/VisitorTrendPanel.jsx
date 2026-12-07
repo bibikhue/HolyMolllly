@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { getMonthlyVisitsByCountry, getVisitsByCountry } from "../../apis/admin";
 import LoadingSpinner from "../../components/LoadingSpinner";
+import trendArrow from "../../assets/zigzag_arrow.png";
 
 function average(values) {
   if (!values.length) return null;
@@ -9,6 +10,13 @@ function average(values) {
 
 function monthLabel(month) {
   return `${month}월`;
+}
+
+function getSeason(value, monthlyValues) {
+  const monthlyAverage = monthlyValues.map(({ value: monthValue }) => monthValue).filter(Number.isFinite);
+  const overallAverage = average(monthlyAverage);
+  if (!Number.isFinite(value) || !Number.isFinite(overallAverage)) return "확인 필요";
+  return value >= overallAverage ? "성수기" : "비수기";
 }
 
 function formatVisitors(value, { signed = false } = {}) {
@@ -96,24 +104,28 @@ export default function VisitorTrendPanel() {
       <header className="calendar-visitors__header">
         <div>
           <h2 id="calendar-visitors-title">성수기·비수기 달력</h2>
-          <small className="calendar-visitors__subtitle">전체 연도 월평균</small>
+          <small className="calendar-visitors__subtitle">월평균이 전체 월평균 이상이면 성수기, 미만이면 비수기</small>
         </div>
       </header>
-      <div className="calendar-visitors__filters">
-        <label>국가
-          <select value={countryCode} onChange={(event) => setCountryCode(event.target.value)} disabled={!availablePeriod.length}>
-            {availablePeriod.map((country) => <option key={country.country_cd} value={country.country_cd}>{country.country_nm}</option>)}
-          </select>
-        </label>
+      <div className="calendar-visitors__overview">
+        <div className="calendar-visitors__filters">
+          <label>국가
+            <select value={countryCode} onChange={(event) => setCountryCode(event.target.value)} disabled={!availablePeriod.length}>
+              {availablePeriod.map((country) => <option key={country.country_cd} value={country.country_cd}>{country.country_nm}</option>)}
+            </select>
+          </label>
+        </div>
+        {!loading && !error && (
+          <div className="calendar-visitors__summary">
+            <span>{countryData?.country_nm || "선택 국가"} · {startMonth.slice(0, 4)}~{endMonth.slice(0, 4)}년</span>
+            <strong>12개월 평균 {formatVisitors(overallAverage)}</strong>
+          </div>
+        )}
       </div>
       {loading ? <div className="calendar-visitors__state"><LoadingSpinner label="방문객 데이터를 불러오는 중입니다." /></div> : error ? (
         <div className="calendar-visitors__state" role="alert"><p>{error}</p><button type="button" onClick={() => { setCountryFailure(""); setMonthlyFailure(null); setRetry((value) => value + 1); }}>다시 불러오기</button></div>
       ) : (
         <>
-          <div className="calendar-visitors__summary">
-            <span>{countryData?.country_nm || "선택 국가"} · {startMonth.slice(0, 4)}~{endMonth.slice(0, 4)}년</span>
-            <strong>12개월 평균 {formatVisitors(overallAverage)}</strong>
-          </div>
           <div className="visitor-month-grid">
             {monthlyValues.map(({ month, value, deviation, deviationPercent }) => {
               const trend = !Number.isFinite(deviation)
@@ -121,24 +133,15 @@ export default function VisitorTrendPanel() {
                 : deviation > 0 ? "up" : deviation < 0 ? "down" : "equal";
               return (
                 <div className={`visitor-month visitor-month--${trend}`} key={month}>
-                  <span className="visitor-month__label">{monthLabel(month)}</span>
+                  <div className="visitor-month__heading">
+                    <span className="visitor-month__label">{monthLabel(month)}</span>
+                    <span className={`visitor-month__season visitor-month__season--${getSeason(value, monthlyValues) === "성수기" ? "peak" : getSeason(value, monthlyValues) === "비수기" ? "off-peak" : "unknown"}`}>{getSeason(value, monthlyValues)}</span>
+                  </div>
                   <div className="visitor-month__value">
                     <span className="visitor-month__trend" aria-label={trend}>
-                      {trend === "up" ? (
-                        <svg viewBox="0 0 32 32" aria-hidden="true">
-                          <path d="M2 30 9 20" strokeWidth="6" />
-                          <path d="M9 20 18 23" strokeWidth="4.2" />
-                          <path d="M18 23 30 11" strokeWidth="3" />
-                          <path d="M22 11 30 11 30 19" strokeWidth="1.6" />
-                        </svg>
-                      ) : trend === "down" ? (
-                        <svg viewBox="0 0 32 32" aria-hidden="true">
-                          <path d="M2 2 9 12" strokeWidth="6" />
-                          <path d="M9 12 18 9" strokeWidth="4.2" />
-                          <path d="M18 9 30 21" strokeWidth="3" />
-                          <path d="M22 21 30 21 30 13" strokeWidth="1.6" />
-                        </svg>
-                      ) : trend === "equal" ? "→" : "—"}
+                      {trend === "up" || trend === "down" ? (
+                        <img className={`visitor-month__arrow visitor-month__arrow--${trend}`} src={trendArrow} alt="" />
+                      ) : trend === "equal" ? "−" : "—"}
                     </span>
                     <span className="visitor-month__average">
                       <strong>{formatVisitors(value)}</strong>

@@ -8,6 +8,7 @@ import VisitorTrendPanel from "./VisitorTrendPanel";
 import "./Calendar.css";
 
 const EMPTY_EVENTS = [];
+const EVENTS_PER_PAGE = 4;
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
 const dateKey = (year, month, day) => `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 const todayKey = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Seoul" }).format(new Date());
@@ -31,6 +32,7 @@ export default function Calendar() {
   const [year, month] = today.split("-").map(Number);
   const [visibleMonth, setVisibleMonth] = useState({ year, month });
   const [selectedDate, setSelectedDate] = useState(today);
+  const [agendaPage, setAgendaPage] = useState(0);
   const [enabledCategories, setEnabledCategories] = useState(() => CATEGORIES.map(({ id }) => id));
   const [holidayCountry, setHolidayCountry] = useState("ALL");
   const [result, setResult] = useState(null);
@@ -64,6 +66,8 @@ export default function Calendar() {
     () => visibleEvents.filter((event) => event.start_date <= selectedDate && event.end_date >= selectedDate),
     [visibleEvents, selectedDate],
   );
+  const agendaPageCount = Math.ceil(selectedEvents.length / EVENTS_PER_PAGE);
+  const pagedEvents = selectedEvents.slice(agendaPage * EVENTS_PER_PAGE, (agendaPage + 1) * EVENTS_PER_PAGE);
   const firstWeekday = new Date(visibleMonth.year, visibleMonth.month - 1, 1).getDay();
   const daysInMonth = new Date(visibleMonth.year, visibleMonth.month, 0).getDate();
   const cells = Math.ceil((firstWeekday + daysInMonth) / 7) * 7;
@@ -105,10 +109,10 @@ export default function Calendar() {
       <section className="calendar-card" aria-label="월간 행사 달력">
         <div className="calendar-toolbar">
           <div className="calendar-toolbar__month">
-            <button type="button" aria-label="이전 달" onClick={() => changeMonth(-1)}>‹</button>
+            <button type="button" aria-label="이전 달" onClick={() => { changeMonth(-1); setAgendaPage(0); }}>‹</button>
             <h2>{formatMonth(visibleMonth.year, visibleMonth.month)}</h2>
-            <button type="button" aria-label="다음 달" onClick={() => changeMonth(1)}>›</button>
-            <button type="button" className="calendar-toolbar__today" onClick={() => { setVisibleMonth({ year, month }); setSelectedDate(today); }}>오늘</button>
+            <button type="button" aria-label="다음 달" onClick={() => { changeMonth(1); setAgendaPage(0); }}>›</button>
+            <button type="button" className="calendar-toolbar__today" onClick={() => { setVisibleMonth({ year, month }); setSelectedDate(today); setAgendaPage(0); }}>오늘</button>
           </div>
           <fieldset className="calendar-filters" aria-label="일정 종류 필터">
             <HolidayCountrySelect value={holidayCountry} onChange={setHolidayCountry} />
@@ -132,7 +136,7 @@ export default function Calendar() {
             return (
               <button type="button" role="gridcell" aria-pressed={date === selectedDate} aria-current={date === today ? "date" : undefined}
                 className={`calendar-grid__day ${index % 7 === 0 ? "is-sunday" : index % 7 === 6 ? "is-saturday" : ""} ${holidayNames.length ? "is-holiday" : ""} ${date === selectedDate ? "is-selected" : ""} ${date === today ? "is-today" : ""}`}
-                key={date} onClick={() => setSelectedDate(date)}>
+                key={date} onClick={() => { setSelectedDate(date); setAgendaPage(0); }}>
                 <span>{day}</span>
                 {count > 0 && <span className="calendar-grid__event-count">일정 {count}건</span>}
                 {holidayNames.length > 0 && <span className="calendar-grid__holiday" title={holidayNames.join("\n")}>공휴일</span>}
@@ -144,7 +148,7 @@ export default function Calendar() {
           <div className="calendar-agenda__heading"><h2>{formatDate(selectedDate)}</h2><span>{selectedEvents.length}건</span></div>
           {loading ? <LoadingSpinner label="일정을 불러오는 중입니다." /> : error ? <p className="calendar-agenda__message" role="alert">{error}</p> : selectedEvents.length === 0 ? <p className="calendar-agenda__message">선택한 날짜에 등록된 일정이 없습니다.</p> : (
             <ul className="calendar-event-list">
-              {selectedEvents.map((event, index) => {
+              {pagedEvents.map((event, index) => {
                 const category = getEventCategory(event.category);
                 return <li className="calendar-event" key={`${event.event_id}-${event.start_date}-${index}`} style={{ "--event-color": category?.color }}>
                   <span className="calendar-event__category">{category?.label || event.event_type_nm}</span>
@@ -155,6 +159,13 @@ export default function Calendar() {
                 </li>;
               })}
             </ul>
+          )}
+          {!loading && !error && agendaPageCount > 1 && (
+            <nav className="calendar-agenda__pagination" aria-label="행사 목록 페이지">
+              <button type="button" onClick={() => setAgendaPage((page) => Math.max(0, page - 1))} disabled={agendaPage === 0}>이전</button>
+              <span>{agendaPage + 1} / {agendaPageCount}</span>
+              <button type="button" onClick={() => setAgendaPage((page) => Math.min(agendaPageCount - 1, page + 1))} disabled={agendaPage >= agendaPageCount - 1}>다음</button>
+            </nav>
           )}
         </div>
       </section>
