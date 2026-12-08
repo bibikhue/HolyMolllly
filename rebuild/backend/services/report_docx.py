@@ -201,13 +201,35 @@ def build_report_docx(report):
         _paragraph(body, "방문·소비 집중 지역", bold=True, size=24, color="286D8A", after=50)
         concentration = candidates.get("high_concentration_districts", [])
         _paragraph(body, " · ".join(_district_name(item) for item in concentration) if concentration else "해당 기준 집중 지역 없음", size=18)
-        _paragraph(body, "집중 지역별 인접 후보", bold=True, size=22, color="286D8A", after=50)
+        _paragraph(body, "집중 지역에서 인근 지역으로 분산", bold=True, size=22, color="286D8A", after=50)
         candidate_rows = []
         for item in candidates.get("candidates", []):
             source, district = item["source"], item["district"]
             candidate_rows.append([_district_name(source), _district_name(district), _visitors(district.get("visitors")), _spending(district.get("spending")), f"{item.get('visitor_rank', '-') }위 / {item.get('spending_rank', '-') }위"])
         _table(body, ["집중 지역", "인접 후보", "방문객", "총 소비", "방문 / 소비 순위"], candidate_rows or [["-", "해당 기준 후보 없음", "-", "-", "-"]])
-        _paragraph(body, "인접 후보는 해당 집중 지역보다 방문객과 소비액이 모두 낮은 인접 구·군 중 순위 합산값이 가장 높은 한 곳입니다. 인접성만으로 분산 가능성이나 수용 여건을 판단할 수 없습니다.", size=16, color="647987")
+        _paragraph(body, "인접 후보는 집중 지역보다 방문객과 소비액이 모두 낮은 인접 구·군 중 관광명소와 주변 교통 접근이 확인된 곳을 대상으로 합니다. 교통수단별 명소 접근 비율의 최댓값, 명소 수, 방문·소비 순위 합산값 순으로 우선합니다. 접근성은 명소 주변 직선거리 기준으로, 출발지부터의 실제 이동시간·환승·배차·명소 운영 여부를 검증한 것은 아닙니다.", size=16, color="647987")
+        _paragraph(body, "관광자원이 풍부한 원거리로 분산", bold=True, size=22, color="286D8A", after=50)
+        distant_rows = []
+        for item in candidates.get("distant_candidates", []):
+            source, district = item["source"], item["district"]
+            distant_rows.append([_district_name(source), _district_name(district), f"{district.get('tourist_attraction_count', '-')}곳", f"{item.get('attraction_rank', '-')}위", _visitors(district.get("visitors")), _spending(district.get("spending"))])
+        _table(body, ["출발 집중 지역", "원거리 후보", "부산명소", "명소 수 순위", "방문객", "총 소비"], distant_rows or [["-", "해당 기준 후보 없음", "-", "-", "-", "-"]])
+        access_rows = []
+        seen_destinations = set()
+        for item in candidates.get("candidates", []) + candidates.get("distant_candidates", []):
+            district = item["district"]
+            if district["sgg_cd"] in seen_destinations:
+                continue
+            seen_destinations.add(district["sgg_cd"])
+            access = district.get("transit_access") or {}
+            total = access.get("attraction_count", 0)
+            def access_label(field):
+                count = access.get(field)
+                return f"{count}/{total}곳 ({count / total * 100:.1f}%)" if count is not None and total else "자료 없음"
+            access_rows.append([_district_name(district), str(district.get("tourist_attraction_count", "-")), access_label("bus_stop_within_500m"), access_label("subway_station_within_1km")])
+        _paragraph(body, "목적지 관광자원·교통 접근 근거", bold=True, size=22, color="286D8A", after=50)
+        _table(body, ["목적지", "부산명소 수", "버스정류장 500m 이내", "도시철도역 1km 이내"], access_rows or [["후보 없음", "-", "-", "-"]])
+        _paragraph(body, candidates.get("rank_rule", ""), size=16, color="647987")
     else:
         visitor_rows = [item for item in report["districts"] if item.get("visitors") is not None]
         spending_rows = [item for item in report["districts"] if item.get("spending") is not None]

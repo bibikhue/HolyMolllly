@@ -134,6 +134,7 @@ function TransitAccessComparison({ districts }) {
         })}
       </article>;
     })}</div>
+    <p>명소와 정류장·역 사이의 직선거리 기준입니다. 출발 지역부터의 실제 소요시간·환승·배차와 명소 운영 여부는 확인하지 않은 검토 후보입니다.</p>
   </section>;
 }
 
@@ -263,29 +264,32 @@ function AttractionShareDonut({ district, total }) {
   const share = count != null && total > 0 ? Number(count) / total * 100 : null;
   return <div className="monthly-report__attraction-visual">
     {share == null ? <p>부산명소 전체 자료를 확인할 수 없습니다.</p> : <>
-      <div className="monthly-report__attraction-donut" style={{ "--place-share": `${share}%` }}><span>{share.toFixed(1)}%</span></div>
-      <div className="monthly-report__attraction-counts"><strong><span>{t(district.name)}</span><b>{formatNumber(count)}곳</b></strong><span>부산 전체 {formatNumber(total)}곳 중</span><span>그 외 구·군 {formatNumber(total - Number(count))}곳</span></div>
+      <div className="monthly-report__attraction-donut" style={{ "--place-share": `${share}%` }}><span>{share.toFixed(1)}%<small>전체 대비</small></span></div>
+      <div className="monthly-report__attraction-counts"><strong><span>{t(district.name)} 부산명소</span><b>{formatNumber(count)}곳</b></strong><span>부산 전체 {formatNumber(total)}곳 중</span><span>그 외 구·군 {formatNumber(total - Number(count))}곳</span></div>
     </>}
   </div>;
 }
 
-function DispersionCandidateBars({ candidates }) {
+function DispersionCandidateBars({ candidates, resourceBased = false }) {
   const { t } = useTranslation();
   if (!candidates.length) return null;
   const maxVisitors = Math.max(1, ...candidates.map(({ district }) => Number(district.visitors || 0)));
   const maxSpending = Math.max(1, ...candidates.map(({ district }) => Number(district.spending || 0)));
+  const maxAttractions = Math.max(1, ...candidates.map(({ district }) => Number(district.tourist_attraction_count || 0)));
   return <div className="monthly-report__dispersion-bars">
-    <div className="monthly-report__dispersion-legend"><span className="is-visitors">방문객</span><span className="is-spending">총 소비</span></div>
-    <div className="monthly-report__dispersion-bar-groups">{candidates.map(({ district }) => {
-      const visitors = Number(district.visitors || 0);
-      const spending = Number(district.spending || 0);
+    <div className="monthly-report__dispersion-chart-heading"><h4>{resourceBased ? "목적지의 관광자원과 방문·소비 규모" : "집중 지역에서 인근 목적지로 연결"}</h4><span>막대 길이는 각 지표별 후보 최댓값 기준</span></div>
+    <div className="monthly-report__dispersion-bar-groups">{candidates.map(({ district, sources = [] }) => {
+      const metrics = [
+        ...(resourceBased ? [{ key: "attractions", label: "부산명소", value: Number(district.tourist_attraction_count || 0), max: maxAttractions, formatted: `${formatNumber(district.tourist_attraction_count)}곳 · 명소 수 ${district.tourist_attraction_rank}위` }] : []),
+        { key: "visitors", label: "방문객", value: Number(district.visitors || 0), max: maxVisitors, formatted: formatVisitors(district.visitors) },
+        { key: "spending", label: "총 소비", value: Number(district.spending || 0), max: maxSpending, formatted: formatSpending(district.spending) },
+      ];
       return <div className="monthly-report__dispersion-bar-group" key={district.sgg_cd}>
-        <div className="monthly-report__dispersion-bar-plot">
-          <i className="is-visitors" style={{ height: `${Math.max(visitors ? 2 : 0, visitors / maxVisitors * 100)}%` }}/>
-          <i className="is-spending" style={{ height: `${Math.max(spending ? 2 : 0, spending / maxSpending * 100)}%` }}/>
-        </div>
-        <strong>{t(district.name)}</strong>
-        <div className="monthly-report__dispersion-bar-values"><span>{formatVisitors(district.visitors)}</span><span>{formatSpending(district.spending)}</span></div>
+        <strong><span className="monthly-report__dispersion-source">{sources.map((source) => t(source.name)).join(" · ")} →</span>{t(district.name)}</strong>
+        {metrics.map(({ key, label, value, max, formatted }) => <div className={`monthly-report__dispersion-metric is-${key}`} key={key}>
+          <div><span>{label}</span><b>{formatted}</b></div>
+          <div className="monthly-report__dispersion-track"><i style={{ width: `${value / max * 100}%` }}/></div>
+        </div>)}
       </div>;
     })}</div>
   </div>;
@@ -320,19 +324,21 @@ function DetailedReportText({ report }) {
         ...(district.industry_spending?.length ? [<InfrastructureIndustrySpending district={district} peer={closestVisitorPeer(district, districts)} key={`${district.sgg_cd}-industry-spending`}/>] : []),
         <InfrastructureAssetsComparison district={district} peer={closestVisitorPeer(district, districts)} key={`${district.sgg_cd}-assets`}/>,
         ...(district.industry_comparison?.lower_share_industries?.length ? [<IndustryShareComparison comparison={district.industry_comparison} districtName={district.name} key={`${district.sgg_cd}-industry-share`}/>] : []),
-        <div className="monthly-report__infra-attraction-row" key={`${district.sgg_cd}-attractions`}>
+        <section className="monthly-report__infra-attraction-row" key={`${district.sgg_cd}-attractions`}>
+          <h4>{t(district.name)} 관광자원과 방문·소비 현황</h4>
+          <AttractionShareDonut district={district} total={attractionTotal}/>
           <div className="monthly-report__infra-attraction-copy">
-            <p>{district.tourist_attraction_count == null || attractionTotal == null
-              ? `${t(district.name)}의 부산명소 수 또는 부산 전체 합계를 확인할 수 없습니다. 방문객은 ${formatVisitors(district.visitors)}로 ${visitor_rank}위, 총 소비는 ${formatSpending(district.spending)}로 ${spending_rank}위이며 두 순위는 ${rank_gap ?? spending_rank - visitor_rank}단계 차이 납니다.`
-              : `${t(district.name)}에는 부산명소 ${formatNumber(district.tourist_attraction_count)}곳이 있습니다. 부산 전체 ${formatNumber(attractionTotal)}곳 중 ${((Number(district.tourist_attraction_count) / attractionTotal) * 100).toFixed(1)}%입니다. 방문객은 ${formatVisitors(district.visitors)}로 ${visitor_rank}위인 반면 총 소비는 ${formatSpending(district.spending)}로 ${spending_rank}위이며, 순위 차이는 ${rank_gap ?? spending_rank - visitor_rank}단계입니다.`}
-            </p>
+            <dl className="monthly-report__attraction-metrics">
+              <div><dt>방문객</dt><dd>{formatVisitors(district.visitors)}<small>구·군 중 {visitor_rank}위</small></dd></div>
+              <div><dt>총 소비</dt><dd>{formatSpending(district.spending)}<small>구·군 중 {spending_rank}위</small></dd></div>
+              <div><dt>방문·소비 순위 차이</dt><dd>{rank_gap ?? spending_rank - visitor_rank}<span>단계</span><small>방문 순위 대비 소비 순위</small></dd></div>
+            </dl>
             <p>명소 수와 방문·소비 순위만으로 특정 시설 유형의 부족을 단정하지 않습니다. 기존 관광지와 상권을 잇는 소비 촉진 행사나 다국어 이동·상점 안내를 시범 운영하고, 참여 인원과 소비 변화를 확인하는 방안을 검토할 수 있습니다.</p>
           </div>
-          <AttractionShareDonut district={district} total={attractionTotal}/>
-        </div>,
+        </section>,
       ];
     }) : [<p key="no-infrastructure-candidate">이번 기간에는 방문객 순위 8위 이내와 소비 순위 하위 5위 이내를 모두 만족하는 구·군이 없습니다. 따라서 확충 후보를 임의로 지정하지 않았습니다. 방문객 상위권의 총 소비가 상대적으로 낮게 나타나는지를 기간별로 계속 관찰하고, 다음 분석에서 기준 충족 여부가 달라지는지 확인할 수 있습니다.</p>];
-    return <div className="monthly-report__longform"><p>방문객 순위 8위 이내이면서 구·군 총 소비 순위 하위 5위 이내인 곳을 확충 검토 후보로 선정했습니다. 방문 규모에 비해 지역 총 소비 순위가 낮게 나타난 구를 찾아, 소비가 지역 안에서 이어지도록 보완할 여지가 있는지 살펴보는 기준입니다.</p>{body}<p>확충 방안을 정하기 전 국적별 세부 업종 소비와 여행 목적, 기존 시설의 종류·위치·이용률·수용 여력, 대중교통 접근성을 확인해야 합니다. 후보의 주 방문 국적과 소비 군집에 맞는 서비스만 소규모로 시범 운영하고, 이용률과 방문·소비 변화로 효과를 평가합니다.</p></div>;
+    return <div className="monthly-report__longform"><p>방문객 순위 8위 이내이면서 구·군 총 소비 순위 하위 5위 이내인 곳을 확충 검토 후보로 선정했습니다. 방문 규모에 비해 지역 총 소비 순위가 낮게 나타난 구를 찾아, 소비가 지역 안에서 이어지도록 보완할 여지가 있는지 살펴보는 기준입니다.</p>{body}<section className="monthly-report__infra-next-steps"><h4>확충 검토 시 확인할 사항</h4><p>확충 방안을 정하기 전 국적별 세부 업종 소비와 여행 목적, 기존 시설의 종류·위치·이용률·수용 여력, 대중교통 접근성을 확인해야 합니다. 후보의 주 방문 국적과 소비 군집에 맞는 서비스만 소규모로 시범 운영하고, 이용률과 방문·소비 변화로 효과를 평가합니다.</p></section></div>;
   }
 
   if (report.purpose === "dispersion") {
@@ -347,47 +353,46 @@ function DetailedReportText({ report }) {
     const uniqueCandidates = [...candidateGroups.values()];
     const visitorOrder = districts.filter((row) => row.visitors != null).sort((a, b) => b.visitors - a.visitors);
     const spendingOrder = districts.filter((row) => row.spending != null).sort((a, b) => b.spending - a.spending);
-    const visitorRanks = new Map(visitorOrder.map((row, index) => [row.sgg_cd, index + 1]));
-    const spendingRanks = new Map(spendingOrder.map((row, index) => [row.sgg_cd, index + 1]));
     const distantGroups = new Map();
-    sources.forEach((source) => {
-      const adjacent = new Set(report.adjacency?.[source.sgg_cd] || []);
-      const distant = districts.filter((district) => district.sgg_cd !== source.sgg_cd
-        && !adjacent.has(district.sgg_cd)
-        && district.visitors != null && district.spending != null
-        && district.visitors < source.visitors && district.spending < source.spending)
-        .sort((a, b) => (visitorRanks.get(b.sgg_cd) + spendingRanks.get(b.sgg_cd)) - (visitorRanks.get(a.sgg_cd) + spendingRanks.get(a.sgg_cd)))[0];
-      if (!distant) return;
-      if (!distantGroups.has(distant.sgg_cd)) distantGroups.set(distant.sgg_cd, { district: distant, sources: [] });
-      const group = distantGroups.get(distant.sgg_cd);
+    (report.candidates?.distant_candidates || []).forEach(({ source, district }) => {
+      const code = district.sgg_cd;
+      if (!distantGroups.has(code)) distantGroups.set(code, { district, sources: [] });
+      const group = distantGroups.get(code);
       if (!group.sources.some((item) => item.sgg_cd === source.sgg_cd)) group.sources.push(source);
     });
     const distantCandidates = [...distantGroups.values()];
-    const renderCandidateParagraphs = (groups) => groups.map(({ district, sources: candidateSources }) => {
+    const renderCandidateParagraphs = (groups, resourceBased = false) => groups.map(({ district, sources: candidateSources }) => {
       const attraction = district.tourist_attraction_count == null
         ? "관광 명소 위치 자료가 확보되지 않아 목적지 자원 수는 판단할 수 없습니다."
         : district.tourist_attraction_rank <= 8
-          ? `${formatNumber(district.tourist_attraction_count)}곳의 부산명소 위치가 확인되어 구·군 중 ${district.tourist_attraction_rank}위입니다. 명소 운영 시간과 대중교통 접근성을 확인하면 관광자원 활용 가능성을 검토할 수 있습니다.`
+          ? `${formatNumber(district.tourist_attraction_count)}곳의 부산명소 위치가 확인되어 구·군 중 ${district.tourist_attraction_rank}위입니다. 명소 운영 시간과 대중교통 접근성을 확인한 명소 수와 주변 교통 접근을 함께 고려한 후보이며, 실제 운영 여부와 연결 노선은 추가 점검이 필요합니다.`
           : `${formatNumber(district.tourist_attraction_count)}곳의 부산명소 위치가 확인되며 구·군 중 ${district.tourist_attraction_rank}위입니다. 위치 수만으로 자원이 풍부하다고 판단하기 어려우므로 운영 여부, 이동시간, 다른 체험 콘텐츠를 추가로 확인해야 합니다.`;
+      const access = district.transit_access;
+      const accessLabel = (count, distance) => count == null || !access?.attraction_count
+        ? `${distance} 접근 자료 없음`
+        : `${distance}에 명소 ${count}/${access.attraction_count}곳(${(count / access.attraction_count * 100).toFixed(1)}%)`;
+      const transport = access
+        ? `교통 근거는 ${accessLabel(access.bus_stop_within_500m, "버스정류장 500m 이내")}, ${accessLabel(access.subway_station_within_1km, "도시철도역 1km 이내")}입니다.`
+        : "목적지 주변 교통 접근 자료가 없어 접근성은 확인하지 못했습니다.";
       const districtName = t(district.name);
       const sourceNames = candidateSources.map((source) => t(source.name)).join(", ");
       const visitorRank = visitorOrder.findIndex((row) => row.sgg_cd === district.sgg_cd) + 1;
       const spendingRank = spendingOrder.findIndex((row) => row.sgg_cd === district.sgg_cd) + 1;
-      return <p key={district.sgg_cd}>{districtName}{topicParticle(districtName)} 방문객 {visitorRank}위·총 소비 {spendingRank}위입니다. 집중 지역 {sourceNames}보다 두 지표가 모두 낮아 분산 검토 후보에 포함됐습니다. {attraction}</p>;
+      return <p key={district.sgg_cd}><strong>{districtName}</strong>{topicParticle(districtName)} 방문객 {visitorRank}위·총 소비 {spendingRank}위입니다. {resourceBased ? `집중 지역 ${sourceNames}에서 직접 인접하지 않는 목적지 중 수집된 부산명소 수가 많아 관광자원 중심 분산 후보로 선정했습니다.` : `집중 지역 ${sourceNames}의 방문·소비를 인근 ${districtName}까지 연결하는 후보입니다. 출발 지역보다 두 지표가 모두 낮은 인접 지역으로, 연계 코스와 상권 연결을 검토합니다.`} {attraction} {transport}</p>;
     });
     const paragraphs = renderCandidateParagraphs(uniqueCandidates);
-    const distantParagraphs = renderCandidateParagraphs(distantCandidates);
-    const sourceText = sources.length ? `이번 기간 집중 지역은 ${sources.map((row) => `${t(row.name)}(방문 ${formatVisitors(row.visitors)}, 소비 ${formatSpending(row.spending)})`).join("; ")}입니다.` : "이번 기간에는 방문과 소비가 모두 상위권인 집중 지역이 없습니다.";
-    const candidateNames = [...uniqueCandidates, ...distantCandidates].map(({ district }) => t(district.name)).join(", ");
-    return <div className="monthly-report__longform"><p>{sourceText}</p>{uniqueCandidates.length || distantCandidates.length ? <>
-      <section className="monthly-report__dispersion-zone"><h3>인근 지역 분산</h3>{uniqueCandidates.length
-        ? <div className="monthly-report__dispersion-evidence-row"><DispersionCandidateBars candidates={uniqueCandidates}/><div className="monthly-report__dispersion-candidate-copy">{paragraphs}</div></div>
-        : <p>이번 기간에는 집중 지역과 인접하면서 방문객과 소비가 모두 낮은 분산 후보가 없습니다.</p>}</section>
-      <section className="monthly-report__dispersion-zone"><h3>먼 지역으로 분산</h3>{distantCandidates.length
-        ? <div className="monthly-report__dispersion-evidence-row"><DispersionCandidateBars candidates={distantCandidates}/><div className="monthly-report__dispersion-candidate-copy">{distantParagraphs}</div></div>
-        : <p>이번 기간에는 집중 지역과 직접 인접하지 않으면서 방문객과 소비가 모두 낮은 먼 지역 후보가 없습니다.</p>}</section>
-      <div className="monthly-report__dispersion-action"><p>{candidateNames}에서 먼저 부산명소의 실제 운영 여부와 운영시간·휴관일·입장 조건을 확인하고, 집중 지역에서 후보 구까지 대중교통으로 이동하는 데 걸리는 시간과 막차·환승 여건을 현장에서 점검합니다. 명소 위치 수만으로는 방문객을 받아들일 준비가 됐는지 알 수 없으므로, 운영이 불규칙하거나 접근이 어려운 곳은 행사 대상에서 제외하거나 개선 조건을 먼저 정합니다.</p><p>현장 여건이 확인된 곳은 주변 음식점·상점과 협의해 다국어 안내물, 당일 사용 쿠폰, 지역 상권 할인 행사나 명소 연계 체험 행사를 소규모로 시범 운영할 수 있습니다. 행사 전후 참여 인원과 쿠폰 사용·상점 참여 실적을 기록하고, 같은 요일·비슷한 시기의 구·군 방문객과 소비 변화를 비교합니다. 행사 참여자 수만 늘고 지역 소비가 따라오지 않으면 구성과 안내 방식을 조정하고, 방문·소비 변화가 함께 확인될 때 확대 여부를 검토합니다.</p></div>
-    </> : <p>집중 지역과 경계를 맞대고 있으면서 방문객과 소비가 모두 더 낮은 지역이 이번 기간에는 확인되지 않아 분산 후보를 선정하지 않았습니다.</p>}</div>;
+    const distantParagraphs = renderCandidateParagraphs(distantCandidates, true);
+    const sourceText = sources.length ? `방문객과 총 소비가 모두 상위 8위 이내인 집중 지역은 ${sources.map((row) => `${t(row.name)}(방문 ${formatVisitors(row.visitors)}, 소비 ${formatSpending(row.spending)})`).join("; ")}입니다.` : "이번 기간에는 방문과 소비가 모두 상위권인 집중 지역이 없습니다.";
+    const candidateNames = [...new Set([...uniqueCandidates, ...distantCandidates].map(({ district }) => t(district.name)))].join(", ");
+    return <div className="monthly-report__longform"><p>{sourceText}</p>{sources.length ? <>
+      <section className="monthly-report__dispersion-zone"><header><h3>집중 지역에서 인근 지역으로 분산</h3><p>관광객과 소비가 많은 지역을 출발점으로, 주변 구·군의 관광지와 상권까지 방문을 연결합니다.</p><p className="monthly-report__dispersion-method-note">명소와 주변 버스·도시철도 접근이 확인된 후보 중 교통 접근 비율과 명소 수를 우선 반영합니다.</p></header>{uniqueCandidates.length
+        ? <div className="monthly-report__dispersion-evidence-row"><DispersionCandidateBars candidates={uniqueCandidates}/><div className="monthly-report__dispersion-candidate-copy">{paragraphs}</div><TransitAccessComparison districts={uniqueCandidates.map(({ district }) => district)}/></div>
+        : <p>인접·방문·소비 조건과 관광명소·주변 교통 접근 근거를 함께 충족하는 후보가 없어 추천을 보류했습니다.</p>}</section>
+      <section className="monthly-report__dispersion-zone"><header><h3>관광자원이 풍부한 원거리로 분산</h3><p>집중 지역과 비인접한 곳 중 부산명소 수 상위 {report.candidates?.distant_resource_rank_limit || 8}위 이내에서 관광자원이 많고 명소 주변 교통 접근이 확인되는 목적지를 우선 검토합니다.</p><p className="monthly-report__dispersion-method-note">부산명소 수는 수집된 위치 자료 기준입니다. 비인접 여부로 후보를 구분했으며, 실제 이동거리와 소요시간은 추가 확인이 필요합니다.</p></header>{distantCandidates.length
+        ? <div className="monthly-report__dispersion-evidence-row"><DispersionCandidateBars candidates={distantCandidates} resourceBased/><div className="monthly-report__dispersion-candidate-copy">{distantParagraphs}</div><TransitAccessComparison districts={distantCandidates.map(({ district }) => district)}/></div>
+        : <p>명소 수 상위 기준과 주변 교통 접근 근거를 함께 충족하는 비인접 목적지가 없어 원거리 추천을 보류했습니다.</p>}</section>
+      <div className="monthly-report__dispersion-action"><h3>분산 추진 전 확인할 사항</h3><p>{candidateNames}에서 먼저 부산명소의 실제 운영 여부와 운영시간·휴관일·입장 조건을 확인하고, 집중 지역에서 후보 구까지 대중교통으로 이동하는 데 걸리는 시간과 막차·환승 여건을 현장에서 점검합니다. 명소 위치 수만으로는 방문객을 받아들일 준비가 됐는지 알 수 없으므로, 운영이 불규칙하거나 접근이 어려운 곳은 행사 대상에서 제외하거나 개선 조건을 먼저 정합니다.</p><p>현장 여건이 확인된 곳은 주변 음식점·상점과 협의해 다국어 안내물, 당일 사용 쿠폰, 지역 상권 할인 행사나 명소 연계 체험 행사를 소규모로 시범 운영할 수 있습니다. 행사 전후 참여 인원과 쿠폰 사용·상점 참여 실적을 기록하고, 같은 요일·비슷한 시기의 구·군 방문객과 소비 변화를 비교합니다. 행사 참여자 수만 늘고 지역 소비가 따라오지 않으면 구성과 안내 방식을 조정하고, 방문·소비 변화가 함께 확인될 때 확대 여부를 검토합니다.</p></div>
+    </> : <p>이번 기간에는 방문객과 소비가 모두 상위권인 출발 집중 지역이 없어 분산 경로를 선정하지 않았습니다.</p>}</div>;
   }
 
   const visitors = districts.filter((row) => row.visitors != null).sort((a, b) => b.visitors - a.visitors);
@@ -524,8 +529,8 @@ export default function MonthlyPolicyReport() {
       </div>
     </form>
     <aside className="monthly-report__export-panel" aria-label={t("리포트 작업")}>
-      <button className="monthly-report__generate-button" type="submit" form="monthly-report-filters" disabled={loadingOptions || busy || !year || (periodType === "annual" && !completeYears.length) || (periodType === "monthly" && !endMonth)}>{busy ? <span>{t("분석 리포트 작성 중…")}</span> : <><span>리포트</span><span>생성</span></>}</button>
-      {report && <div className="monthly-report__exports"><button className="monthly-report__docx" type="button" onClick={downloadDocx} disabled={downloading}>{downloading ? t("DOCX 저장 중…") : t("DOCX 저장")}</button><button className="monthly-report__print" type="button" onClick={() => window.print()}>{t("인쇄 / PDF 저장")}</button></div>}
+      <button className="monthly-report__generate-button" type="submit" form="monthly-report-filters" aria-busy={busy} disabled={loadingOptions || busy || !year || (periodType === "annual" && !completeYears.length) || (periodType === "monthly" && !endMonth)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 12h6M9 16h6"/></svg>{busy ? <span className="monthly-report__generating-label"><span>{t("분석 리포트")}</span><span>{t("작성 중…")}</span></span> : <span>{t("리포트 생성")}</span>}</button>
+      {report && <div className="monthly-report__exports"><button className="monthly-report__docx" type="button" onClick={downloadDocx} disabled={downloading}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5M14 3v5h5l-5-5Z"/><path d="M12 10v7m-3-3 3 3 3-3"/></svg>{downloading ? t("DOCX 저장 중…") : t("DOCX 저장")}</button><button className="monthly-report__print" type="button" onClick={() => window.print()}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 8V3h10v5M7 17H4a1 1 0 0 1-1-1v-5a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v5a1 1 0 0 1-1 1h-3M7 14h10v7H7zM17 11h1"/></svg>{t("인쇄 / PDF 저장")}</button></div>}
     </aside>
     </div>
     {error && <div className="monthly-report__error" role="alert">{t(error)}</div>}

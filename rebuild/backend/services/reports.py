@@ -8,6 +8,7 @@ from pathlib import Path
 
 from repositories import countries, industries, sigungu, stays, visit_patterns
 from services.chatbot import request_response
+from services.dispersion_candidates import nearby_destination, resource_destinations
 from services.country_clusters import get_country_clusters as get_country_cluster_analysis
 
 
@@ -20,6 +21,7 @@ BOUNDARY_FILE = Path(__file__).resolve().parents[2] / "frontend" / "src" / "data
 INFRASTRUCTURE_VISITOR_MAX_RANK = 8
 INFRASTRUCTURE_LOW_SPENDING_RANK = 5
 HIGH_CONCENTRATION_RANK = 8
+DISTANT_RESOURCE_RANK = 8
 
 
 def _shift_month(value, offset):
@@ -414,11 +416,15 @@ def _purpose_candidates(purpose, districts, adjacency):
                 "visitor_difference": source["visitors"] - neighbor["visitors"],
                 "spending_difference": source["spending"] - neighbor["spending"],
             })
-        if neighbor_candidates:
-            neighbor_candidates.sort(key=lambda item: (-(item["visitor_rank"] + item["spending_rank"]), -item["visitor_rank"], -item["spending_rank"], item["district"]["name"]))
-            candidates.append(neighbor_candidates[0])
+        selected = nearby_destination(neighbor_candidates)
+        if selected is not None:
+            candidates.append(selected)
     candidates.sort(key=lambda item: item["source"]["name"])
-    return {"type": purpose, "candidates": candidates, "high_concentration_districts": [by_code[code] for code in concentrated], "rank_rule": f"방문·소비 각각 상위 {HIGH_CONCENTRATION_RANK}위 이내 집중 지역별로, 두 지표가 모두 낮은 인접 구·군 중 방문·소비 순위 합산값이 가장 높은 한 곳"}
+    sources = sorted((by_code[code] for code in concentrated), key=lambda row: row["name"])
+    return {"type": purpose, "candidates": candidates, "high_concentration_districts": sources,
+            "distant_candidates": resource_destinations(districts, sources, adjacency, DISTANT_RESOURCE_RANK),
+            "distant_resource_rank_limit": DISTANT_RESOURCE_RANK,
+            "rank_rule": f"방문·소비 각각 상위 {HIGH_CONCENTRATION_RANK}위 이내 집중 지역에서 두 경로로 분산을 검토합니다. 두 경로 모두 부산명소가 있고, 명소 주변 버스정류장 500m 또는 도시철도역 1km 이내 접근이 최소 한 곳 이상 확인되는 지역만 선정합니다. 인근은 두 지표가 모두 낮은 인접 구·군 중 확인된 교통수단별 명소 접근 비율의 최댓값, 명소 수, 방문·소비 순위 합산값 순으로 우선합니다. 원거리는 집중 지역이 아니고 출발 지역과 비인접한 구·군 중 부산명소 수 상위 {DISTANT_RESOURCE_RANK}위 이내에서 명소 수가 가장 많은 한 곳입니다. 명소 수가 같으면 교통 접근 비율이 높은 순, 방문객과 소비액이 적은 순으로 선정합니다. 교통 접근은 직선거리 기준으로, 출발지에서의 실제 소요시간·환승·배차는 반영하지 않습니다. 비인접은 원거리 검토를 위한 대리 기준이며 실제 이동거리를 뜻하지 않습니다. 명소 수는 수집된 위치 자료 기준이며 자원 품질이나 수용 능력을 증명하지 않습니다."}
 
 
 def _attach_industry_comparisons(candidates, sales_rows, districts, start_month, end_month):
@@ -483,7 +489,7 @@ def _analysis_prompt(purpose, month, previous, year_ago, candidates, districts, 
     purpose_instructions = {
         "basic": "정기 해석은 방문객보다 소비 변화와 업종별 증감 해석에 초점을 두세요. 방문객과 총 소비 방향이 엇갈린 구·군에서는 전년 동기(월간이면 전년 동월) 총 소비 변화와 업종별 감소액 상위 업종을 연결해, 그래프에서 감소가 어느 업종에 집중되는지 설명하세요. 업종별 감소액은 원인을 증명하지 않으므로 영업일·행사·결제 구성 등 확인할 가설로만 제시하세요. 교통 접근 수치는 분석의 중심으로 삼지 말고 소비 해석에 직접 관련될 때만 보조 근거로 짧게 언급하세요. 전체 합계만 나열하지 말고 구체적인 구·군과 업종, 금액·변화율로 설명하세요. 특정 구·군을 인프라 확충 또는 관광객 분산 정책 후보로 선정하거나 권고하지 마세요. ",
         "infrastructure": "관광 인프라 확충 검토에서는 후보가 방문객 상위권인데 구·군 총 소비는 하위권인 순위 불일치가 왜 추가 검토 신호인지 후보별 실제 방문·소비 순위, 순위 격차, 전년 동기(월간이면 전월 및 전년 동월) 증감량과 변화율로 설명하세요. 업종별로는 후보 구·군 총 소비 중 각 업종의 비중을 나머지 구·군 비중의 중앙값과 비교한 결과를 활용해, 상대 비중이 낮은 업종과 차이를 구체적으로 설명하세요. 이는 소비 구성 차이이지 시설 부족이나 업종 수요가 낮다는 증거가 아닙니다. 후보별 방문객 상위 국적과 비중, 해당 국적의 소비 군집 업종, 부산명소 수와 순위도 연결하세요. 국적 소비 군집은 2024~2025년 간편결제 자료 기준이며 방문 기간과 다를 수 있습니다. 업종 분류만으로 카지노 등 개별 시설 수요를 단정하지 말고, 국적별 업종 소비와 기존 시설 공급·이용률·접근성을 추가 조사할 검토 근거로 삼으세요. 이 순위 신호만으로 시설 부족이나 사업 타당성을 확정하지 마세요. 후보가 없으면 기준에 맞는 지역이 없다는 사실과 기준의 의미를 설명하고 억지로 후보를 추천하지 마세요. ",
-        "dispersion": "관광객 분산 검토에서는 고집중 지역과 실제 경계를 맞댄 비교 지역을 구분하고, 인접 후보의 방문·소비 규모와 부산명소 수·순위를 함께 설명하세요. 후보 구에 관광지가 상대적으로 많으면 관광지 간 연계 코스, 안내·홍보, 대중교통 연결 등 해당 지역으로 방문을 유도할 방안을 검토 제안으로 작성하세요. 자료가 뒷받침하지 않는 효과나 이동 의사를 단정하지 마세요. ",
+        "dispersion": "관광객 분산 검토는 집중 지역에서 인근으로 방문·소비를 연결하는 방식과, 관광자원이 풍부한 원거리로 방문을 유도하는 방식을 구분하세요. 인근은 candidates, 원거리는 distant_candidates의 출발 지역과 목적지만 사용하세요. 원거리는 방문·소비 하위 순위가 아닌 부산명소 수를 우선한 후보입니다. 출발 지역 → 목적지 흐름과 명소 수·순위를 설명하세요. 후보별 transit_access의 명소 수, 버스정류장 500m 이내·도시철도역 1km 이내 명소 개수와 비율을 구체적으로 인용하세요. 직선거리 기반 목적지 주변 접근성이며, 출발지에서 실제 이동시간·환승·배차·운영 여부는 검증하지 않았다고 구분하세요. 교통이나 관광 여건이 좋다고 단정하지 마세요. 비인접은 실제 이동거리와 다르며, 수집된 명소 수만으로 자원 품질이나 수용력을 단정하지 마세요. 후보 구에 관광지가 상대적으로 많으면 관광지 간 연계 코스, 안내·홍보, 대중교통 연결 등 해당 지역으로 방문을 유도할 방안을 검토 제안으로 작성하세요. 자료가 뒷받침하지 않는 효과나 이동 의사를 단정하지 마세요. ",
     }
     instructions = (
         f"당신은 부산 관광정책 검토용 {'연간' if period_type == 'annual' else '월간'} 분석 리포트를 작성합니다. 제공된 JSON 수치만 근거로 한국어 JSON을 작성하세요. "
@@ -607,7 +613,7 @@ def generate_monthly_report(payload):
         comparison_spending = _district_sales_range(sales_rows, comparison_start, comparison_end) if comparison_start else None
         year_visitors, year_spending = comparison_visitors, comparison_spending
     attraction_counts = _tourist_attraction_counts() if purpose in ("infrastructure", "dispersion") else None
-    transit_access = _tourist_transit_access() if purpose in ("basic", "infrastructure") else None
+    transit_access = _tourist_transit_access()
     attraction_ranks = _rank(attraction_counts) if attraction_counts is not None else {}
     if purpose == "basic" and period_type == "monthly":
         industry_comparison_start = industry_comparison_end = year_ago if year_ago in sales_months else None
