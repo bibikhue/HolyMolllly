@@ -134,7 +134,6 @@ function TransitAccessComparison({ districts }) {
         })}
       </article>;
     })}</div>
-    <p>명소와 정류장·역 사이의 직선거리 기준입니다. 출발 지역부터의 실제 소요시간·환승·배차와 명소 운영 여부는 확인하지 않은 검토 후보입니다.</p>
   </section>;
 }
 
@@ -383,15 +382,14 @@ function DetailedReportText({ report }) {
     const paragraphs = renderCandidateParagraphs(uniqueCandidates);
     const distantParagraphs = renderCandidateParagraphs(distantCandidates, true);
     const sourceText = sources.length ? `방문객과 총 소비가 모두 상위 8위 이내인 집중 지역은 ${sources.map((row) => `${t(row.name)}(방문 ${formatVisitors(row.visitors)}, 소비 ${formatSpending(row.spending)})`).join("; ")}입니다.` : "이번 기간에는 방문과 소비가 모두 상위권인 집중 지역이 없습니다.";
-    const candidateNames = [...new Set([...uniqueCandidates, ...distantCandidates].map(({ district }) => t(district.name)))].join(", ");
     return <div className="monthly-report__longform"><p>{sourceText}</p>{sources.length ? <>
       <section className="monthly-report__dispersion-zone"><header><h3>집중 지역에서 인근 지역으로 분산</h3><p>관광객과 소비가 많은 지역을 출발점으로, 주변 구·군의 관광지와 상권까지 방문을 연결합니다.</p><p className="monthly-report__dispersion-method-note">명소와 주변 버스·도시철도 접근이 확인된 후보 중 교통 접근 비율과 명소 수를 우선 반영합니다.</p></header>{uniqueCandidates.length
         ? <div className="monthly-report__dispersion-evidence-row"><DispersionCandidateBars candidates={uniqueCandidates}/><div className="monthly-report__dispersion-candidate-copy">{paragraphs}</div><TransitAccessComparison districts={uniqueCandidates.map(({ district }) => district)}/></div>
         : <p>인접·방문·소비 조건과 관광명소·주변 교통 접근 근거를 함께 충족하는 후보가 없어 추천을 보류했습니다.</p>}</section>
-      <section className="monthly-report__dispersion-zone"><header><h3>관광자원이 풍부한 원거리로 분산</h3><p>집중 지역과 비인접한 곳 중 부산명소 수 상위 {report.candidates?.distant_resource_rank_limit || 8}위 이내에서 관광자원이 많고 명소 주변 교통 접근이 확인되는 목적지를 우선 검토합니다.</p><p className="monthly-report__dispersion-method-note">부산명소 수는 수집된 위치 자료 기준입니다. 비인접 여부로 후보를 구분했으며, 실제 이동거리와 소요시간은 추가 확인이 필요합니다.</p></header>{distantCandidates.length
+      <section className="monthly-report__dispersion-zone"><header><h3>관광자원이 풍부한 원거리로 분산</h3><p>집중 지역과 비인접한 곳 중 부산명소 수 상위 {report.candidates?.distant_resource_rank_limit || 8}위 이내에서 관광자원이 많고 명소 주변 교통 접근이 확인되는 목적지를 우선 검토합니다.</p></header>{distantCandidates.length
         ? <div className="monthly-report__dispersion-evidence-row"><DispersionCandidateBars candidates={distantCandidates} resourceBased/><div className="monthly-report__dispersion-candidate-copy">{distantParagraphs}</div><TransitAccessComparison districts={distantCandidates.map(({ district }) => district)}/></div>
         : <p>명소 수 상위 기준과 주변 교통 접근 근거를 함께 충족하는 비인접 목적지가 없어 원거리 추천을 보류했습니다.</p>}</section>
-      <div className="monthly-report__dispersion-action"><h3>분산 추진 전 확인할 사항</h3><p>{candidateNames}에서 먼저 부산명소의 실제 운영 여부와 운영시간·휴관일·입장 조건을 확인하고, 집중 지역에서 후보 구까지 대중교통으로 이동하는 데 걸리는 시간과 막차·환승 여건을 현장에서 점검합니다. 명소 위치 수만으로는 방문객을 받아들일 준비가 됐는지 알 수 없으므로, 운영이 불규칙하거나 접근이 어려운 곳은 행사 대상에서 제외하거나 개선 조건을 먼저 정합니다.</p><p>현장 여건이 확인된 곳은 주변 음식점·상점과 협의해 다국어 안내물, 당일 사용 쿠폰, 지역 상권 할인 행사나 명소 연계 체험 행사를 소규모로 시범 운영할 수 있습니다. 행사 전후 참여 인원과 쿠폰 사용·상점 참여 실적을 기록하고, 같은 요일·비슷한 시기의 구·군 방문객과 소비 변화를 비교합니다. 행사 참여자 수만 늘고 지역 소비가 따라오지 않으면 구성과 안내 방식을 조정하고, 방문·소비 변화가 함께 확인될 때 확대 여부를 검토합니다.</p></div>
+
     </> : <p>이번 기간에는 방문객과 소비가 모두 상위권인 출발 집중 지역이 없어 분산 경로를 선정하지 않았습니다.</p>}</div>;
   }
 

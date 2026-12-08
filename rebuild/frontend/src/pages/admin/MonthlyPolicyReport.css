@@ -229,10 +229,8 @@
 .monthly-report__dispersion-zone { display: grid; gap: 24px; padding-top: 24px; border-top: 1px solid #e1e9ef; }
 .monthly-report__dispersion-zone > header { display: grid; gap: 6px; text-align: center; }
 .monthly-report__dispersion-zone > header h3, .monthly-report__dispersion-zone > header p { text-align: center; }
-.monthly-report__dispersion-zone h3, .monthly-report__dispersion-action > h3 { margin: 0; color: var(--text-strong); font-size: 18px; font-weight: 700; line-height: 1.5; text-align: left; }
+.monthly-report__dispersion-zone h3 { margin: 0; color: var(--text-strong); font-size: 18px; font-weight: 700; line-height: 1.5; text-align: left; }
 .monthly-report__dispersion-zone > header p, .monthly-report__dispersion-zone > p { margin: 0; color: var(--text-primary); font-size: 13px; line-height: 1.7; text-indent: 0; }
-.monthly-report__dispersion-action { display: grid; gap: 16px; padding-top: 24px; border-top: 1px solid #e1e9ef; }
-.monthly-report__dispersion-action > p { margin: 0; color: #344f62; font-size: 14px; line-height: 1.95; text-align: left; text-indent: 0; }
 @media (max-width: 760px) {
   .monthly-report { padding-top: 22px; }
   .monthly-report__anomaly-chart, .monthly-report__industry-declines, .monthly-report__transit-access { padding-inline: 8px; }
