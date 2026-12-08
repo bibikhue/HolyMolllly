@@ -5,7 +5,7 @@ import { createMonthlyReport, downloadMonthlyReportDocx, getMonthlyReportOptions
 import "./MonthlyPolicyReport.css";
 
 const purposes = [
-  ["basic", "기본 정기 해석"],
+  ["basic", "정기 해석"],
   ["infrastructure", "관광 인프라 확충 검토"],
   ["dispersion", "관광객 분산 검토"],
 ];
@@ -22,14 +22,6 @@ function monthsBetween(start, end) {
   return months.reverse();
 }
 
-function getYearMonths(months, years, year) {
-  const current = months.filter((value) => value.startsWith(`${year}-`)).sort();
-  const previousYear = String(Number(year) - 1);
-  if (!years.includes(previousYear)) return current;
-  const matched = current.filter((value) => months.includes(`${previousYear}-${value.slice(5, 7)}`));
-  return matched.length ? matched : current;
-}
-
 function formatMonth(value, language) {
   if (!value) return "-";
   const [year, month] = value.split("-").map(Number);
@@ -39,138 +31,421 @@ function formatMonth(value, language) {
 function formatNumber(value) { return value == null ? "자료 없음" : Math.round(value).toLocaleString("ko-KR"); }
 function formatVisitors(value) { return value == null ? "자료 없음" : `${formatNumber(value)}명`; }
 function formatSpending(value) { return value == null ? "자료 없음" : `${(value / 100000).toLocaleString("ko-KR", { maximumFractionDigits: 1 })}억원`; }
-function Change({ value, formatter }) {
-  if (value?.amount == null) return <span className="monthly-report__muted">비교 자료 없음</span>;
-  const sign = value.amount > 0 ? "+" : value.amount < 0 ? "−" : "";
-  const rate = value.percent == null ? "변화율 산출 불가" : `${value.percent > 0 ? "+" : ""}${value.percent.toFixed(1)}%`;
-  return <span className={`monthly-report__change monthly-report__change--${value.amount > 0 ? "up" : value.amount < 0 ? "down" : "flat"}`}><strong>{sign}{formatter(Math.abs(value.amount))}</strong><small>{rate}</small></span>;
+function signedChange(value) { return `${value > 0 ? "+" : ""}${Number(value).toFixed(1)}%`; }
+function topicParticle(value) {
+  const code = value?.charCodeAt(value.length - 1) || 0;
+  return code >= 0xac00 && code <= 0xd7a3 && (code - 0xac00) % 28 === 0 ? "는" : "은";
 }
 
-function BasicOverview({ districts }) {
-  const { t } = useTranslation();
-  const visitorRows = districts.filter((district) => district.visitors != null);
-  const spendingRows = districts.filter((district) => district.spending != null);
-  const totalVisitors = visitorRows.length ? visitorRows.reduce((total, district) => total + district.visitors, 0) : null;
-  const totalSpending = spendingRows.length ? spendingRows.reduce((total, district) => total + district.spending, 0) : null;
-  const leadingVisitor = [...visitorRows].sort((a, b) => b.visitors - a.visitors)[0];
-  const leadingSpending = [...spendingRows].sort((a, b) => b.spending - a.spending)[0];
-  return <section className="monthly-report__section monthly-report__overview">
-    <div className="monthly-report__section-heading"><div><p className="monthly-report__eyebrow">{t("전체 흐름")}</p><h2>{t("방문·소비 한눈에 보기")}</h2></div></div>
-    <div className="monthly-report__overview-grid">
-      <article><span>{t("전체 방문객")}</span><strong>{formatVisitors(totalVisitors)}</strong></article>
-      <article><span>{t("전체 소비")}</span><strong>{formatSpending(totalSpending)}</strong></article>
-      <article><span>{t("방문객 최다 구·군")}</span><strong>{leadingVisitor ? t(leadingVisitor.name) : t("자료 없음")}</strong><small>{leadingVisitor ? formatVisitors(leadingVisitor.visitors) : ""}</small></article>
-      <article><span>{t("소비액 최다 구·군")}</span><strong>{leadingSpending ? t(leadingSpending.name) : t("자료 없음")}</strong><small>{leadingSpending ? formatSpending(leadingSpending.spending) : ""}</small></article>
-    </div>
+function PlainTextReport({ report }) {
+  return <section className="monthly-report__text-report">
+    <header><h2>{report.purpose_label}</h2><p>{report.period_label}</p></header>
+    <DetailedReportText report={report}/>
   </section>;
 }
 
-function ChangeBars({ districts, field, title }) {
+function ConcentrationDonuts({ visitorShare, spendingShare, visitorRows, spendingRows }) {
   const { t } = useTranslation();
-  const formatAmount = field.includes("visitor") ? formatVisitors : formatSpending;
-  const rows = districts
-    .filter((district) => Number.isFinite(district[field]?.percent))
-    .sort((a, b) => Math.abs(b[field].percent) - Math.abs(a[field].percent))
-    .slice(0, 8);
-  const max = Math.max(1, ...rows.map((district) => Math.abs(district[field].percent)));
-  return <article className="monthly-report__change-chart"><h3>{title}</h3>{rows.length ? <div className="monthly-report__change-bars">{rows.map((district) => {
-    const value = district[field].percent;
-    const width = `${Math.max(2, Math.abs(value) / max * 48)}%`;
-    const amount = district[field].amount;
-    const sign = amount > 0 ? "+" : amount < 0 ? "−" : "";
-    return <div className="monthly-report__change-bar-row" key={district.sgg_cd}><span>{t(district.name)}</span><div className="monthly-report__change-bar-track"><i className={value >= 0 ? "is-positive" : "is-negative"} style={{ left: value < 0 ? `calc(50% - ${width})` : "50%", width }}/></div><div className={`monthly-report__change-bar-value ${value >= 0 ? "is-positive" : "is-negative"}`}><strong>{`${value > 0 ? "+" : ""}${value.toFixed(1)}%`}</strong><small>{`${sign}${formatAmount(Math.abs(amount))}`}</small></div></div>;
-  })}</div> : <div className="monthly-report__chart-empty">{t("비교 자료 없음")}</div>}</article>;
+  const donuts = [
+    { title: "방문객 상위 3개 구·군", share: visitorShare, rows: visitorRows, color: "#34758c" },
+    { title: "소비 상위 3개 구·군", share: spendingShare, rows: spendingRows, color: "#398778" },
+  ];
+  return <div className="monthly-report__concentration-donuts">
+    {donuts.map(({ title, share, rows, color }) => <div className="monthly-report__donut-item" key={title}>
+      <div className="monthly-report__donut" style={{ "--donut-color": color, "--donut-share": `${share ?? 0}%` }}>
+        <span>{share == null ? "자료 없음" : `${share.toFixed(1)}%`}</span>
+      </div>
+      <strong>{title}</strong>
+      <ol>{rows.map((row, index) => <li key={row.sgg_cd}><span>{index + 1}. {t(row.name)}</span><b>{row.share == null ? "자료 없음" : `${row.share.toFixed(1)}%`}</b></li>)}</ol>
+    </div>)}
+  </div>;
 }
 
-function DistrictChangeCharts({ districts, periodType }) {
+function ChangeComparisonCharts({ districts, baseline }) {
   const { t } = useTranslation();
-  const baseline = periodType === "annual" ? t("전년 동기") : t("전월");
-  return <section className="monthly-report__section monthly-report__changes"><div className="monthly-report__section-heading"><div><h2>{t("구·군별 변화율")}</h2></div></div><div className="monthly-report__change-chart-grid">
-    <ChangeBars districts={districts} field="visitor_change" title={<>{t("방문객")} · {baseline}</>} />
-    {periodType !== "annual" && <ChangeBars districts={districts} field="visitor_year_change" title={<>{t("방문객")} · {t("전년 동월")}</>} />}
-    <ChangeBars districts={districts} field="spending_change" title={<>{t("총 소비")} · {baseline}</>} />
-    {periodType !== "annual" && <ChangeBars districts={districts} field="spending_year_change" title={<>{t("총 소비")} · {t("전년 동월")}</>} />}
-  </div></section>;
+  const metrics = [
+    { key: "visitor_change", title: "방문객", formatter: formatVisitors },
+    { key: "spending_change", title: "총 소비", formatter: formatSpending },
+  ];
+  return <div className="monthly-report__change-charts" aria-label={`${baseline} 구·군별 변화`}>
+    {metrics.map(({ key, title, formatter }) => {
+      const rows = districts.filter((row) => Number.isFinite(row[key]?.percent)).sort((a, b) => b[key].percent - a[key].percent);
+      const max = Math.max(1, ...rows.map((row) => Math.abs(row[key].percent)));
+      return <section className="monthly-report__change-chart" key={key}>
+        <h4>{title} · {baseline}</h4>
+        {rows.length ? <div className="monthly-report__change-chart-rows">{rows.map((row) => {
+          const change = row[key];
+          const width = Math.abs(change.percent) / max * 46;
+          return <div className="monthly-report__change-chart-row" key={row.sgg_cd}>
+            <strong>{t(row.name)}</strong>
+            <div className="monthly-report__change-chart-track"><i className={change.percent >= 0 ? "is-positive" : "is-negative"} style={{ left: change.percent < 0 ? `calc(50% - ${width}%)` : "50%", width: `${width}%` }}/></div>
+            <span className={change.percent > 0 ? "is-positive" : change.percent < 0 ? "is-negative" : ""}>{signedChange(change.percent)}<small>{change.amount == null ? "자료 없음" : `${change.amount > 0 ? "+" : change.amount < 0 ? "−" : ""}${formatter(Math.abs(change.amount))}`}</small></span>
+          </div>;
+        })}</div> : <p>비교 자료 없음</p>}
+      </section>;
+    })}
+  </div>;
 }
 
-function TrendTable({ districts, periodType, periodLabel, month }) {
-  const { t, i18n } = useTranslation();
-  const annual = periodType === "annual";
-  return <section className="monthly-report__section">
-    <div className="monthly-report__section-heading"><div><p className="monthly-report__eyebrow">{t("기간별 흐름")}</p><h2>{t("구·군별 방문·소비 변화")}</h2></div></div>
-    <div className="monthly-report__table-scroll" tabIndex={0} role="region" aria-label={t("구·군별 변화 표")}>
-      <table className="monthly-report__trend-table"><thead><tr>
-        <th scope="col">{t("구·군")}</th><th scope="col">{t("방문객", { defaultValue: "방문객" })}<small>{annual ? periodLabel : formatMonth(month, i18n.resolvedLanguage)}</small></th>{annual ? <th scope="col">{t("전년 동기 대비 방문")}</th> : <><th scope="col">{t("전월 대비 방문")}</th><th scope="col">{t("전년 동월 대비 방문")}</th></>}<th scope="col">{t("구·군 총 소비")}<small>{annual ? periodLabel : formatMonth(month, i18n.resolvedLanguage)}</small></th>{annual ? <th scope="col">{t("전년 동기 대비 소비")}</th> : <><th scope="col">{t("전월 대비 소비")}</th><th scope="col">{t("전년 동월 대비 소비")}</th></>}
-      </tr></thead><tbody>{districts.map((district) => <tr key={district.sgg_cd}>
-        <th scope="row">{t(district.name)}</th><td>{formatVisitors(district.visitors)}</td>{annual ? <td><Change value={district.visitor_change} formatter={formatVisitors} /></td> : <><td><Change value={district.visitor_change} formatter={formatVisitors} /></td><td><Change value={district.visitor_year_change} formatter={formatVisitors} /></td></>}<td>{formatSpending(district.spending)}</td>{annual ? <td><Change value={district.spending_change} formatter={formatSpending} /></td> : <><td><Change value={district.spending_change} formatter={formatSpending} /></td><td><Change value={district.spending_year_change} formatter={formatSpending} /></td></>}
-      </tr>)}</tbody></table>
-    </div>
-  </section>;
+function DivergentChangeBars({ districts }) {
+  const { t } = useTranslation();
+  if (!districts.length) return null;
+  const max = Math.max(1, ...districts.flatMap((row) => [Math.abs(row.visitor_change.percent), Math.abs(row.spending_change.percent)]));
+  return <div className="monthly-report__anomaly-chart">
+    <div className="monthly-report__anomaly-legend"><span className="is-visitors">방문객</span><span className="is-spending">총 소비</span></div>
+    <div className="monthly-report__anomaly-groups">{districts.map((row) => {
+      const visitor = row.visitor_change.percent;
+      const spending = row.spending_change.percent;
+      const visitorHeight = Math.abs(visitor) / max * 44;
+      const spendingHeight = Math.abs(spending) / max * 44;
+      return <article className="monthly-report__anomaly-group" key={row.sgg_cd}>
+        <strong>{t(row.name)}</strong>
+        <div className="monthly-report__anomaly-plot" aria-label={`${t(row.name)} 방문객 ${signedChange(visitor)}, 총 소비 ${signedChange(spending)}`}>
+          <i className={`is-visitors ${visitor >= 0 ? "is-positive" : "is-negative"}`} style={{ height: `${visitorHeight}%`, top: visitor >= 0 ? `${50 - visitorHeight}%` : "50%" }}/>
+          <i className={`is-spending ${spending >= 0 ? "is-positive" : "is-negative"}`} style={{ height: `${spendingHeight}%`, top: spending >= 0 ? `${50 - spendingHeight}%` : "50%" }}/>
+        </div>
+        <div className="monthly-report__anomaly-values"><span className={visitor >= 0 ? "is-positive" : "is-negative"}>{signedChange(visitor)}</span><span className={spending >= 0 ? "is-positive" : "is-negative"}>{signedChange(spending)}</span></div>
+      </article>;
+    })}</div>
+  </div>;
 }
 
-function InfrastructureVisual({ districts, candidates }) {
+function TransitAccessComparison({ districts }) {
   const { t } = useTranslation();
-  const points = districts.filter((item) => item.visitors != null && item.spending != null);
-  if (!points.length) return <div className="monthly-report__empty">{t("산점도에 표시할 방문·소비 자료가 없습니다.")}</div>;
-  const visitors = points.map((item) => item.visitors);
-  const spending = points.map((item) => item.spending);
-  const minX = Math.min(...visitors), maxX = Math.max(...visitors), minY = Math.min(...spending), maxY = Math.max(...spending);
-  const x = (value) => 48 + ((value - minX) / (maxX - minX || 1)) * 600;
-  const y = (value) => 235 - ((value - minY) / (maxY - minY || 1)) * 190;
-  const highlighted = new Set(candidates.candidates.map((item) => item.district.sgg_cd));
-  const medianX = [...visitors].sort((a, b) => a - b)[Math.floor(visitors.length / 2)];
-  const medianY = [...spending].sort((a, b) => a - b)[Math.floor(spending.length / 2)];
-  return <section className="monthly-report__visual" aria-label={t("방문 규모와 구·군 총 소비 비교 산점도")}>
-    <h3 className="monthly-report__visual-title">{t("방문 규모와 구·군 총 소비")}</h3>
-    <svg className="monthly-report__scatter" viewBox="0 0 680 280" role="img" aria-label={t("방문객과 구·군 총 소비 산점도")}>
-      <line x1="48" y1="235" x2="648" y2="235"/><line x1="48" y1="45" x2="48" y2="235"/>
-      <line className="monthly-report__median" x1={x(medianX)} y1="45" x2={x(medianX)} y2="235"/><line className="monthly-report__median" x1="48" y1={y(medianY)} x2="648" y2={y(medianY)}/>
-      {points.map((item) => <g key={item.sgg_cd}><circle className={highlighted.has(item.sgg_cd) ? "is-candidate" : ""} cx={x(item.visitors)} cy={y(item.spending)} r={highlighted.has(item.sgg_cd) ? 7 : 4}/>{highlighted.has(item.sgg_cd) && <text x={x(item.visitors) + 9} y={y(item.spending) - 7}>{t(item.name)}</text>}</g>)}
-      <text x="48" y="265">{t("방문객 적음")}</text><text x="573" y="265">{t("방문객 많음")}</text><text transform="translate(15 205) rotate(-90)">{t("총 소비 낮음")}</text><text transform="translate(15 112) rotate(-90)">{t("총 소비 높음")}</text>
-    </svg>
-  </section>;
-}
-
-function DispersionVisual({ candidates }) {
-  const { t } = useTranslation();
-  const rows = candidates.candidates || [];
+  const rows = districts.filter((district) => district.transit_access?.attraction_count > 0);
   if (!rows.length) return null;
-  const maxVisitors = Math.max(...rows.flatMap((item) => [item.source.visitors || 0, item.district.visitors || 0]), 1);
-  const maxSpending = Math.max(...rows.flatMap((item) => [item.source.spending || 0, item.district.spending || 0]), 1);
-  return <section className="monthly-report__visual monthly-report__dispersion-visual"><h3 className="monthly-report__visual-title">{t("분산 검토 이유")}</h3>
-    {rows.map((item) => <article className="monthly-report__neighbor-compare" key={`${item.source.sgg_cd}-${item.district.sgg_cd}`}><h3>{t(item.source.name)} <span>→</span> {t(item.district.name)}</h3><div className="monthly-report__compare-metric"><span>{t("방문객")}</span><div><i style={{ width: `${(item.source.visitors / maxVisitors) * 100}%` }}/><b>{t(item.source.name)} · {formatVisitors(item.source.visitors)}</b></div><div className="is-neighbor"><i style={{ width: `${(item.district.visitors / maxVisitors) * 100}%` }}/><b>{t(item.district.name)} · {formatVisitors(item.district.visitors)}</b></div></div><div className="monthly-report__compare-metric"><span>{t("총 소비")}</span><div><i style={{ width: `${(item.source.spending / maxSpending) * 100}%` }}/><b>{t(item.source.name)} · {formatSpending(item.source.spending)}</b></div><div className="is-neighbor"><i style={{ width: `${(item.district.spending / maxSpending) * 100}%` }}/><b>{t(item.district.name)} · {formatSpending(item.district.spending)}</b></div></div></article>)}
+  const metrics = [
+    { key: "bus_stop_share", countKey: "bus_stop_within_500m", title: "버스 정류장 500m 이내" },
+    { key: "subway_station_share", countKey: "subway_station_within_1km", title: "도시철도역 1km 이내" },
+  ];
+  return <section className="monthly-report__transit-access">
+    <h4>부산명소 주변 대중교통 접근</h4>
+    <div className="monthly-report__transit-access-grid">{rows.map((district) => {
+      const access = district.transit_access;
+      return <article className="monthly-report__transit-access-card" key={district.sgg_cd}>
+        <strong>{t(district.name)} <span>부산명소 {formatNumber(access.attraction_count)}곳</span></strong>
+        {metrics.map(({ key, countKey, title }) => {
+          const share = access[key];
+          const count = access[countKey];
+          return <div className="monthly-report__transit-access-metric" key={key}>
+            <div><span>{title}</span><b>{share == null ? "자료 없음" : `${count}/${access.attraction_count}곳 · ${share.toFixed(1)}%`}</b></div>
+            <div className="monthly-report__transit-access-track"><i className={key === "bus_stop_share" ? "is-bus" : "is-subway"} style={{ width: `${Math.max(0, Math.min(100, share || 0))}%` }}/></div>
+          </div>;
+        })}
+      </article>;
+    })}</div>
   </section>;
 }
 
-function InfrastructureCandidates({ candidates, districts }) {
+function IndustryDeclineChart({ districts, periodType }) {
   const { t } = useTranslation();
-  return <section className="monthly-report__section">
-    <div className="monthly-report__section-heading"><div><p className="monthly-report__eyebrow">{t("분석 결과")}</p><h2>{t("확충 우선 검토 후보")}</h2></div></div>
-    <InfrastructureVisual districts={districts} candidates={candidates} />
-    {candidates.candidates.length ? <div className="monthly-report__candidate-list">{candidates.candidates.map(({ district, visitor_rank, spending_rank }) => <article className="monthly-report__candidate" key={district.sgg_cd}>
-      <div className="monthly-report__candidate-title"><span className="monthly-report__rank">{visitor_rank}</span><div><h3>{t(district.name)}</h3></div></div>
-      <dl><div><dt>{t("방문객")}</dt><dd>{formatVisitors(district.visitors)}</dd></div><div><dt>{t("방문 순위")}</dt><dd>{visitor_rank}{t("위")}</dd></div><div><dt>{t("구·군 총 소비")}</dt><dd>{formatSpending(district.spending)}</dd></div><div><dt>{t("총 소비 순위")}</dt><dd>{spending_rank ? `${spending_rank}${t("위")}` : t("자료 없음")}</dd></div></dl>
-    </article>)}</div> : <div className="monthly-report__empty"><strong>{t("선정된 후보 없음")}</strong></div>}
+  const comparisonLabel = periodType === "annual" ? "전년 동기" : "전년 동월";
+  const rows = districts.map((district) => ({
+    district,
+    declines: (district.industry_spending_changes || []).filter((item) => item.amount < 0).sort((a, b) => a.amount - b.amount).slice(0, 5),
+  })).filter(({ declines }) => declines.length);
+  if (!rows.length) return null;
+  const max = Math.max(1, ...rows.flatMap(({ declines }) => declines.map((item) => Math.abs(item.amount))));
+  return <section className="monthly-report__industry-declines">
+    <header><h4>{comparisonLabel} 소비 감소 업종</h4><p>방문·소비 변화 방향이 엇갈린 구·군별 감소액 상위 5개 업종</p></header>
+    <div className="monthly-report__industry-decline-grid">{rows.map(({ district, declines }) => <article className="monthly-report__industry-decline-card" key={district.sgg_cd}>
+      <h5>{t(district.name)}</h5>
+      {declines.map((item) => <div className="monthly-report__industry-decline-row" key={item.industry}>
+        <div><strong>{item.industry}</strong><span>−{formatSpending(Math.abs(item.amount))}{item.percent == null ? "" : ` · ${signedChange(item.percent)}`}</span></div>
+        <div className="monthly-report__industry-decline-track"><i style={{ width: `${Math.max(1, Math.abs(item.amount) / max * 100)}%` }}/></div>
+      </div>)}
+    </article>)}</div>
   </section>;
 }
 
-function DispersionCandidates({ candidates }) {
+function InfrastructureComparisonBars({ district, peer }) {
   const { t } = useTranslation();
-  return <section className="monthly-report__section">
-    <div className="monthly-report__section-heading"><div><p className="monthly-report__eyebrow">{t("분석 결과")}</p><h2>{t("집중 지역과 인접 구·군")}</h2></div></div>
-    <div className="monthly-report__concentration">{candidates.high_concentration_districts?.length ? candidates.high_concentration_districts.map((district) => <span key={district.sgg_cd}>{t(district.name)}<small>{t("방문")}: {formatVisitors(district.visitors)} · {t("소비")}: {formatSpending(district.spending)}</small></span>) : <span>{t("집중 지역 없음")}</span>}</div>
-    <DispersionVisual candidates={candidates} />
-    {candidates.candidates.length ? <div className="monthly-report__table-scroll"><table className="monthly-report__neighbor-table"><thead><tr><th>{t("집중 지역")}</th><th>{t("맞닿은 구·군")}</th><th>{t("방문객")}</th><th>{t("소비")}</th><th>{t("집중 지역과 차이")}</th></tr></thead><tbody>{candidates.candidates.map((candidate, index) => <tr key={`${candidate.source.sgg_cd}-${candidate.district.sgg_cd}-${index}`}><th scope="row">{t(candidate.source.name)}<small>방문 {candidate.source_visitor_rank}{t("위")}, 소비 {candidate.source_spending_rank}{t("위")}</small></th><td>{t(candidate.district.name)}<small>{t("방문 순위")} {candidate.visitor_rank}{t("위")} · {t("소비 순위")} {candidate.spending_rank}{t("위")}</small></td><td>{formatVisitors(candidate.district.visitors)}</td><td>{formatSpending(candidate.district.spending)}</td><td><span>{t("방문")}: {formatVisitors(candidate.visitor_difference)}</span><span>{t("소비")}: {formatSpending(candidate.spending_difference)}</span></td></tr>)}</tbody></table></div> : <div className="monthly-report__empty"><strong>{t("비교 가능한 인접 후보가 없습니다.")}</strong></div>}
+  const metrics = [
+    { field: "visitors", title: "방문객 수 비교", formatter: formatVisitors },
+    { field: "spending", title: "총 소비액 비교", formatter: formatSpending },
+  ];
+  return <div className="monthly-report__infra-bars">
+    {metrics.map(({ field, title, formatter }) => {
+      const benchmark = peer;
+      const difference = benchmark ? Number(district[field] || 0) - Number(benchmark[field] || 0) : null;
+      const maximum = Math.max(1, Number(district[field] || 0), Number(benchmark?.[field] || 0));
+      const entries = benchmark ? [
+        { row: benchmark, label: `${t(benchmark.name)} · 방문객 유사` },
+        { row: district, label: `${t(district.name)} · 후보` },
+      ] : [{ row: district, label: `${t(district.name)} · 후보` }];
+      return <section className="monthly-report__infra-bar-metric" key={field}>
+        <h4>{title}</h4>
+        {entries.map(({ row, label }) => <div className={`monthly-report__infra-bar-entry${row.sgg_cd === district.sgg_cd ? " is-candidate" : ""}`} key={row.sgg_cd}>
+          <div className="monthly-report__infra-bar-label"><span>{label}</span><strong>{formatter(row[field])}</strong></div>
+          <div className="monthly-report__infra-bar-track"><i className={row.sgg_cd === district.sgg_cd ? "is-candidate" : ""} style={{ width: `${Math.max(row[field] ? 1 : 0, Number(row[field] || 0) / maximum * 100)}%` }}/></div>
+        </div>)}
+        {benchmark && <p className="monthly-report__infra-peer-note">후보 기준 차이 <strong>{difference > 0 ? "+" : difference < 0 ? "−" : ""}{formatter(Math.abs(difference))}</strong><span>({difference > 0 ? "후보가 많음" : difference < 0 ? "후보가 적음" : "동일"})</span></p>}
+      </section>;
+    })}
+  </div>;
+}
+
+function closestVisitorPeer(district, districts) {
+  return districts.filter((row) => row.sgg_cd !== district.sgg_cd && row.visitors != null && row.spending != null)
+    .sort((a, b) => Math.abs(Number(a.visitors) - Number(district.visitors)) - Math.abs(Number(b.visitors) - Number(district.visitors)))[0] || null;
+}
+
+function InfrastructureIndustrySpending({ district, peer }) {
+  const { t } = useTranslation();
+  const colors = ["#3c718b", "#5b9b8e", "#e1a455", "#8e7ab8", "#d47965", "#9aa9b4"];
+  const makeDonut = (row) => {
+    const all = row?.industry_spending || [];
+    const top = all.slice(0, 5);
+    const rest = all.slice(5).reduce((sum, item) => sum + Number(item.spending || 0), 0);
+    const items = rest > 0 ? [...top, { industry: "기타 업종", spending: rest }] : top;
+    const total = items.reduce((sum, item) => sum + Number(item.spending || 0), 0);
+    let cursor = 0;
+    const segments = items.map((item, index) => {
+      const start = cursor;
+      cursor += total ? Number(item.spending || 0) / total * 100 : 0;
+      return { ...item, color: colors[index % colors.length], share: total ? Number(item.spending || 0) / total * 100 : 0, start, end: cursor };
+    });
+    return { items: segments, total, gradient: segments.map((item) => `${item.color} ${item.start}% ${item.end}%`).join(", ") };
+  };
+  const rows = [district, peer].filter(Boolean).map((row) => ({ row, ...makeDonut(row) }));
+  if (!rows.some(({ items }) => items.length)) return null;
+  return <section className="monthly-report__infra-industry-spending">
+    <header><h4>비교 대상 구·군의 업종별 소비 구성</h4><span>소비액 상위 5개 업종과 기타</span></header>
+    <div className="monthly-report__industry-donut-grid">{rows.map(({ row, items, total, gradient }) => <article className="monthly-report__industry-donut-card" key={row.sgg_cd}>
+      <h5>{t(row.name)} · {row.sgg_cd === district.sgg_cd ? "후보" : "비교 구·군"}</h5>
+      {items.length ? <><div className="monthly-report__industry-donut" style={{ "--industry-gradient": gradient }}><span>{formatSpending(total)}</span></div><ul>{items.map((item) => <li key={item.industry}><i style={{ "--industry-color": item.color }}/><span>{item.industry}</span><b>{formatSpending(item.spending)}</b><small>{item.share.toFixed(1)}%</small></li>)}</ul></> : <p>업종별 소비 자료가 없습니다.</p>}
+    </article>)}</div>
   </section>;
+}
+
+function InfrastructureAssetsComparison({ district, peer }) {
+  const metrics = [
+    { key: "attractions", label: "부산명소 위치", value: (row) => row.tourist_attraction_count, format: formatNumber },
+    { key: "bus", label: "명소 500m 이내 버스정류장", value: (row) => row.transit_access?.nearby_bus_stop_count, format: formatNumber },
+    { key: "subway", label: "명소 1km 이내 도시철도역", value: (row) => row.transit_access?.nearby_subway_station_count, format: formatNumber },
+  ];
+  return <section className="monthly-report__infra-assets">
+    <h4>관광지·교통 편의시설 비교</h4>
+    <div>{metrics.map((metric) => {
+      const candidateValue = metric.value(district);
+      const peerValue = peer ? metric.value(peer) : null;
+      const maximum = Math.max(1, Number(candidateValue || 0), Number(peerValue || 0));
+      return <article key={metric.key}><h5>{metric.label}</h5>
+        {[{ row: district, value: candidateValue, isCandidate: true }, ...(peer ? [{ row: peer, value: peerValue, isCandidate: false }] : [])].map(({ row, value, isCandidate }) => <div className="monthly-report__infra-asset-row" key={row.sgg_cd}>
+          <div><span>{row.name}{isCandidate ? " · 후보" : " · 비교"}</span><b>{value == null ? "자료 없음" : metric.format(value)}</b></div>
+          <i><b className={isCandidate ? "is-candidate" : ""} style={{ width: `${value == null ? 0 : Math.max(1, Number(value) / maximum * 100)}%` }}/></i>
+        </div>)}
+      </article>;
+    })}</div>
+  </section>;
+}
+
+function IndustryShareComparison({ comparison, districtName }) {
+  const { t } = useTranslation();
+  const items = comparison?.lower_share_industries || [];
+  if (!items.length) return null;
+  const maximum = Math.max(1, ...items.flatMap((item) => [item.district_share_pct, item.peer_median_share_pct]));
+  return <section className="monthly-report__infra-industry-comparison">
+    <header><h4>다른 구·군보다 소비 비중이 낮은 업종</h4><p>{t(districtName)} 내 업종 비중과 나머지 {comparison.peer_count}개 구·군의 중앙값 비교</p></header>
+    <div className="monthly-report__infra-industry-list">{items.map((item) => <article className="monthly-report__infra-industry-item" key={item.industry}>
+      <strong>{item.industry}</strong>
+      <div className="monthly-report__infra-industry-measure"><span>후보</span><div><i className="is-candidate" style={{ width: `${item.district_share_pct / maximum * 100}%` }}/></div><b>{item.district_share_pct.toFixed(1)}%</b></div>
+      <div className="monthly-report__infra-industry-measure"><span>타 구·군 중앙값</span><div><i className="is-peers" style={{ width: `${item.peer_median_share_pct / maximum * 100}%` }}/></div><b>{item.peer_median_share_pct.toFixed(1)}%</b></div>
+      <small>차이 {item.gap_percentage_points.toFixed(1)}%p</small>
+    </article>)}</div>
+    <p>{t(districtName)}에서 타 구·군과 비중 차이가 가장 큰 업종은 {items[0].industry}입니다. 후보 비중 {items[0].district_share_pct.toFixed(1)}%, 타 구·군 중앙값 {items[0].peer_median_share_pct.toFixed(1)}%로 {items[0].gap_percentage_points.toFixed(1)}%p 낮습니다. 이는 소비 구성의 차이이며 시설 부족을 직접 입증하지 않습니다.</p>
+  </section>;
+}
+
+function AttractionShareDonut({ district, total }) {
+  const { t } = useTranslation();
+  const count = district.tourist_attraction_count;
+  const share = count != null && total > 0 ? Number(count) / total * 100 : null;
+  return <div className="monthly-report__attraction-visual">
+    {share == null ? <p>부산명소 전체 자료를 확인할 수 없습니다.</p> : <>
+      <div className="monthly-report__attraction-donut" style={{ "--place-share": `${share}%` }}><span>{share.toFixed(1)}%</span></div>
+      <div className="monthly-report__attraction-counts"><strong><span>{t(district.name)}</span><b>{formatNumber(count)}곳</b></strong><span>부산 전체 {formatNumber(total)}곳 중</span><span>그 외 구·군 {formatNumber(total - Number(count))}곳</span></div>
+    </>}
+  </div>;
+}
+
+function DispersionCandidateBars({ candidates }) {
+  const { t } = useTranslation();
+  if (!candidates.length) return null;
+  const maxVisitors = Math.max(1, ...candidates.map(({ district }) => Number(district.visitors || 0)));
+  const maxSpending = Math.max(1, ...candidates.map(({ district }) => Number(district.spending || 0)));
+  return <div className="monthly-report__dispersion-bars">
+    <div className="monthly-report__dispersion-legend"><span className="is-visitors">방문객</span><span className="is-spending">총 소비</span></div>
+    <div className="monthly-report__dispersion-bar-groups">{candidates.map(({ district }) => {
+      const visitors = Number(district.visitors || 0);
+      const spending = Number(district.spending || 0);
+      return <div className="monthly-report__dispersion-bar-group" key={district.sgg_cd}>
+        <div className="monthly-report__dispersion-bar-plot">
+          <i className="is-visitors" style={{ height: `${Math.max(visitors ? 2 : 0, visitors / maxVisitors * 100)}%` }}/>
+          <i className="is-spending" style={{ height: `${Math.max(spending ? 2 : 0, spending / maxSpending * 100)}%` }}/>
+        </div>
+        <strong>{t(district.name)}</strong>
+        <div className="monthly-report__dispersion-bar-values"><span>{formatVisitors(district.visitors)}</span><span>{formatSpending(district.spending)}</span></div>
+      </div>;
+    })}</div>
+  </div>;
+}
+
+function DetailedReportText({ report }) {
+  const { t } = useTranslation();
+  const districts = report.districts || [];
+  const candidates = report.candidates?.candidates || [];
+  const isAnnual = report.period_type === "annual";
+  const currentBaseline = isAnnual ? "전년 동기" : "전월";
+  const describeChange = (change, formatter) => {
+    if (change?.amount == null) return "비교 자료가 없어 증감량을 산출할 수 없습니다";
+    const amount = formatter(Math.abs(change.amount));
+    const direction = change.amount > 0 ? "증가" : change.amount < 0 ? "감소" : "변화 없음";
+    const rate = change.percent == null ? "" : `(${signedChange(change.percent)})`;
+    return `${amount} ${direction}${rate}`;
+  };
+
+  if (report.purpose === "infrastructure") {
+    const attractionTotal = districts.length && districts.every((item) => item.tourist_attraction_count != null)
+      ? districts.reduce((sum, item) => sum + Number(item.tourist_attraction_count), 0)
+      : null;
+    const body = candidates.length ? candidates.flatMap(({ district, visitor_rank, spending_rank, rank_gap }) => {
+      const changeText = `${currentBaseline} 방문객은 ${describeChange(district.visitor_change, formatVisitors)}, 총 소비는 ${describeChange(district.spending_change, formatSpending)}입니다.`;
+      const seasonalText = !isAnnual ? ` 전년 동월 기준 방문객은 ${describeChange(district.visitor_year_change, formatVisitors)}, 총 소비는 ${describeChange(district.spending_year_change, formatSpending)}입니다.` : "";
+      return [
+        <div className="monthly-report__infra-evidence-row" key={`${district.sgg_cd}-rank`}>
+          <InfrastructureComparisonBars district={district} peer={closestVisitorPeer(district, districts)}/>
+          <p>{t(district.name)}은(는) 방문객 {visitor_rank}위로 상위 8위 안에 들지만 총 소비는 {spending_rank}위로 하위 5위 안에 있습니다. 방문 순위와 소비 순위가 {rank_gap ?? spending_rank - visitor_rank}단계 차이 나 비교 구·군보다 방문 규모에 비해 소비 순위가 낮게 나타나 후보로 선정됐습니다. {changeText}{seasonalText}</p>
+        </div>,
+        ...(district.industry_spending?.length ? [<InfrastructureIndustrySpending district={district} peer={closestVisitorPeer(district, districts)} key={`${district.sgg_cd}-industry-spending`}/>] : []),
+        <InfrastructureAssetsComparison district={district} peer={closestVisitorPeer(district, districts)} key={`${district.sgg_cd}-assets`}/>,
+        ...(district.industry_comparison?.lower_share_industries?.length ? [<IndustryShareComparison comparison={district.industry_comparison} districtName={district.name} key={`${district.sgg_cd}-industry-share`}/>] : []),
+        <div className="monthly-report__infra-attraction-row" key={`${district.sgg_cd}-attractions`}>
+          <div className="monthly-report__infra-attraction-copy">
+            <p>{district.tourist_attraction_count == null || attractionTotal == null
+              ? `${t(district.name)}의 부산명소 수 또는 부산 전체 합계를 확인할 수 없습니다. 방문객은 ${formatVisitors(district.visitors)}로 ${visitor_rank}위, 총 소비는 ${formatSpending(district.spending)}로 ${spending_rank}위이며 두 순위는 ${rank_gap ?? spending_rank - visitor_rank}단계 차이 납니다.`
+              : `${t(district.name)}에는 부산명소 ${formatNumber(district.tourist_attraction_count)}곳이 있습니다. 부산 전체 ${formatNumber(attractionTotal)}곳 중 ${((Number(district.tourist_attraction_count) / attractionTotal) * 100).toFixed(1)}%입니다. 방문객은 ${formatVisitors(district.visitors)}로 ${visitor_rank}위인 반면 총 소비는 ${formatSpending(district.spending)}로 ${spending_rank}위이며, 순위 차이는 ${rank_gap ?? spending_rank - visitor_rank}단계입니다.`}
+            </p>
+            <p>명소 수와 방문·소비 순위만으로 특정 시설 유형의 부족을 단정하지 않습니다. 기존 관광지와 상권을 잇는 소비 촉진 행사나 다국어 이동·상점 안내를 시범 운영하고, 참여 인원과 소비 변화를 확인하는 방안을 검토할 수 있습니다.</p>
+          </div>
+          <AttractionShareDonut district={district} total={attractionTotal}/>
+        </div>,
+      ];
+    }) : [<p key="no-infrastructure-candidate">이번 기간에는 방문객 순위 8위 이내와 소비 순위 하위 5위 이내를 모두 만족하는 구·군이 없습니다. 따라서 확충 후보를 임의로 지정하지 않았습니다. 방문객 상위권의 총 소비가 상대적으로 낮게 나타나는지를 기간별로 계속 관찰하고, 다음 분석에서 기준 충족 여부가 달라지는지 확인할 수 있습니다.</p>];
+    return <div className="monthly-report__longform"><p>방문객 순위 8위 이내이면서 구·군 총 소비 순위 하위 5위 이내인 곳을 확충 검토 후보로 선정했습니다. 방문 규모에 비해 지역 총 소비 순위가 낮게 나타난 구를 찾아, 소비가 지역 안에서 이어지도록 보완할 여지가 있는지 살펴보는 기준입니다.</p>{body}<p>확충 방안을 정하기 전 국적별 세부 업종 소비와 여행 목적, 기존 시설의 종류·위치·이용률·수용 여력, 대중교통 접근성을 확인해야 합니다. 후보의 주 방문 국적과 소비 군집에 맞는 서비스만 소규모로 시범 운영하고, 이용률과 방문·소비 변화로 효과를 평가합니다.</p></div>;
+  }
+
+  if (report.purpose === "dispersion") {
+    const sources = report.candidates?.high_concentration_districts || [];
+    const candidateGroups = new Map();
+    candidates.forEach((candidate) => {
+      const code = candidate.district.sgg_cd;
+      if (!candidateGroups.has(code)) candidateGroups.set(code, { district: candidate.district, sources: [] });
+      const group = candidateGroups.get(code);
+      if (!group.sources.some((source) => source.sgg_cd === candidate.source.sgg_cd)) group.sources.push(candidate.source);
+    });
+    const uniqueCandidates = [...candidateGroups.values()];
+    const visitorOrder = districts.filter((row) => row.visitors != null).sort((a, b) => b.visitors - a.visitors);
+    const spendingOrder = districts.filter((row) => row.spending != null).sort((a, b) => b.spending - a.spending);
+    const visitorRanks = new Map(visitorOrder.map((row, index) => [row.sgg_cd, index + 1]));
+    const spendingRanks = new Map(spendingOrder.map((row, index) => [row.sgg_cd, index + 1]));
+    const distantGroups = new Map();
+    sources.forEach((source) => {
+      const adjacent = new Set(report.adjacency?.[source.sgg_cd] || []);
+      const distant = districts.filter((district) => district.sgg_cd !== source.sgg_cd
+        && !adjacent.has(district.sgg_cd)
+        && district.visitors != null && district.spending != null
+        && district.visitors < source.visitors && district.spending < source.spending)
+        .sort((a, b) => (visitorRanks.get(b.sgg_cd) + spendingRanks.get(b.sgg_cd)) - (visitorRanks.get(a.sgg_cd) + spendingRanks.get(a.sgg_cd)))[0];
+      if (!distant) return;
+      if (!distantGroups.has(distant.sgg_cd)) distantGroups.set(distant.sgg_cd, { district: distant, sources: [] });
+      const group = distantGroups.get(distant.sgg_cd);
+      if (!group.sources.some((item) => item.sgg_cd === source.sgg_cd)) group.sources.push(source);
+    });
+    const distantCandidates = [...distantGroups.values()];
+    const renderCandidateParagraphs = (groups) => groups.map(({ district, sources: candidateSources }) => {
+      const attraction = district.tourist_attraction_count == null
+        ? "관광 명소 위치 자료가 확보되지 않아 목적지 자원 수는 판단할 수 없습니다."
+        : district.tourist_attraction_rank <= 8
+          ? `${formatNumber(district.tourist_attraction_count)}곳의 부산명소 위치가 확인되어 구·군 중 ${district.tourist_attraction_rank}위입니다. 명소 운영 시간과 대중교통 접근성을 확인하면 관광자원 활용 가능성을 검토할 수 있습니다.`
+          : `${formatNumber(district.tourist_attraction_count)}곳의 부산명소 위치가 확인되며 구·군 중 ${district.tourist_attraction_rank}위입니다. 위치 수만으로 자원이 풍부하다고 판단하기 어려우므로 운영 여부, 이동시간, 다른 체험 콘텐츠를 추가로 확인해야 합니다.`;
+      const districtName = t(district.name);
+      const sourceNames = candidateSources.map((source) => t(source.name)).join(", ");
+      const visitorRank = visitorOrder.findIndex((row) => row.sgg_cd === district.sgg_cd) + 1;
+      const spendingRank = spendingOrder.findIndex((row) => row.sgg_cd === district.sgg_cd) + 1;
+      return <p key={district.sgg_cd}>{districtName}{topicParticle(districtName)} 방문객 {visitorRank}위·총 소비 {spendingRank}위입니다. 집중 지역 {sourceNames}보다 두 지표가 모두 낮아 분산 검토 후보에 포함됐습니다. {attraction}</p>;
+    });
+    const paragraphs = renderCandidateParagraphs(uniqueCandidates);
+    const distantParagraphs = renderCandidateParagraphs(distantCandidates);
+    const sourceText = sources.length ? `이번 기간 집중 지역은 ${sources.map((row) => `${t(row.name)}(방문 ${formatVisitors(row.visitors)}, 소비 ${formatSpending(row.spending)})`).join("; ")}입니다.` : "이번 기간에는 방문과 소비가 모두 상위권인 집중 지역이 없습니다.";
+    const candidateNames = [...uniqueCandidates, ...distantCandidates].map(({ district }) => t(district.name)).join(", ");
+    return <div className="monthly-report__longform"><p>{sourceText}</p>{uniqueCandidates.length || distantCandidates.length ? <>
+      <section className="monthly-report__dispersion-zone"><h3>인근 지역 분산</h3>{uniqueCandidates.length
+        ? <div className="monthly-report__dispersion-evidence-row"><DispersionCandidateBars candidates={uniqueCandidates}/><div className="monthly-report__dispersion-candidate-copy">{paragraphs}</div></div>
+        : <p>이번 기간에는 집중 지역과 인접하면서 방문객과 소비가 모두 낮은 분산 후보가 없습니다.</p>}</section>
+      <section className="monthly-report__dispersion-zone"><h3>먼 지역으로 분산</h3>{distantCandidates.length
+        ? <div className="monthly-report__dispersion-evidence-row"><DispersionCandidateBars candidates={distantCandidates}/><div className="monthly-report__dispersion-candidate-copy">{distantParagraphs}</div></div>
+        : <p>이번 기간에는 집중 지역과 직접 인접하지 않으면서 방문객과 소비가 모두 낮은 먼 지역 후보가 없습니다.</p>}</section>
+      <div className="monthly-report__dispersion-action"><p>{candidateNames}에서 먼저 부산명소의 실제 운영 여부와 운영시간·휴관일·입장 조건을 확인하고, 집중 지역에서 후보 구까지 대중교통으로 이동하는 데 걸리는 시간과 막차·환승 여건을 현장에서 점검합니다. 명소 위치 수만으로는 방문객을 받아들일 준비가 됐는지 알 수 없으므로, 운영이 불규칙하거나 접근이 어려운 곳은 행사 대상에서 제외하거나 개선 조건을 먼저 정합니다.</p><p>현장 여건이 확인된 곳은 주변 음식점·상점과 협의해 다국어 안내물, 당일 사용 쿠폰, 지역 상권 할인 행사나 명소 연계 체험 행사를 소규모로 시범 운영할 수 있습니다. 행사 전후 참여 인원과 쿠폰 사용·상점 참여 실적을 기록하고, 같은 요일·비슷한 시기의 구·군 방문객과 소비 변화를 비교합니다. 행사 참여자 수만 늘고 지역 소비가 따라오지 않으면 구성과 안내 방식을 조정하고, 방문·소비 변화가 함께 확인될 때 확대 여부를 검토합니다.</p></div>
+    </> : <p>집중 지역과 경계를 맞대고 있으면서 방문객과 소비가 모두 더 낮은 지역이 이번 기간에는 확인되지 않아 분산 후보를 선정하지 않았습니다.</p>}</div>;
+  }
+
+  const visitors = districts.filter((row) => row.visitors != null).sort((a, b) => b.visitors - a.visitors);
+  const spending = districts.filter((row) => row.spending != null).sort((a, b) => b.spending - a.spending);
+  const visitorTotal = visitors.reduce((sum, row) => sum + Number(row.visitors), 0);
+  const spendingTotal = spending.reduce((sum, row) => sum + Number(row.spending), 0);
+  const topVisitorShare = visitorTotal ? visitors.slice(0, 3).reduce((sum, row) => sum + Number(row.visitors), 0) / visitorTotal * 100 : null;
+  const topSpendingShare = spendingTotal ? spending.slice(0, 3).reduce((sum, row) => sum + Number(row.spending), 0) / spendingTotal * 100 : null;
+  const visitorIncrease = [...districts].filter((row) => row.visitor_change?.percent != null).sort((a, b) => b.visitor_change.percent - a.visitor_change.percent)[0];
+  const visitorDecrease = [...districts].filter((row) => row.visitor_change?.percent != null).sort((a, b) => a.visitor_change.percent - b.visitor_change.percent)[0];
+  const spendIncrease = [...districts].filter((row) => row.spending_change?.percent != null).sort((a, b) => b.spending_change.percent - a.spending_change.percent)[0];
+  const spendDecrease = [...districts].filter((row) => row.spending_change?.percent != null).sort((a, b) => a.spending_change.percent - b.spending_change.percent)[0];
+  const yearVisitorIncrease = [...districts].filter((row) => row.visitor_year_change?.percent != null).sort((a, b) => b.visitor_year_change.percent - a.visitor_year_change.percent)[0];
+  const yearVisitorDecrease = [...districts].filter((row) => row.visitor_year_change?.percent != null).sort((a, b) => a.visitor_year_change.percent - b.visitor_year_change.percent)[0];
+  const yearSpendingIncrease = [...districts].filter((row) => row.spending_year_change?.percent != null).sort((a, b) => b.spending_year_change.percent - a.spending_year_change.percent)[0];
+  const yearSpendingDecrease = [...districts].filter((row) => row.spending_year_change?.percent != null).sort((a, b) => a.spending_year_change.percent - b.spending_year_change.percent)[0];
+  const divergent = districts.filter((row) => Number.isFinite(row.visitor_change?.percent) && Number.isFinite(row.spending_change?.percent)
+    && Math.sign(row.visitor_change.percent) !== Math.sign(row.spending_change.percent));
+  const industryComparisonLabel = isAnnual ? "전년 동기" : "전년 동월";
+  const industrySummaries = divergent.flatMap((row) => {
+    const totalChange = isAnnual ? row.spending_change : row.spending_year_change;
+    const declines = (row.industry_spending_changes || []).filter((item) => item.amount < 0).sort((a, b) => a.amount - b.amount).slice(0, 2);
+    if (!Array.isArray(row.industry_spending_changes) || !declines.length) return [];
+    const industryText = declines.map((item) => `${item.industry} ${formatSpending(Math.abs(item.amount))} 감소${item.percent == null ? "" : `(${signedChange(item.percent)})`}`).join(", 다음은 ");
+    const totalText = totalChange?.amount == null ? "" : `총 소비 ${industryComparisonLabel} ${describeChange(totalChange, formatSpending)}; `;
+    return [`${t(row.name)}의 ${totalText}업종별 감소액은 ${industryText} 순으로 컸습니다`];
+  });
+  return <div className="monthly-report__longform">
+    <div className="monthly-report__overview-row">
+      <ConcentrationDonuts
+        visitorShare={topVisitorShare}
+        spendingShare={topSpendingShare}
+        visitorRows={visitors.slice(0, 3).map((row) => ({ ...row, share: visitorTotal ? Number(row.visitors) / visitorTotal * 100 : null }))}
+        spendingRows={spending.slice(0, 3).map((row) => ({ ...row, share: spendingTotal ? Number(row.spending) / spendingTotal * 100 : null }))}
+      />
+      <div className="monthly-report__overview-copy"><p>{report.period_label} 구·군 방문객 합계는 {formatVisitors(visitorTotal)}, 총 소비 합계는 {formatSpending(spendingTotal)}입니다. 방문객이 가장 많은 지역은 {visitors[0] ? `${t(visitors[0].name)}(${formatVisitors(visitors[0].visitors)})` : "자료 없음"}이고, 소비액이 가장 큰 지역은 {spending[0] ? `${t(spending[0].name)}(${formatSpending(spending[0].spending)})` : "자료 없음"}입니다. 상위 세 구·군은 방문객의 {topVisitorShare == null ? "자료 없음" : `${topVisitorShare.toFixed(1)}%`}, 소비액의 {topSpendingShare == null ? "자료 없음" : `${topSpendingShare.toFixed(1)}%`}를 차지합니다. 두 비율의 차이는 방문과 소비가 일부 지역에 모이는 정도가 서로 같은지 보여줍니다.</p></div>
+    </div>
+    <div className="monthly-report__change-row">
+      <p>{currentBaseline} 방문객 변화율이 가장 높은 지역은 {visitorIncrease ? `${t(visitorIncrease.name)}(${signedChange(visitorIncrease.visitor_change.percent)}, ${describeChange(visitorIncrease.visitor_change, formatVisitors)})` : "자료 없음"}, 가장 낮은 지역은 {visitorDecrease ? `${t(visitorDecrease.name)}(${signedChange(visitorDecrease.visitor_change.percent)}, ${describeChange(visitorDecrease.visitor_change, formatVisitors)})` : "자료 없음"}입니다. 소비 변화율은 {spendIncrease ? `${t(spendIncrease.name)}(${signedChange(spendIncrease.spending_change.percent)}, ${describeChange(spendIncrease.spending_change, formatSpending)})` : "자료 없음"}에서 가장 높고 {spendDecrease ? `${t(spendDecrease.name)}(${signedChange(spendDecrease.spending_change.percent)}, ${describeChange(spendDecrease.spending_change, formatSpending)})` : "자료 없음"}에서 가장 낮습니다.</p>
+      <ChangeComparisonCharts districts={districts} baseline={currentBaseline}/>
+    </div>
+    {!isAnnual && <p>전년 동월과 비교하면 방문객 증가율은 {yearVisitorIncrease ? `${t(yearVisitorIncrease.name)} ${signedChange(yearVisitorIncrease.visitor_year_change.percent)}` : "자료 없음"}에서 가장 높고, 감소율은 {yearVisitorDecrease ? `${t(yearVisitorDecrease.name)} ${signedChange(yearVisitorDecrease.visitor_year_change.percent)}` : "자료 없음"}에서 가장 큽니다. 소비 증가율은 {yearSpendingIncrease ? `${t(yearSpendingIncrease.name)} ${signedChange(yearSpendingIncrease.spending_year_change.percent)}` : "자료 없음"}, 감소율은 {yearSpendingDecrease ? `${t(yearSpendingDecrease.name)} ${signedChange(yearSpendingDecrease.spending_year_change.percent)}` : "자료 없음"}로 나타납니다. 전월 변화와 전년 동월 변화가 다르게 나타나는 지역은 계절성과 단기 변동을 구분해 살펴볼 필요가 있습니다.</p>}
+    {divergent.length > 0 && <div className="monthly-report__anomaly-row">
+      <h3>특이사항</h3>
+      <p>방문객과 소비 변화 방향이 엇갈린 지역은 {divergent.map((row) => `${t(row.name)}(방문 ${signedChange(row.visitor_change.percent)}, 소비 ${signedChange(row.spending_change.percent)})`).join(", ")}입니다.{industrySummaries.length > 0 && <> {industryComparisonLabel} 업종별 소비 감소는 {industrySummaries.join(". ")}로 나타납니다. 감소액 차이는 소비 하락이 어느 업종에 크게 나타났는지 보여주는 점검 단서이며, 원인을 단정하지 않으므로 해당 업종의 결제 구성과 영업일·행사 여건을 추가로 확인할 필요가 있습니다.</>}</p>
+      <DivergentChangeBars districts={divergent}/>
+      <IndustryDeclineChart districts={divergent} periodType={report.period_type}/>
+      <TransitAccessComparison districts={divergent}/>
+    </div>}
+  </div>;
 }
 
 export default function MonthlyPolicyReport() {
   const { t, i18n } = useTranslation();
   const [period, setPeriod] = useState(null);
-  const [periodType, setPeriodType] = useState("monthly");
-  const [month, setMonth] = useState("");
   const [year, setYear] = useState("");
   const [endMonth, setEndMonth] = useState("");
+  const [periodType, setPeriodType] = useState("annual");
   const [purpose, setPurpose] = useState("basic");
   const [report, setReport] = useState(null);
   const [loadingOptions, setLoadingOptions] = useState(true);
@@ -179,12 +454,22 @@ export default function MonthlyPolicyReport() {
   const [error, setError] = useState("");
   const months = useMemo(() => period?.months || monthsBetween(period?.start_ym, period?.end_ym), [period]);
   const years = useMemo(() => period?.years || [...new Set(months.map((value) => value.slice(0, 4)))].reverse(), [period, months]);
-  const yearMonths = useMemo(() => getYearMonths(months, years, year), [months, year, years]);
+  const completeYears = useMemo(() => period?.complete_years || [], [period]);
+  const selectableYears = periodType === "annual" ? completeYears : years;
   const monthLabel = (value) => formatMonth(value, i18n.resolvedLanguage);
 
   useEffect(() => {
     const controller = new AbortController();
-    getMonthlyReportOptions(controller.signal).then(({ data }) => { setPeriod(data); setMonth(data.default_ym); setYear(data.default_ym.slice(0, 4)); setEndMonth(data.default_ym.slice(5, 7)); setError(""); })
+    getMonthlyReportOptions(controller.signal).then(({ data }) => {
+      setPeriod(data);
+      const latestYear = data.default_ym.slice(0, 4);
+      const initialYear = data.complete_years?.includes(latestYear) ? latestYear : data.complete_years?.[0] || latestYear;
+      const initialMonths = data.months.filter((value) => value.startsWith(`${initialYear}-`));
+      if (!data.complete_years?.length) setPeriodType("monthly");
+      setYear(initialYear);
+      setEndMonth(initialMonths.at(-1)?.slice(5, 7) || data.default_ym.slice(5, 7));
+      setError("");
+    })
       .catch((failure) => { if (!controller.signal.aborted) setError(failure.response?.data?.message || t("리포트 조회 기간을 불러오지 못했습니다.")); })
       .finally(() => { if (!controller.signal.aborted) setLoadingOptions(false); });
     return () => controller.abort();
@@ -192,9 +477,15 @@ export default function MonthlyPolicyReport() {
 
   const generate = async (event) => {
     event.preventDefault();
-    if (busy || (periodType === "monthly" ? !month : !year || !endMonth)) return;
+    if (busy || !year || (periodType === "monthly" && !endMonth)) return;
     setBusy(true); setError(""); setReport(null);
-    try { const { data } = await createMonthlyReport(periodType === "monthly" ? { period_type: periodType, month, purpose } : { period_type: periodType, year, end_month: endMonth, purpose }); setReport(data); }
+    try {
+      const payload = periodType === "annual"
+        ? { period_type: "annual", year, purpose }
+        : { period_type: "monthly", month: `${year}-${endMonth}`, purpose };
+      const { data } = await createMonthlyReport(payload);
+      setReport(data);
+    }
     catch (failure) { setError(failure.response?.data?.message || t("리포트를 생성하지 못했습니다. 다시 시도해 주세요.")); }
     finally { setBusy(false); }
   };
@@ -220,31 +511,26 @@ export default function MonthlyPolicyReport() {
   };
 
   return <article className="monthly-report">
-    <header className="monthly-report__header"><div><p className="monthly-report__eyebrow">{t("관광 정책 지원")}</p><h1>{t("관광 분석 리포트")}</h1></div>{report && <div className="monthly-report__exports"><button className="monthly-report__docx" type="button" onClick={downloadDocx} disabled={downloading}>{downloading ? t("DOCX 저장 중…") : t("DOCX 저장")}</button><button className="monthly-report__print" type="button" onClick={() => window.print()}>{t("인쇄 / PDF 저장")}</button></div>}</header>
-    <form className="monthly-report__filters" onSubmit={generate}>
-      <div className={`monthly-report__period-filters${periodType === "annual" ? " monthly-report__period-filters--annual" : ""}`}>
-        <label><span>{t("기준 선택")}</span><select value={periodType} onChange={(event) => { const nextType = event.target.value; if (nextType === "annual" && month) { const selectedYear = month.slice(0, 4); const available = getYearMonths(months, years, selectedYear); setYear(selectedYear); setEndMonth(available.includes(month) ? month.slice(5, 7) : available.at(-1)?.slice(5, 7) || ""); } if (nextType === "monthly" && year && endMonth && months.includes(`${year}-${endMonth}`)) setMonth(`${year}-${endMonth}`); setPeriodType(nextType); setReport(null); }} disabled={busy}><option value="monthly">{t("월 선택")}</option><option value="annual">{t("연도와 월 선택")}</option></select></label>
-        {periodType === "monthly" ? <label><span>{t("기준 월")}</span><select value={month} onChange={(event) => { setMonth(event.target.value); setReport(null); }} disabled={loadingOptions || busy} required>{months.map((item) => <option key={item} value={item}>{monthLabel(item)}</option>)}</select></label> : <>
-          <label><span>{t("기준 연도")}</span><select value={year} onChange={(event) => { const nextYear = event.target.value; const available = getYearMonths(months, years, nextYear); setYear(nextYear); setEndMonth(available.at(-1)?.slice(5, 7) || ""); setReport(null); }} disabled={loadingOptions || busy} required>{years.map((item) => <option key={item} value={item}>{item}{t("년")}</option>)}</select></label>
-          <label><span>{t("종료 월")}</span><select value={endMonth} onChange={(event) => { setEndMonth(event.target.value); setReport(null); }} disabled={loadingOptions || busy} required>{yearMonths.map((item) => <option key={item} value={item.slice(5, 7)}>{Number(item.slice(5, 7))}{t("월")}</option>)}</select></label>
-        </>}
+    <header className="monthly-report__header"><h1>{t("관광 분석 리포트")}</h1></header>
+    <div className="monthly-report__control-layout">
+    <form className="monthly-report__filters" id="monthly-report-filters" onSubmit={generate}>
+      <div className={`monthly-report__period-filters ${periodType === "monthly" ? "monthly-report__period-filters--annual" : "monthly-report__period-filters--year"}`}>
+        <label><span>{t("분석 단위")}</span><select value={periodType} onChange={(event) => { const nextType = event.target.value; const nextYears = nextType === "annual" ? completeYears : years; const nextYear = nextYears.includes(year) ? year : nextYears[0] || ""; const nextMonths = months.filter((value) => value.startsWith(`${nextYear}-`)).sort(); setPeriodType(nextType); setYear(nextYear); setEndMonth(nextMonths.at(-1)?.slice(5, 7) || ""); setReport(null); }} disabled={loadingOptions || busy}><option value="annual" disabled={!completeYears.length}>{t("1년 전체")}</option><option value="monthly">{t("특정 연도·월")}</option></select></label>
+        <label><span>{t("연도 선택")}</span><select value={year} onChange={(event) => { const nextYear = event.target.value; const available = months.filter((value) => value.startsWith(`${nextYear}-`)).sort(); setYear(nextYear); setEndMonth(available.at(-1)?.slice(5, 7) || ""); setReport(null); }} disabled={loadingOptions || busy || !selectableYears.length} required>{selectableYears.map((item) => <option key={item} value={item}>{item}{t("년")}</option>)}</select></label>
+        {periodType === "monthly" && <label><span>{t("기준 월")}</span><select value={endMonth} onChange={(event) => { setEndMonth(event.target.value); setReport(null); }} disabled={loadingOptions || busy} required>{months.filter((value) => value.startsWith(`${year}-`)).map((value) => <option key={value} value={value.slice(5, 7)}>{monthLabel(value)}</option>)}</select></label>}
       </div>
       <div className="monthly-report__purpose-row">
         <label className="monthly-report__purpose-filter"><span>{t("분석 목적")}</span><select value={purpose} onChange={(event) => { setPurpose(event.target.value); setReport(null); }} disabled={busy}>{purposes.map(([key, title]) => <option key={key} value={key}>{t(title)}</option>)}</select></label>
-        <button type="submit" disabled={loadingOptions || busy || (periodType === "monthly" ? !month : !year || !endMonth)}>{busy ? t("분석 리포트 작성 중…") : t("리포트 생성")}</button>
       </div>
     </form>
+    <aside className="monthly-report__export-panel" aria-label={t("리포트 작업")}>
+      <button className="monthly-report__generate-button" type="submit" form="monthly-report-filters" disabled={loadingOptions || busy || !year || (periodType === "annual" && !completeYears.length) || (periodType === "monthly" && !endMonth)}>{busy ? <span>{t("분석 리포트 작성 중…")}</span> : <><span>리포트</span><span>생성</span></>}</button>
+      {report && <div className="monthly-report__exports"><button className="monthly-report__docx" type="button" onClick={downloadDocx} disabled={downloading}>{downloading ? t("DOCX 저장 중…") : t("DOCX 저장")}</button><button className="monthly-report__print" type="button" onClick={() => window.print()}>{t("인쇄 / PDF 저장")}</button></div>}
+    </aside>
+    </div>
     {error && <div className="monthly-report__error" role="alert">{t(error)}</div>}
     {loadingOptions && <div className="monthly-report__state"><LoadingSpinner label={t("자료 기간을 확인하는 중입니다.")} /></div>}
     {busy && <div className="monthly-report__state" role="status"><LoadingSpinner label={t("방문·소비 자료를 비교하고 해석을 작성하는 중입니다.")} /></div>}
-    {report && <>
-      <div className="monthly-report__meta"><span>{t("분석 목적")}</span><strong>{t(report.purpose_label)}</strong><span>{t("선택 기간")}</span><strong>{report.period_label}</strong><span>{t("비교 기간")}</span><strong>{report.period_type === "annual" ? report.previous_period_label : `${monthLabel(report.previous_month)} · ${monthLabel(report.year_ago_month)}`}</strong></div>
-      <section className="monthly-report__narrative"><div className="monthly-report__section-heading"><div><h2>{t("분석 요약")}</h2></div></div>
-        {report.analysis ? <div className="monthly-report__analysis-copy"><p className="monthly-report__analysis-lead">{report.analysis.summary}</p></div> : <div className="monthly-report__ai-unavailable" role="status"><strong>{t("AI 해석을 사용할 수 없습니다.")}</strong><p>{t(report.analysis_error || "수치와 구·군별 후보는 아래에서 확인할 수 있습니다.")}</p></div>}
-      </section>
-      <DistrictChangeCharts districts={report.districts} periodType={report.period_type} />
-      {report.purpose === "infrastructure" ? <InfrastructureCandidates candidates={report.candidates} districts={report.districts} /> : report.purpose === "dispersion" ? <DispersionCandidates candidates={report.candidates} /> : <BasicOverview districts={report.districts} />}
-      <TrendTable districts={report.districts} periodType={report.period_type} periodLabel={report.period_label} month={report.month} />
-    </>}
+    {report && <div className="monthly-report__generated"><PlainTextReport report={report}/></div>}
   </article>;
 }

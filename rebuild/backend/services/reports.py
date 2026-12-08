@@ -1,21 +1,23 @@
 import json
+import math
 import os
 import re
 from datetime import datetime
 from itertools import combinations
 from pathlib import Path
 
-from repositories import countries, industries, sigungu, visit_patterns
+from repositories import countries, industries, sigungu, stays, visit_patterns
 from services.chatbot import request_response
+from services.country_clusters import get_country_clusters as get_country_cluster_analysis
 
 
 PURPOSES = {
-    "basic": "기본 정기 해석",
+    "basic": "정기 해석",
     "infrastructure": "관광 인프라 확충 검토",
     "dispersion": "관광객 분산 검토",
 }
 BOUNDARY_FILE = Path(__file__).resolve().parents[2] / "frontend" / "src" / "data" / "busan-districts.geojson"
-INFRASTRUCTURE_MIN_VISITOR_RANK = 9
+INFRASTRUCTURE_VISITOR_MAX_RANK = 8
 INFRASTRUCTURE_LOW_SPENDING_RANK = 5
 HIGH_CONCENTRATION_RANK = 8
 
@@ -33,7 +35,9 @@ def get_month_options():
     if not months:
         raise ValueError(503, "방문객과 소비 자료의 조회 기간을 확인할 수 없습니다.")
     years = sorted({value[:4] for value in months}, reverse=True)
-    return {"start_ym": months[0], "end_ym": months[-1], "months": months, "years": years, "default_ym": months[-1]}
+    complete_years = [year for year in years if all(f"{year}-{month:02d}" in months for month in range(1, 13))]
+    return {"start_ym": months[0], "end_ym": months[-1], "months": months, "years": years,
+            "complete_years": complete_years, "default_ym": months[-1]}
 
 
 def _district_visitors(start_month, end_month=None):
@@ -66,6 +70,30 @@ def _district_sales_range(rows, start, end):
             code = str(row["sgg_cd"])
             totals[code] = totals.get(code, 0) + int(row["sales_amt"] or 0)
     return totals
+
+
+def _industry_spending_changes(rows, sgg_cd, current_start, current_end, previous_start, previous_end):
+    if not previous_start or not previous_end:
+        return None
+    current, previous = {}, {}
+    for row in rows:
+        if str(row["sgg_cd"]) != str(sgg_cd):
+            continue
+        month = str(row["base_ym"])[:7]
+        industry = row.get("industry_nm")
+        if not industry:
+            continue
+        if current_start <= month <= current_end:
+            current[industry] = current.get(industry, 0) + int(row["sales_amt"] or 0)
+        elif previous_start <= month <= previous_end:
+            previous[industry] = previous.get(industry, 0) + int(row["sales_amt"] or 0)
+    return [{
+        "industry": industry,
+        "current_spending": current.get(industry, 0),
+        "previous_spending": previous.get(industry, 0),
+        "amount": current.get(industry, 0) - previous.get(industry, 0),
+        "percent": ((current.get(industry, 0) - previous.get(industry, 0)) / previous[industry] * 100) if previous.get(industry) else None,
+    } for industry in sorted(current.keys() | previous.keys(), key=lambda name: (current.get(name, 0) - previous.get(name, 0), name))]
 
 
 def _polygon_rings(geometry):
@@ -153,6 +181,187 @@ def _geometry_bounds(geometry):
     return min(point[0] for point in points), min(point[1] for point in points), max(point[0] for point in points), max(point[1] for point in points)
 
 
+def _point_in_ring(point, ring):
+    x, y = point
+    inside = False
+    for start, end in zip(ring, ring[1:]):
+        if _on_segment(point, tuple(start), tuple(end), epsilon=1e-8):
+            return True
+        x1, y1 = start
+        x2, y2 = end
+        if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1:
+            inside = not inside
+    return inside
+
+
+def _point_in_geometry(point, geometry):
+    polygons = geometry["coordinates"] if geometry["type"] == "MultiPolygon" else [geometry["coordinates"]]
+    for polygon in polygons:
+        if polygon and _point_in_ring(point, polygon[0]) and not any(_point_in_ring(point, hole) for hole in polygon[1:]):
+            return True
+    return False
+
+
+def _tourist_attraction_counts():
+    try:
+        places = stays.get_tourist_attractions()
+        with BOUNDARY_FILE.open(encoding="utf-8") as source:
+            features = json.load(source)["features"]
+    except Exception:
+        return None
+
+    districts = [{
+        "code": str(feature["properties"]["SIG_CD"]),
+        "geometry": feature["geometry"],
+        "bounds": _geometry_bounds(feature["geometry"]),
+    } for feature in features if str(feature["properties"].get("SIG_CD", "")).startswith("26")]
+    if not districts:
+        return None
+
+    counts = {district["code"]: 0 for district in districts}
+    for place in places:
+        try:
+            point = (float(place["longitude"]), float(place["latitude"]))
+        except (KeyError, TypeError, ValueError):
+            continue
+        for district in districts:
+            bounds = district["bounds"]
+            if bounds[0] <= point[0] <= bounds[2] and bounds[1] <= point[1] <= bounds[3] and _point_in_geometry(point, district["geometry"]):
+                counts[district["code"]] += 1
+                break
+    return counts
+
+
+def _distance_meters(first, second):
+    lat1, lon1 = math.radians(first[1]), math.radians(first[0])
+    lat2, lon2 = math.radians(second[1]), math.radians(second[0])
+    delta_lat, delta_lon = lat2 - lat1, lon2 - lon1
+    haversine = math.sin(delta_lat / 2) ** 2 + math.cos(lat1) * math.cos(lat2) * math.sin(delta_lon / 2) ** 2
+    return 6_371_000 * 2 * math.asin(math.sqrt(haversine))
+
+
+def _is_within(point, locations, radius_meters):
+    if locations is None:
+        return None
+    latitude_margin = radius_meters / 110_574
+    longitude_margin = radius_meters / (111_320 * max(math.cos(math.radians(point[1])), 0.1))
+    for location in locations:
+        if abs(location[1] - point[1]) > latitude_margin or abs(location[0] - point[0]) > longitude_margin:
+            continue
+        if _distance_meters(point, location) <= radius_meters:
+            return True
+    return False
+
+
+def _tourist_transit_access():
+    """Count 부산명소 with nearby bus stops and subway stations by district."""
+    try:
+        places = stays.get_tourist_attractions()
+        with BOUNDARY_FILE.open(encoding="utf-8") as source:
+            features = json.load(source)["features"]
+    except Exception:
+        return None
+
+    try:
+        bus_stops = [(float(stop["longitude"]), float(stop["latitude"])) for stop in stays.get_bus_stops()]
+    except Exception:
+        bus_stops = None
+
+    try:
+        subway_path = Path(__file__).resolve().parents[2] / "frontend" / "src" / "components" / "public_TransPort" / "busan_train_v7.geojson"
+        with subway_path.open(encoding="utf-8") as source:
+            subway_features = json.load(source)["features"]
+        subway_stations = sorted({
+            (round(float(feature["geometry"]["coordinates"][0]), 6), round(float(feature["geometry"]["coordinates"][1]), 6))
+            for feature in subway_features
+            if feature.get("geometry", {}).get("type") == "Point"
+            and feature.get("properties", {}).get("stn_name")
+        })
+    except Exception:
+        subway_stations = None
+
+    districts = [{
+        "code": str(feature["properties"]["SIG_CD"]), "geometry": feature["geometry"],
+        "bounds": _geometry_bounds(feature["geometry"]),
+    } for feature in features if str(feature["properties"].get("SIG_CD", "")).startswith("26")]
+    place_points = {district["code"]: [] for district in districts}
+    for place in places:
+        try:
+            point = (float(place["longitude"]), float(place["latitude"]))
+        except (KeyError, TypeError, ValueError):
+            continue
+        for district in districts:
+            bounds = district["bounds"]
+            if bounds[0] <= point[0] <= bounds[2] and bounds[1] <= point[1] <= bounds[3] and _point_in_geometry(point, district["geometry"]):
+                place_points[district["code"]].append(point)
+                break
+
+    access = {}
+    for code, points in place_points.items():
+        bus_count = sum(_is_within(point, bus_stops, 500) is True for point in points) if bus_stops is not None else None
+        subway_count = sum(_is_within(point, subway_stations, 1000) is True for point in points) if subway_stations is not None else None
+        nearby_bus_stops = sum(any(_distance_meters(point, stop) <= 500 for point in points) for stop in bus_stops) if bus_stops is not None else None
+        nearby_subway_stations = sum(any(_distance_meters(point, station) <= 1000 for point in points) for station in subway_stations) if subway_stations is not None else None
+        access[code] = {
+            "attraction_count": len(points),
+            "bus_stop_within_500m": bus_count,
+            "bus_stop_share": bus_count / len(points) * 100 if bus_count is not None and points else None,
+            "subway_station_within_1km": subway_count,
+            "subway_station_share": subway_count / len(points) * 100 if subway_count is not None and points else None,
+            "nearby_bus_stop_count": nearby_bus_stops,
+            "nearby_subway_station_count": nearby_subway_stations,
+            "distance_method": "straight_line",
+        }
+    return access
+
+
+def _attach_nationality_clusters(candidates, start_ym, end_ym):
+    reference_start, reference_end = "2024-01", "2025-12"
+    for candidate in candidates.get("candidates", []):
+        district = candidate["district"]
+        try:
+            visitor_rows = countries.get_country_summary(start_ym, end_ym, sgg_cd=district["sgg_cd"])
+        except Exception:
+            visitor_rows = []
+        visitor_total = sum(int(row["tourist_cnt"] or 0) for row in visitor_rows)
+        try:
+            cluster_result = get_country_cluster_analysis(reference_start, reference_end, sgg_cd=district["sgg_cd"])
+            country_clusters = {item["country_cd"]: item for item in cluster_result["data"]}
+            cluster_groups = {item["id"]: item for item in cluster_result["clusters"]}
+            cluster_status = "available"
+        except Exception:
+            country_clusters, cluster_groups = {}, {}
+            cluster_status = "unavailable"
+
+        nationality_profile = []
+        named_rows = [row for row in visitor_rows if row.get("country_nm") != "기타"]
+        for row in named_rows[:5]:
+            country = country_clusters.get(row["country_cd"])
+            cluster = cluster_groups.get(country["cluster"]) if country else None
+            industry_profile = []
+            higher_features = []
+            if cluster:
+                industry_profile = sorted(
+                    ({"name": feature["name"], "share_pct": round(feature["value"], 1), "standardized": round(feature["standardized"], 2)}
+                     for feature in cluster["profile"] if feature["name"].endswith("업")),
+                    key=lambda feature: feature["share_pct"], reverse=True,
+                )
+                higher_features = [feature["name"] for feature in cluster["higher_features"]]
+            nationality_profile.append({
+                "country_cd": row["country_cd"], "country_nm": row["country_nm"],
+                "visitors": int(row["tourist_cnt"] or 0),
+                "visitor_share_pct": round(int(row["tourist_cnt"] or 0) / visitor_total * 100, 1) if visitor_total else 0,
+                "cluster_name": cluster["name"] if cluster else None,
+                "cluster_color": cluster["color"] if cluster else None,
+                "cluster_industries": industry_profile,
+                "cluster_higher_features": higher_features,
+            })
+        candidate["nationality_profile"] = nationality_profile
+        candidate["nationality_total_visitors"] = visitor_total
+        candidate["nationality_cluster_status"] = cluster_status
+        candidate["nationality_cluster_period"] = {"start_ym": reference_start, "end_ym": reference_end}
+
+
 def _rank(values, reverse=True):
     ordered = sorted(values.items(), key=lambda item: ((-item[1] if reverse else item[1]), item[0]))
     return {code: index + 1 for index, (code, _) in enumerate(ordered)}
@@ -170,15 +379,16 @@ def _purpose_candidates(purpose, districts, adjacency):
     if purpose == "infrastructure":
         candidates = []
         for code in visitor_values.keys() & spending_values.keys():
-            if visitor_ranks[code] >= INFRASTRUCTURE_MIN_VISITOR_RANK and spending_ranks[code] > len(spending_ranks) - INFRASTRUCTURE_LOW_SPENDING_RANK:
+            if visitor_ranks[code] <= INFRASTRUCTURE_VISITOR_MAX_RANK and spending_ranks[code] > len(spending_ranks) - INFRASTRUCTURE_LOW_SPENDING_RANK:
                 item = by_code[code]
                 candidates.append({
                     "district": item,
                     "visitor_rank": visitor_ranks[code],
                     "spending_rank": spending_ranks[code],
+                    "rank_gap": spending_ranks[code] - visitor_ranks[code],
                 })
-        visitor_midpoint = len(visitor_ranks) // 2 + 1
-        return {"type": purpose, "candidates": candidates, "rank_rule": f"방문 {visitor_midpoint}위부터 · 총 소비 하위 {INFRASTRUCTURE_LOW_SPENDING_RANK}위 이내"}
+        return {"type": purpose, "candidates": candidates,
+                "rank_rule": f"방문객 순위 {INFRASTRUCTURE_VISITOR_MAX_RANK}위 이내이면서 총 소비 순위 하위 {INFRASTRUCTURE_LOW_SPENDING_RANK}위 이내인 구·군. 두 순위 간 격차는 방문 규모에 비해 총 소비 순위가 낮은 정도를 나타냅니다."}
 
     concentrated = [code for code in visitor_values.keys() & spending_values.keys()
                     if visitor_ranks[code] <= HIGH_CONCENTRATION_RANK and spending_ranks[code] <= HIGH_CONCENTRATION_RANK]
@@ -211,6 +421,59 @@ def _purpose_candidates(purpose, districts, adjacency):
     return {"type": purpose, "candidates": candidates, "high_concentration_districts": [by_code[code] for code in concentrated], "rank_rule": f"방문·소비 각각 상위 {HIGH_CONCENTRATION_RANK}위 이내 집중 지역별로, 두 지표가 모두 낮은 인접 구·군 중 방문·소비 순위 합산값이 가장 높은 한 곳"}
 
 
+def _attach_industry_comparisons(candidates, sales_rows, districts, start_month, end_month):
+    if not candidates.get("candidates"):
+        return
+    spending_by_district = {str(row["sgg_cd"]): float(row["spending"] or 0) for row in districts}
+    industry_spending = {}
+    for row in sales_rows:
+        month = str(row["base_ym"])[:7]
+        if not start_month <= month <= end_month:
+            continue
+        code = str(row["sgg_cd"])
+        industry = row.get("industry_nm")
+        if not industry:
+            continue
+        values = industry_spending.setdefault(industry, {})
+        values[code] = values.get(code, 0) + float(row["sales_amt"] or 0)
+
+    for district in districts:
+        code = str(district["sgg_cd"])
+        profile = [
+            {"industry": industry, "spending": round(values.get(code, 0))}
+            for industry, values in industry_spending.items() if values.get(code, 0) > 0
+        ]
+        profile.sort(key=lambda item: (-item["spending"], item["industry"]))
+        district["industry_spending"] = profile
+
+    for candidate in candidates["candidates"]:
+        code = str(candidate["district"]["sgg_cd"])
+        district_total = spending_by_district.get(code, 0)
+        peer_codes = [peer for peer, total in spending_by_district.items() if peer != code and total > 0]
+        comparisons = []
+        if district_total > 0 and peer_codes:
+            for industry, values in industry_spending.items():
+                district_share = values.get(code, 0) / district_total * 100
+                peer_shares = sorted(values.get(peer, 0) / spending_by_district[peer] * 100 for peer in peer_codes)
+                middle = len(peer_shares) // 2
+                peer_median = peer_shares[middle] if len(peer_shares) % 2 else (peer_shares[middle - 1] + peer_shares[middle]) / 2
+                gap = district_share - peer_median
+                if gap < 0:
+                    comparisons.append({
+                        "industry": industry,
+                        "district_share_pct": round(district_share, 2),
+                        "peer_median_share_pct": round(peer_median, 2),
+                        "gap_percentage_points": round(gap, 2),
+                        "spending": round(values.get(code, 0)),
+                    })
+        candidate["industry_comparison"] = {
+            "start_month": start_month,
+            "end_month": end_month,
+            "peer_count": len(peer_codes),
+            "lower_share_industries": sorted(comparisons, key=lambda item: (item["gap_percentage_points"], item["industry"]))[:5],
+        }
+
+
 def _analysis_prompt(purpose, month, previous, year_ago, candidates, districts, period_type="monthly", period_label=None, previous_period_label=None):
     schema = {"type": "object", "properties": {"summary": {"type": "string"}, "findings": {"type": "array", "items": {"type": "string"}}, "policy_reference": {"type": "string"}}, "required": ["summary", "findings", "policy_reference"], "additionalProperties": False}
     evidence = json.dumps({"period_type": period_type, "period_label": period_label, "previous_period_label": previous_period_label,
@@ -218,9 +481,9 @@ def _analysis_prompt(purpose, month, previous, year_ago, candidates, districts, 
                            "purpose": PURPOSES[purpose], "rank_rule": candidates["rank_rule"],
                            "candidates": candidates, "all_districts": districts}, ensure_ascii=False, allow_nan=False)
     purpose_instructions = {
-        "basic": "기본 정기 해석에서는 전체 구·군의 방문 규모와 총 소비, 기간별 변화에서 눈에 띄는 흐름을 설명하세요. 특정 구·군을 인프라 확충 또는 관광객 분산 정책 후보로 선정하거나 권고하지 마세요. 후보 목록이 비어 있는 것은 정상입니다. ",
-        "infrastructure": "관광 인프라 확충 검토에서는 중간 이하 방문 순위와 낮은 구·군 총 소비 순위의 조합을 확인 필요 신호로 설명하고 인프라 부족으로 단정하지 마세요. ",
-        "dispersion": "관광객 분산 검토에서는 고집중 지역과 실제 경계를 맞댄 비교 지역을 구분하고, 인접성만으로 분산 효과를 보장하지 마세요. ",
+        "basic": "정기 해석은 방문객보다 소비 변화와 업종별 증감 해석에 초점을 두세요. 방문객과 총 소비 방향이 엇갈린 구·군에서는 전년 동기(월간이면 전년 동월) 총 소비 변화와 업종별 감소액 상위 업종을 연결해, 그래프에서 감소가 어느 업종에 집중되는지 설명하세요. 업종별 감소액은 원인을 증명하지 않으므로 영업일·행사·결제 구성 등 확인할 가설로만 제시하세요. 교통 접근 수치는 분석의 중심으로 삼지 말고 소비 해석에 직접 관련될 때만 보조 근거로 짧게 언급하세요. 전체 합계만 나열하지 말고 구체적인 구·군과 업종, 금액·변화율로 설명하세요. 특정 구·군을 인프라 확충 또는 관광객 분산 정책 후보로 선정하거나 권고하지 마세요. ",
+        "infrastructure": "관광 인프라 확충 검토에서는 후보가 방문객 상위권인데 구·군 총 소비는 하위권인 순위 불일치가 왜 추가 검토 신호인지 후보별 실제 방문·소비 순위, 순위 격차, 전년 동기(월간이면 전월 및 전년 동월) 증감량과 변화율로 설명하세요. 업종별로는 후보 구·군 총 소비 중 각 업종의 비중을 나머지 구·군 비중의 중앙값과 비교한 결과를 활용해, 상대 비중이 낮은 업종과 차이를 구체적으로 설명하세요. 이는 소비 구성 차이이지 시설 부족이나 업종 수요가 낮다는 증거가 아닙니다. 후보별 방문객 상위 국적과 비중, 해당 국적의 소비 군집 업종, 부산명소 수와 순위도 연결하세요. 국적 소비 군집은 2024~2025년 간편결제 자료 기준이며 방문 기간과 다를 수 있습니다. 업종 분류만으로 카지노 등 개별 시설 수요를 단정하지 말고, 국적별 업종 소비와 기존 시설 공급·이용률·접근성을 추가 조사할 검토 근거로 삼으세요. 이 순위 신호만으로 시설 부족이나 사업 타당성을 확정하지 마세요. 후보가 없으면 기준에 맞는 지역이 없다는 사실과 기준의 의미를 설명하고 억지로 후보를 추천하지 마세요. ",
+        "dispersion": "관광객 분산 검토에서는 고집중 지역과 실제 경계를 맞댄 비교 지역을 구분하고, 인접 후보의 방문·소비 규모와 부산명소 수·순위를 함께 설명하세요. 후보 구에 관광지가 상대적으로 많으면 관광지 간 연계 코스, 안내·홍보, 대중교통 연결 등 해당 지역으로 방문을 유도할 방안을 검토 제안으로 작성하세요. 자료가 뒷받침하지 않는 효과나 이동 의사를 단정하지 마세요. ",
     }
     instructions = (
         f"당신은 부산 관광정책 검토용 {'연간' if period_type == 'annual' else '월간'} 분석 리포트를 작성합니다. 제공된 JSON 수치만 근거로 한국어 JSON을 작성하세요. "
@@ -313,36 +576,20 @@ def generate_monthly_report(payload):
         period_label, previous_label = month, previous
         year_ago_label = year_ago
     else:
-        if not isinstance(year, str) or not re.fullmatch(r"\d{4}", year) or year not in options["years"]:
-            raise ValueError(400, "선택한 연도의 방문객과 소비 자료를 찾을 수 없습니다.")
-        if not isinstance(end_month, str) or not re.fullmatch(r"(0[1-9]|1[0-2])", end_month):
-            raise ValueError(400, "조회 종료 월은 01~12 형식이어야 합니다.")
-        requested_month = f"{year}-{end_month}"
-        if requested_month not in available_months:
-            raise ValueError(400, "선택한 연도와 월의 방문객·소비 자료를 찾을 수 없습니다.")
-        year_months = [value for value in available_months if value.startswith(f"{year}-") and value <= requested_month]
+        if not isinstance(year, str) or not re.fullmatch(r"\d{4}", year) or year not in options["complete_years"]:
+            raise ValueError(400, "선택한 연도의 1~12월 방문객과 소비 자료를 모두 찾을 수 없습니다.")
+        year_months = [f"{year}-{month:02d}" for month in range(1, 13)]
         previous_year = str(int(year) - 1)
-        previous_month_numbers = {value[5:7] for value in available_months if value.startswith(f"{previous_year}-") and value[5:7] <= end_month}
-        matched_month_numbers = sorted({value[5:7] for value in year_months} & previous_month_numbers)
-        if not year_months:
-            raise ValueError(400, "선택한 연도의 공통 자료가 없습니다.")
-        # 연도 기준은 선택 종료 월까지 누적하고, 비교는 공통 제공 월로 맞춥니다.
-        current_month_numbers = sorted({value[5:7] for value in year_months} & set(matched_month_numbers))
-        if not current_month_numbers:
-            current_month_numbers = sorted({value[5:7] for value in year_months})
-        current_start, current_end = f"{year}-{current_month_numbers[0]}", f"{year}-{current_month_numbers[-1]}"
-        if matched_month_numbers:
-            comparison_start = f"{previous_year}-{matched_month_numbers[0]}"
-            comparison_end = f"{previous_year}-{matched_month_numbers[-1]}"
+        current_start, current_end = f"{year}-01", f"{year}-12"
+        if previous_year in options["complete_years"]:
+            comparison_start, comparison_end = f"{previous_year}-01", f"{previous_year}-12"
         else:
             comparison_start = comparison_end = None
         month = current_end
         previous = comparison_end
         year_ago = previous
-        first_month = str(int(current_month_numbers[0]))
-        last_month = str(int(current_month_numbers[-1]))
-        period_label = f"{year}년 {first_month}~{last_month}월"
-        previous_label = f"{previous_year}년 {first_month}~{last_month}월" if matched_month_numbers else "비교 자료 없음"
+        period_label = f"{year}년 1~12월"
+        previous_label = f"{previous_year}년 1~12월" if comparison_start else "비교 자료 없음"
         year_ago_label = previous_label
 
     sales_rows = industries.get_sales_overview(comparison_start or current_start, current_end)
@@ -359,6 +606,15 @@ def generate_monthly_report(payload):
         current_spending = _district_sales_range(sales_rows, current_start, current_end)
         comparison_spending = _district_sales_range(sales_rows, comparison_start, comparison_end) if comparison_start else None
         year_visitors, year_spending = comparison_visitors, comparison_spending
+    attraction_counts = _tourist_attraction_counts() if purpose in ("infrastructure", "dispersion") else None
+    transit_access = _tourist_transit_access() if purpose in ("basic", "infrastructure") else None
+    attraction_ranks = _rank(attraction_counts) if attraction_counts is not None else {}
+    if purpose == "basic" and period_type == "monthly":
+        industry_comparison_start = industry_comparison_end = year_ago if year_ago in sales_months else None
+    elif purpose == "basic":
+        industry_comparison_start, industry_comparison_end = comparison_start, comparison_end
+    else:
+        industry_comparison_start = industry_comparison_end = None
     districts = []
     for district in sigungu.get_sigungu("26"):
         code = str(district["sgg_cd"])
@@ -370,10 +626,19 @@ def generate_monthly_report(payload):
         year_s = year_spending.get(code) if year_spending is not None and (period_type == "annual" or year_ago in sales_months) else None
         districts.append({"sgg_cd": code, "name": district["sgg_nm"], "visitors": current_v, "spending": current_s,
                           "visitor_change": _change(current_v, previous_v), "visitor_year_change": _change(current_v, year_v),
-                          "spending_change": _change(current_s, previous_s), "spending_year_change": _change(current_s, year_s)})
+                          "spending_change": _change(current_s, previous_s), "spending_year_change": _change(current_s, year_s),
+                          "tourist_attraction_count": attraction_counts.get(code) if attraction_counts is not None else None,
+                          "tourist_attraction_rank": attraction_ranks.get(code),
+                          "transit_access": transit_access.get(code) if transit_access is not None else None,
+                          "industry_spending_changes": _industry_spending_changes(
+                              sales_rows, code, current_start, current_end, industry_comparison_start, industry_comparison_end,
+                          ) if purpose == "basic" else None})
 
     adjacency = get_adjacent_districts()
     candidates = _purpose_candidates(purpose, districts, adjacency)
+    if purpose == "infrastructure":
+        _attach_industry_comparisons(candidates, sales_rows, districts, current_start, current_end)
+        _attach_nationality_clusters(candidates, current_start, current_end)
     analysis, analysis_error = _request_analysis(purpose, month, previous, year_ago, candidates, districts, period_type, period_label, previous_label)
     return {
         "period_type": period_type, "year": year, "period_label": period_label,
@@ -382,7 +647,8 @@ def generate_monthly_report(payload):
         "purpose": purpose, "purpose_label": PURPOSES[purpose], "rank_rule": candidates["rank_rule"],
         "districts": districts, "adjacency": adjacency, "candidates": candidates,
         "analysis": analysis, "analysis_error": analysis_error,
-        "data_note": "방문객은 tourist_counts의 외국인 관광객 집계, 소비는 foreign_epay_spending의 외국인 간편결제 소비(천원)입니다. 소비액은 구·군별 총액이며 방문객당 소비가 아닙니다. 순위와 변화만으로 시설 부족, 원인 또는 정책 효과를 단정할 수 없습니다.",
+        "cluster_reference_period": {"start_ym": "2024-01", "end_ym": "2025-12"} if purpose == "infrastructure" else None,
+        "data_note": "방문객은 tourist_counts의 외국인 관광객 집계, 소비는 foreign_epay_spending의 외국인 간편결제 소비(천원)입니다. 소비액은 구·군별 총액이며 방문객당 소비가 아닙니다. 관광지 수는 tourism_places의 부산명소 좌표 자료를 구·군 경계에 대조한 개수입니다. 국가 군집은 2024~2025년 자료로 계산하며, 관광지 수와 순위는 수요·시설 부족·정책 효과를 직접 입증하지 않습니다.",
         "generated_at": datetime.now().astimezone().isoformat(),
     }
 
