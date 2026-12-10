@@ -1,0 +1,32 @@
+{
+  "total_events": 7814,
+  "mapped_events": 6884,
+  "usable_events": 6876,
+  "unresolved_events": 930,
+  "concert_capacity_rows": 964,
+  "districts_with_mapped_events": [
+    "26110",
+    "26170",
+    "26200",
+    "26230",
+    "26260",
+    "26290",
+    "26320",
+    "26350",
+    "26380",
+    "26410",
+    "26440",
+    "26500",
+    "26530",
+    "26710"
+  ],
+  "definition": "Counts of location-resolved catalog entries, not a complete count of all regional events.",
+  "timing": "Use completed origin-month event activity only. Target-month realized events are never used.",
+  "capacity": "Known venue seats times event days is a size proxy, not actual attendance or performance sessions.",
+  "unresolved": "Generic meeting-room labels without a venue are excluded, never guessed.",
+  "provider_provenance": "Individual MICE event IDs matched against institution-filtered public API responses; cache retained.",
+  "venue_sources": [
+    "local tourism_places (BEXCO 26350, BPEX 26170)",
+    "https://www.bpex.co.kr/index.nm?menuCd=4"
+  ]
+}

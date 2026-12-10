@@ -1,0 +1,24 @@
+{
+  "origin_month": "2026-08",
+  "origin_actual_count": 4737273.0,
+  "model": "service",
+  "district_count": 16,
+  "aggregation": "Sum of all 16 district all-nationality baselines, including other nationalities; no scenario edits",
+  "forecasts": [
+    {
+      "horizon": 1,
+      "month": "2026-09",
+      "count": 3870551.7725581722
+    },
+    {
+      "horizon": 2,
+      "month": "2026-10",
+      "count": 4649923.449165166
+    },
+    {
+      "horizon": 3,
+      "month": "2026-11",
+      "count": 4980053.4510703795
+    }
+  ]
+}

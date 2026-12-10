@@ -1,0 +1,46 @@
+모델 구성: baseline / service
+
+- baseline.py: 16개 구군 × 5개 대상 × 3개 예측 시점, 240개 모델.
+  독립변수 9개: 월·전년 동월 관광객 수 + 관광객 수 lag 4개 + 증감률 lag 3개.
+- service.py: 동일한 240개 구군별 모델. 서비스 화면과 메인 페이지에서 사용.
+  독립변수 26개: baseline 9개 + 연휴 3개 + 환율 4개 + 부산 전체 행사 3개 + 구군별 행사 7개.
+  학습 구간은 2023년 1월~2025년 12월(서비스 대만·미국·일본만 2024년 1월 시작)로 고정하며, 검증 중 및 서비스 내보내기에서 재학습하지 않음.
+
+결과와 시각화:
+- models/baseline/, models/service/: 구군별 학습 모델
+- results/baseline/, results/service/: 평가 지표, 중요도, 과거·미래 예측
+- results/country_trends/: 국가별 baseline/service 연도별 월간 그래프
+- results/visualizations/: 구군별 및 부산 합산 baseline/service 비교 그래프
+- results/comparison/: baseline/service 성능 비교와 구군별 MAPE
+- results/forecast/verification.json: Python/서비스 추론 대조 자료
+- results/data/, results/service_inputs/: 재현에 필요한 입력자료
+
+학습 및 결과 갱신:
+  .venv/bin/python baseline.py --workers 4
+  .venv/bin/python service.py --workers 4
+  .venv/bin/python compare.py
+  .venv/bin/python plot_district_predictions.py
+  .venv/bin/python plot_country_trends.py
+  .venv/bin/python plot_service_importance.py
+  .venv/bin/python plot_service_performance.py
+
+서비스 및 메인 페이지 예측 내보내기:
+  .venv/bin/python export_forecast_simulation.py
+  node verify_forecast_export.mjs
+
+원자료 갱신 (로컬 DB 읽기 전용):
+  .venv/bin/python export_feature_data.py
+  .venv/bin/python fetch_event_origins.py
+
+검증:
+  .venv/bin/python -m unittest discover -p 'test_*.py'
+
+대상: 대만·미국·일본·중국·외국인 전체(기타 포함).
+종속변수: 전년 동월 대비 증감률(%).
+방문객 수 복원: max(전년 동월 관광객 수 × (1 + 예측증감률 / 100), 0).
+학습: 2023년 1월~2025년 12월 고정. 서비스 대만·미국·일본만 2024년 1월~2025년 12월. 베이스라인은 모든 국가 2023년 시작 유지. 2026년은 학습에서 제외.
+검증: 가중치 고정 상태에서 2026년 관측값을 기준월까지의 lag 입력으로만 갱신.
+예측 기준월이 학습 종료월보다 이른 경우 제외: 1개월 2026년 1~8월(8건), 2개월 2~8월(7건), 3개월 3~8월(6건).
+RMSE·MAE·MSE·Cor2·MAPE는 복원한 방문객 수 기준이며, 성능 그래프의 R²는 잔차 기반 결정계수로 계산함.
+관광객 수 lag: 기준월, 기준월의 1·2·5개월 전. 증감률 lag: 기준월, 기준월의 1·2개월 전.
+서비스의 행사 변수는 기준월 자료이며 인과적 정책 효과를 의미하지 않는다.

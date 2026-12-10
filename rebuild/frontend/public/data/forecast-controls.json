@@ -1,0 +1,708 @@
+{
+  "origin_month": "2026-08",
+  "months": [
+    "2026-09",
+    "2026-10",
+    "2026-11"
+  ],
+  "controls": [
+    {
+      "key": "mapped_meetings",
+      "label": "회의·컨퍼런스",
+      "unit": "건"
+    },
+    {
+      "key": "mapped_exhibitions",
+      "label": "전시회",
+      "unit": "건"
+    },
+    {
+      "key": "mapped_performances",
+      "label": "공연·축제·이벤트",
+      "unit": "건"
+    },
+    {
+      "key": "mapped_event_days",
+      "label": "총 개최일수",
+      "unit": "일"
+    },
+    {
+      "key": "mapped_weekend_days",
+      "label": "주말 개최일수",
+      "unit": "일"
+    },
+    {
+      "key": "mapped_large_performances",
+      "label": "대형 공연·행사",
+      "unit": "건"
+    },
+    {
+      "key": "mapped_capacity_days_log",
+      "label": "공연 규모(객석×일수)",
+      "unit": "객석·일",
+      "transform": "log1p"
+    }
+  ],
+  "districts": {
+    "26110": {
+      "name": "중구",
+      "observed_maxima": {
+        "mapped_meetings": 0.0,
+        "mapped_exhibitions": 0.0,
+        "mapped_performances": 2.0,
+        "mapped_event_days": 31.0,
+        "mapped_weekend_days": 9.0,
+        "mapped_large_performances": 0.0,
+        "mapped_capacity_days_log": 539
+      },
+      "months": {
+        "2026-09": {
+          "mapped_meetings": 0,
+          "mapped_exhibitions": 0,
+          "mapped_performances": 1,
+          "mapped_event_days": 1,
+          "mapped_weekend_days": 1,
+          "mapped_large_performances": 0,
+          "mapped_capacity_days_log": 0
+        },
+        "2026-10": {
+          "mapped_meetings": 0,
+          "mapped_exhibitions": 0,
+          "mapped_performances": 0,
+          "mapped_event_days": 0,
+          "mapped_weekend_days": 0,
+          "mapped_large_performances": 0,
+          "mapped_capacity_days_log": 0
+        },
+        "2026-11": {
+          "mapped_meetings": 0,
+          "mapped_exhibitions": 0,
+          "mapped_performances": 0,
+          "mapped_event_days": 0,
+          "mapped_weekend_days": 0,
+          "mapped_large_performances": 0,
+          "mapped_capacity_days_log": 0
+        }
+      }
+    },
+    "26140": {
+      "name": "서구",
+      "observed_maxima": {
+        "mapped_meetings": 0.0,
+        "mapped_exhibitions": 0.0,
+        "mapped_performances": 0.0,
+        "mapped_event_days": 0.0,
+        "mapped_weekend_days": 0.0,
+        "mapped_large_performances": 0.0,
+        "mapped_capacity_days_log": 0
+      },
+      "months": {
+        "2026-09": {
+          "mapped_meetings": 0,
+          "mapped_exhibitions": 0,
+          "mapped_performances": 0,
+          "mapped_event_days": 0,
+          "mapped_weekend_days": 0,
+          "mapped_large_performances": 0,
+          "mapped_capacity_days_log": 0
+        },
+        "2026-10": {
+          "mapped_meetings": 0,
+          "mapped_exhibitions": 0,
+          "mapped_performances": 0,
+          "mapped_event_days": 0,
+          "mapped_weekend_days": 0,
+          "mapped_large_performances": 0,
+          "mapped_capacity_days_log": 0
+        },
+        "2026-11": {
+          "mapped_meetings": 0,
+          "mapped_exhibitions": 0,
+          "mapped_performances": 0,
+          "mapped_event_days": 0,
+          "mapped_weekend_days": 0,
+          "mapped_large_performances": 0,
+          "mapped_capacity_days_log": 0
+        }
+      }
+    },
+    "26170": {
+      "name": "동구",
+      "observed_maxima": {
+        "mapped_meetings": 64.0,
+        "mapped_exhibitions": 13.0,
+        "mapped_performances": 14.0,
+        "mapped_event_days": 150.0,
+        "mapped_weekend_days": 31.0,
+        "mapped_large_performances": 0.0,
+        "mapped_capacity_days_log": 6424
+      },
+      "months": {
+        "2026-09": {
+          "mapped_meetings": 0,
+          "mapped_exhibitions": 0,
+          "mapped_performances": 1,
+          "mapped_event_days": 1,
+          "mapped_weekend_days": 1,
+          "mapped_large_performances": 0,
+          "mapped_capacity_days_log": 0
+        },
+        "2026-10": {
+          "mapped_meetings": 0,
+          "mapped_exhibitions": 0,
+          "mapped_performances": 0,
+          "mapped_event_days": 0,
+          "mapped_weekend_days": 0,
+          "mapped_large_performances": 0,
+          "mapped_capacity_days_log": 0
+        },
+        "2026-11": {
+          "mapped_meetings": 0,
+          "mapped_exhibitions": 0,
+          "mapped_performances": 0,
+          "mapped_event_days": 0,
+          "mapped_weekend_days": 0,
+          "mapped_large_performances": 0,
+          "mapped_capacity_days_log": 0
+        }
+      }
+    },
+    "26200": {
+      "name": "영도구",
+      "observed_maxima": {
+        "mapped_meetings": 0.0,
+        "mapped_exhibitions": 0.0,
+        "mapped_performances": 1.0,
+        "mapped_event_days": 2.0,
+        "mapped_weekend_days": 2.0,
+        "mapped_large_performances": 0.0,
+        "mapped_capacity_days_log": 240
+      },
+      "months": {
+        "2026-09": {
+          "mapped_meetings": 0,
+          "mapped_exhibitions": 0,
+          "mapped_performances": 0,
+          "mapped_event_days": 0,
+          "mapped_weekend_days": 0,
+          "mapped_large_performances": 0,
+          "mapped_capacity_days_log": 0
+        },
+        "2026-10": {
+          "mapped_meetings": 0,
+          "mapped_exhibitions": 0,
+          "mapped_performances": 0,
+          "mapped_event_days": 0,
+          "mapped_weekend_days": 0,
+          "mapped_large_performances": 0,
+          "mapped_capacity_days_log": 0
+        },
+        "2026-11": {
+          "mapped_meetings": 0,
+          "mapped_exhibitions": 0,
+          "mapped_performances": 0,
+          "mapped_event_days": 0,
+          "mapped_weekend_days": 0,
+          "mapped_large_performances": 0,
+          "mapped_capacity_days_log": 0
+        }
+      }
+    },
+    "26230": {
+      "name": "부산진구",
+      "observed_maxima": {
+        "mapped_meetings": 0.0,
+        "mapped_exhibitions": 0.0,
+        "mapped_performances": 11.0,
+        "mapped_event_days": 20.0,
+        "mapped_weekend_days": 16.0,
+        "mapped_large_performances": 0.0,
+        "mapped_capacity_days_log": 2821
+      },
+      "months": {
+        "2026-09": {
+          "mapped_meetings": 0,
+          "mapped_exhibitions": 0,
+          "mapped_performances": 0,
+          "mapped_event_days": 0,
+          "mapped_weekend_days": 0,
+          "mapped_large_performances": 0,
+          "mapped_capacity_days_log": 0
+        },
+        "2026-10": {
+          "mapped_meetings": 0,
+          "mapped_exhibitions": 0,
+          "mapped_performances": 0,
+          "mapped_event_days": 0,
+          "mapped_weekend_days": 0,
+          "mapped_large_performances": 0,
+          "mapped_capacity_days_log": 0
+        },
+        "2026-11": {
+          "mapped_meetings": 0,
+          "mapped_exhibitions": 0,
+          "mapped_performances": 0,
+          "mapped_event_days": 0,
+          "mapped_weekend_days": 0,
+          "mapped_large_performances": 0,
+          "mapped_capacity_days_log": 0
+        }
+      }
+    },
+    "26260": {
+      "name": "동래구",
+      "observed_maxima": {
+        "mapped_meetings": 0.0,
+        "mapped_exhibitions": 0.0,
+        "mapped_performances": 3.0,
+        "mapped_event_days": 3.0,
+        "mapped_weekend_days": 0.0,
+        "mapped_large_performances": 0.0,
+        "mapped_capacity_days_log": 0
+      },
+      "months": {
+        "2026-09": {
+          "mapped_meetings": 0,
+          "mapped_exhibitions": 0,
+          "mapped_performances": 0,
+          "mapped_event_days": 0,
+          "mapped_weekend_days": 0,
+          "mapped_large_performances": 0,
+          "mapped_capacity_days_log": 0
+        },
+        "2026-10": {
+          "mapped_meetings": 0,
+          "mapped_exhibitions": 0,
+          "mapped_performances": 1,
+          "mapped_event_days": 3,
+          "mapped_weekend_days": 2,
+          "mapped_large_performances": 0,
+          "mapped_capacity_days_log": 0
+        },
+        "2026-11": {
+          "mapped_meetings": 0,
+          "mapped_exhibitions": 0,
+          "mapped_performances": 0,
+          "mapped_event_days": 0,
+          "mapped_weekend_days": 0,
+          "mapped_large_performances": 0,
+          "mapped_capacity_days_log": 0
+        }
+      }
+    },
+    "26290": {
+      "name": "남구",
+      "observed_maxima": {
+        "mapped_meetings": 0.0,
+        "mapped_exhibitions": 0.0,
+        "mapped_performances": 3.0,
+        "mapped_event_days": 5.0,
+        "mapped_weekend_days": 5.0,
+        "mapped_large_performances": 0.0,
+        "mapped_capacity_days_log": 8635
+      },
+      "months": {
+        "2026-09": {
+          "mapped_meetings": 0,
+          "mapped_exhibitions": 0,
+          "mapped_performances": 0,
+          "mapped_event_days": 0,
+          "mapped_weekend_days": 0,
+          "mapped_large_performances": 0,
+          "mapped_capacity_days_log": 0
+        },
+        "2026-10": {
+          "mapped_meetings": 0,
+          "mapped_exhibitions": 0,
+          "mapped_performances": 0,
+          "mapped_event_days": 0,
+          "mapped_weekend_days": 0,
+          "mapped_large_performances": 0,
+          "mapped_capacity_days_log": 0
+        },
+        "2026-11": {
+          "mapped_meetings": 0,
+          "mapped_exhibitions": 0,
+          "mapped_performances": 0,
+          "mapped_event_days": 0,
+          "mapped_weekend_days": 0,
+          "mapped_large_performances": 0,
+          "mapped_capacity_days_log": 0
+        }
+      }
+    },
+    "26320": {
+      "name": "북구",
+      "observed_maxima": {
+        "mapped_meetings": 0.0,
+        "mapped_exhibitions": 0.0,
+        "mapped_performances": 1.0,
+        "mapped_event_days": 3.0,
+        "mapped_weekend_days": 2.0,
+        "mapped_large_performances": 0.0,
+        "mapped_capacity_days_log": 0
+      },
+      "months": {
+        "2026-09": {
+          "mapped_meetings": 0,
+          "mapped_exhibitions": 0,
+          "mapped_performances": 0,
+          "mapped_event_days": 0,
+          "mapped_weekend_days": 0,
+          "mapped_large_performances": 0,
+          "mapped_capacity_days_log": 0
+        },
+        "2026-10": {
+          "mapped_meetings": 0,
+          "mapped_exhibitions": 0,
+          "mapped_performances": 0,
+          "mapped_event_days": 0,
+          "mapped_weekend_days": 0,
+          "mapped_large_performances": 0,
+          "mapped_capacity_days_log": 0
+        },
+        "2026-11": {
+          "mapped_meetings": 0,
+          "mapped_exhibitions": 0,
+          "mapped_performances": 0,
+          "mapped_event_days": 0,
+          "mapped_weekend_days": 0,
+          "mapped_large_performances": 0,
+          "mapped_capacity_days_log": 0
+        }
+      }
+    },
+    "26350": {
+      "name": "해운대구",
+      "observed_maxima": {
+        "mapped_meetings": 135.0,
+        "mapped_exhibitions": 30.0,
+        "mapped_performances": 28.0,
+        "mapped_event_days": 285.0,
+        "mapped_weekend_days": 95.0,
+        "mapped_large_performances": 5.0,
+        "mapped_capacity_days_log": 48683
+      },
+      "months": {
+        "2026-09": {
+          "mapped_meetings": 1,
+          "mapped_exhibitions": 0,
+          "mapped_performances": 1,
+          "mapped_event_days": 32,
+          "mapped_weekend_days": 8,
+          "mapped_large_performances": 0,
+          "mapped_capacity_days_log": 0
+        },
+        "2026-10": {
+          "mapped_meetings": 0,
+          "mapped_exhibitions": 0,
+          "mapped_performances": 2,
+          "mapped_event_days": 41,
+          "mapped_weekend_days": 11,
+          "mapped_large_performances": 0,
+          "mapped_capacity_days_log": 0
+        },
+        "2026-11": {
+          "mapped_meetings": 0,
+          "mapped_exhibitions": 0,
+          "mapped_performances": 0,
+          "mapped_event_days": 0,
+          "mapped_weekend_days": 0,
+          "mapped_large_performances": 0,
+          "mapped_capacity_days_log": 0
+        }
+      }
+    },
+    "26380": {
+      "name": "사하구",
+      "observed_maxima": {
+        "mapped_meetings": 0.0,
+        "mapped_exhibitions": 0.0,
+        "mapped_performances": 1.0,
+        "mapped_event_days": 2.0,
+        "mapped_weekend_days": 2.0,
+        "mapped_large_performances": 0.0,
+        "mapped_capacity_days_log": 0
+      },
+      "months": {
+        "2026-09": {
+          "mapped_meetings": 0,
+          "mapped_exhibitions": 0,
+          "mapped_performances": 0,
+          "mapped_event_days": 0,
+          "mapped_weekend_days": 0,
+          "mapped_large_performances": 0,
+          "mapped_capacity_days_log": 0
+        },
+        "2026-10": {
+          "mapped_meetings": 0,
+          "mapped_exhibitions": 0,
+          "mapped_performances": 0,
+          "mapped_event_days": 0,
+          "mapped_weekend_days": 0,
+          "mapped_large_performances": 0,
+          "mapped_capacity_days_log": 0
+        },
+        "2026-11": {
+          "mapped_meetings": 0,
+          "mapped_exhibitions": 0,
+          "mapped_performances": 0,
+          "mapped_event_days": 0,
+          "mapped_weekend_days": 0,
+          "mapped_large_performances": 0,
+          "mapped_capacity_days_log": 0
+        }
+      }
+    },
+    "26410": {
+      "name": "금정구",
+      "observed_maxima": {
+        "mapped_meetings": 0.0,
+        "mapped_exhibitions": 0.0,
+        "mapped_performances": 6.0,
+        "mapped_event_days": 28.0,
+        "mapped_weekend_days": 10.0,
+        "mapped_large_performances": 0.0,
+        "mapped_capacity_days_log": 6700
+      },
+      "months": {
+        "2026-09": {
+          "mapped_meetings": 0,
+          "mapped_exhibitions": 0,
+          "mapped_performances": 0,
+          "mapped_event_days": 0,
+          "mapped_weekend_days": 0,
+          "mapped_large_performances": 0,
+          "mapped_capacity_days_log": 0
+        },
+        "2026-10": {
+          "mapped_meetings": 0,
+          "mapped_exhibitions": 0,
+          "mapped_performances": 1,
+          "mapped_event_days": 3,
+          "mapped_weekend_days": 2,
+          "mapped_large_performances": 0,
+          "mapped_capacity_days_log": 0
+        },
+        "2026-11": {
+          "mapped_meetings": 0,
+          "mapped_exhibitions": 0,
+          "mapped_performances": 0,
+          "mapped_event_days": 0,
+          "mapped_weekend_days": 0,
+          "mapped_large_performances": 0,
+          "mapped_capacity_days_log": 0
+        }
+      }
+    },
+    "26440": {
+      "name": "강서구",
+      "observed_maxima": {
+        "mapped_meetings": 0.0,
+        "mapped_exhibitions": 0.0,
+        "mapped_performances": 1.0,
+        "mapped_event_days": 1.0,
+        "mapped_weekend_days": 0.0,
+        "mapped_large_performances": 0.0,
+        "mapped_capacity_days_log": 0
+      },
+      "months": {
+        "2026-09": {
+          "mapped_meetings": 0,
+          "mapped_exhibitions": 0,
+          "mapped_performances": 0,
+          "mapped_event_days": 0,
+          "mapped_weekend_days": 0,
+          "mapped_large_performances": 0,
+          "mapped_capacity_days_log": 0
+        },
+        "2026-10": {
+          "mapped_meetings": 0,
+          "mapped_exhibitions": 0,
+          "mapped_performances": 0,
+          "mapped_event_days": 0,
+          "mapped_weekend_days": 0,
+          "mapped_large_performances": 0,
+          "mapped_capacity_days_log": 0
+        },
+        "2026-11": {
+          "mapped_meetings": 0,
+          "mapped_exhibitions": 0,
+          "mapped_performances": 0,
+          "mapped_event_days": 0,
+          "mapped_weekend_days": 0,
+          "mapped_large_performances": 0,
+          "mapped_capacity_days_log": 0
+        }
+      }
+    },
+    "26470": {
+      "name": "연제구",
+      "observed_maxima": {
+        "mapped_meetings": 0.0,
+        "mapped_exhibitions": 0.0,
+        "mapped_performances": 0.0,
+        "mapped_event_days": 0.0,
+        "mapped_weekend_days": 0.0,
+        "mapped_large_performances": 0.0,
+        "mapped_capacity_days_log": 0
+      },
+      "months": {
+        "2026-09": {
+          "mapped_meetings": 0,
+          "mapped_exhibitions": 0,
+          "mapped_performances": 0,
+          "mapped_event_days": 0,
+          "mapped_weekend_days": 0,
+          "mapped_large_performances": 0,
+          "mapped_capacity_days_log": 0
+        },
+        "2026-10": {
+          "mapped_meetings": 0,
+          "mapped_exhibitions": 0,
+          "mapped_performances": 0,
+          "mapped_event_days": 0,
+          "mapped_weekend_days": 0,
+          "mapped_large_performances": 0,
+          "mapped_capacity_days_log": 0
+        },
+        "2026-11": {
+          "mapped_meetings": 0,
+          "mapped_exhibitions": 0,
+          "mapped_performances": 0,
+          "mapped_event_days": 0,
+          "mapped_weekend_days": 0,
+          "mapped_large_performances": 0,
+          "mapped_capacity_days_log": 0
+        }
+      }
+    },
+    "26500": {
+      "name": "수영구",
+      "observed_maxima": {
+        "mapped_meetings": 0.0,
+        "mapped_exhibitions": 0.0,
+        "mapped_performances": 6.0,
+        "mapped_event_days": 11.0,
+        "mapped_weekend_days": 10.0,
+        "mapped_large_performances": 5.0,
+        "mapped_capacity_days_log": 28470
+      },
+      "months": {
+        "2026-09": {
+          "mapped_meetings": 0,
+          "mapped_exhibitions": 0,
+          "mapped_performances": 0,
+          "mapped_event_days": 0,
+          "mapped_weekend_days": 0,
+          "mapped_large_performances": 0,
+          "mapped_capacity_days_log": 0
+        },
+        "2026-10": {
+          "mapped_meetings": 0,
+          "mapped_exhibitions": 0,
+          "mapped_performances": 0,
+          "mapped_event_days": 0,
+          "mapped_weekend_days": 0,
+          "mapped_large_performances": 0,
+          "mapped_capacity_days_log": 0
+        },
+        "2026-11": {
+          "mapped_meetings": 0,
+          "mapped_exhibitions": 0,
+          "mapped_performances": 0,
+          "mapped_event_days": 0,
+          "mapped_weekend_days": 0,
+          "mapped_large_performances": 0,
+          "mapped_capacity_days_log": 0
+        }
+      }
+    },
+    "26530": {
+      "name": "사상구",
+      "observed_maxima": {
+        "mapped_meetings": 0.0,
+        "mapped_exhibitions": 0.0,
+        "mapped_performances": 2.0,
+        "mapped_event_days": 12.0,
+        "mapped_weekend_days": 4.0,
+        "mapped_large_performances": 0.0,
+        "mapped_capacity_days_log": 0
+      },
+      "months": {
+        "2026-09": {
+          "mapped_meetings": 0,
+          "mapped_exhibitions": 0,
+          "mapped_performances": 0,
+          "mapped_event_days": 0,
+          "mapped_weekend_days": 0,
+          "mapped_large_performances": 0,
+          "mapped_capacity_days_log": 0
+        },
+        "2026-10": {
+          "mapped_meetings": 0,
+          "mapped_exhibitions": 0,
+          "mapped_performances": 1,
+          "mapped_event_days": 3,
+          "mapped_weekend_days": 2,
+          "mapped_large_performances": 0,
+          "mapped_capacity_days_log": 0
+        },
+        "2026-11": {
+          "mapped_meetings": 0,
+          "mapped_exhibitions": 0,
+          "mapped_performances": 0,
+          "mapped_event_days": 0,
+          "mapped_weekend_days": 0,
+          "mapped_large_performances": 0,
+          "mapped_capacity_days_log": 0
+        }
+      }
+    },
+    "26710": {
+      "name": "기장군",
+      "observed_maxima": {
+        "mapped_meetings": 0.0,
+        "mapped_exhibitions": 0.0,
+        "mapped_performances": 2.0,
+        "mapped_event_days": 31.0,
+        "mapped_weekend_days": 8.0,
+        "mapped_large_performances": 0.0,
+        "mapped_capacity_days_log": 0
+      },
+      "months": {
+        "2026-09": {
+          "mapped_meetings": 0,
+          "mapped_exhibitions": 0,
+          "mapped_performances": 0,
+          "mapped_event_days": 0,
+          "mapped_weekend_days": 0,
+          "mapped_large_performances": 0,
+          "mapped_capacity_days_log": 0
+        },
+        "2026-10": {
+          "mapped_meetings": 0,
+          "mapped_exhibitions": 0,
+          "mapped_performances": 0,
+          "mapped_event_days": 0,
+          "mapped_weekend_days": 0,
+          "mapped_large_performances": 0,
+          "mapped_capacity_days_log": 0
+        },
+        "2026-11": {
+          "mapped_meetings": 0,
+          "mapped_exhibitions": 0,
+          "mapped_performances": 0,
+          "mapped_event_days": 0,
+          "mapped_weekend_days": 0,
+          "mapped_large_performances": 0,
+          "mapped_capacity_days_log": 0
+        }
+      }
+    }
+  },
+  "source": "Location-resolved registered event catalog snapshot; not complete regional event totals",
+  "model_event_timing": "origin_month",
+  "input_preview_only": true,
+  "target_month_inference_connected": false
+}

@@ -7,7 +7,7 @@
 .forecast-page__preview { padding:6px 10px; border-radius:4px; background:#f2f6f9; color:#71879a; font-size:11px; white-space:nowrap; }
 .forecast-page__layout { display:grid; grid-template-columns:250px minmax(0,1fr); gap:28px; align-items:start; }
 .forecast-conditions { padding:20px; border:1px solid #e0e8ef; border-radius:8px; background:#f9fbfd; }
-.forecast-conditions__scope { display:grid; gap:17px; }
+.forecast-conditions__scope { display:grid; align-content:start; gap:17px; }
 .forecast-conditions label { display:grid; gap:8px; font-size:12px; color:#526d80; }
 .forecast-conditions select, .forecast-conditions input[type=month] { width:100%; min-width:0; height:38px; padding:0 10px; border:1px solid #ccdce9; border-radius:5px; background:#fff; color:#12344b; font:inherit; font-size:13px; color-scheme:light; }
 .forecast-conditions fieldset { min-width:0; margin:0; padding:0; border:0; }
@@ -20,6 +20,12 @@
 .forecast-conditions__title button { padding:3px 0; border:0; background:transparent; color:#7890a2; font:inherit; font-size:11px; cursor:pointer; }
 .forecast-condition { margin-top:18px; }
 .forecast-condition > label { display:flex; align-items:center; justify-content:space-between; color:#34546c; }
+.forecast-condition > label { flex-wrap:wrap; gap:8px; }
+.forecast-condition > label > span:first-child { min-width:0; }
+.forecast-condition__value { display:flex; align-items:center; gap:4px; flex-shrink:0; }
+.forecast-condition__value input[type=number] { width:76px; height:30px; margin:0; padding:4px 5px; border:1px solid #ccdce9; border-radius:4px; background:#fff; color:#0077b5; font:inherit; font-weight:600; text-align:right; }
+.forecast-condition__value small { font-size:10px; font-weight:400; }
+.forecast-conditions__title button:disabled { cursor:default; opacity:.5; }
 .forecast-condition output { color:#0077b5; font-size:16px; font-weight:700; }
 .forecast-condition output small { margin-left:3px; font-size:11px; font-weight:400; }
 .forecast-condition input { width:100%; margin:12px 0 4px; accent-color:#087ab5; cursor:pointer; }
@@ -40,13 +46,25 @@
 .forecast-results__countries button > span > small { color:#8498a7; font-size:9px; font-weight:400; }
 .forecast-results__countries strong { display:flex; align-items:baseline; gap:8px; margin-top:16px; color:#b1c0cb; font-size:26px; font-weight:500; }
 .forecast-results__countries strong small { color:#8e9fac; font-size:11px; }
+.forecast-results__countries strong.forecast-results__number { color:#12344b; font-size:clamp(18px,1.7vw,26px); }
+.forecast-results__target { margin-top:10px; color:#71879a; font-size:10px; }
+.forecast-results__error { padding:12px; border:1px solid #eac7bd; border-radius:6px; background:#fff7f4; color:#8c3522; font-size:13px; }
 .forecast-results__change { margin-top:8px; color:#94a4b1; font-size:10px; }
-.forecast-comparison { margin-top:26px; }
+.forecast-comparison { margin-top:0; }
 .forecast-comparison__heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }
 .forecast-comparison__legend { display:flex; gap:14px; color:#7b91a2; font-size:10px; }
 .forecast-comparison__legend span { display:flex; align-items:center; gap:5px; }
 .forecast-comparison__legend i { width:15px; height:3px; border-radius:2px; background:#bfd0dc; }
 .forecast-comparison__legend span:last-child i { background:#1581ba; }
+.forecast-comparison__legend .forecast-legend__actual i { background:#173c53; }
+.forecast-chart__scroll { width:100%; margin-top:24px; overflow-x:auto; }
+.forecast-chart { display:block; width:100%; min-width:600px; height:auto; }
+.forecast-chart text { fill:#728797; font-size:12px; font-family:inherit; }
+.forecast-chart__hit { cursor:crosshair; }
+.forecast-chart__hit:focus-visible { outline:none; stroke:#087ab5; stroke-width:2px; }
+.forecast-chart .forecast-chart__tooltip text { fill:#34546c; font-size:14px; }
+.forecast-chart .forecast-chart__tooltip-title, .forecast-chart .forecast-chart__tooltip-value { fill:#12344b; font-weight:600; }
+.forecast-details tbody td { color:#34546c; }
 .forecast-comparison__plot { position:relative; height:clamp(210px,28vh,280px); margin-top:22px; padding:24px 6px 25px; }
 .forecast-comparison__unit { position:absolute; top:0; left:0; color:#93a3af; font-size:10px; }
 .forecast-comparison__grid { display:flex; flex-direction:column; justify-content:space-between; height:100%; border-left:1px solid #e8eef3; }
@@ -67,6 +85,30 @@
 .forecast-details th:first-child { text-align:left; }
 .forecast-details tbody th { font-weight:500; }
 .forecast-details td { color:#b2c0ca; }
+.forecast-importance { margin-top:28px; padding-top:22px; border-top:1px solid #e5edf3; }
+.forecast-importance__heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px; }
+.forecast-importance__heading p { margin:6px 0 0; color:#71879a; font-size:12px; }
+.forecast-importance__heading > span { color:#8295a4; font-size:11px; }
+.forecast-importance__cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.forecast-importance__card { min-width:0; padding:18px 16px; border:1px solid #e0e8ef; border-radius:8px; background:linear-gradient(160deg,#f6fafd,#fff 55%); }
+.forecast-importance__card header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; padding-bottom:14px; border-bottom:1px solid #e5edf3; }
+.forecast-importance__card h3 { margin:0; color:#12344b; font-size:14px; }
+.forecast-importance__card header > span { color:#7d92a2; font-size:10px; }
+.forecast-importance__card ol { display:grid; gap:22px; list-style:none; margin:20px 0 2px; padding:0; }
+.forecast-importance__label { display:grid; grid-template-columns:16px minmax(0,1fr) auto; align-items:start; gap:6px; font-size:12px; line-height:1.5; }
+.forecast-importance__rank { color:#8a9dab; font-size:11px; }
+.forecast-importance__label > span:nth-child(2) { overflow-wrap:anywhere; }
+.forecast-importance__label > span > small { display:block; color:#087ab5; font-size:10px; font-weight:400; }
+.forecast-importance__label strong { color:#34546c; font-size:15px; line-height:1.25; white-space:nowrap; }
+.forecast-importance__label strong small { margin-left:2px; font-size:10px; font-weight:400; }
+.forecast-importance__card li:first-child strong { color:#087ab5; }
+.forecast-importance__track { height:5px; margin:10px 0 0 22px; overflow:hidden; border-radius:4px; background:#eaf0f5; }
+.forecast-importance__track > span { display:block; height:100%; border-radius:inherit; background:#8cb9d1; }
+.forecast-importance__card li:first-child .forecast-importance__track > span { background:#087ab5; }
+.forecast-importance__note { margin:14px 0 0; color:#7d92a2; font-size:11px; line-height:1.7; }
+@media (max-width:1100px) {
+  .forecast-importance__cards { grid-template-columns:minmax(0,1fr); }
+}
 .forecast-details tbody tr:last-child { background:#fafcfd; }
 .forecast-page button:focus-visible, .forecast-page input:focus-visible, .forecast-page select:focus-visible { outline:2px solid #0080bd; outline-offset:3px; }
 @media (max-width:1000px) {
@@ -80,8 +122,12 @@
   .forecast-page h1 { font-size:20px; }
   .forecast-page__heading { align-items:start; }
   .forecast-page__layout { grid-template-columns:minmax(0,1fr); }
-  .forecast-conditions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; }
-  .forecast-conditions__adjust { margin:0; padding:0; border:0; }
+  .forecast-conditions { display:block; }
+  .forecast-conditions__scope { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .forecast-conditions__scope h2 { grid-column:1 / -1; }
+  .forecast-conditions__adjust { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
+  .forecast-conditions__title { grid-column:1 / -1; margin-bottom:0; }
+  .forecast-condition { margin-top:0; }
   .forecast-conditions__fixed { margin-top:0; grid-column:1 / -1; }
   .forecast-conditions__run { grid-column:1 / -1; margin:0; }
   .forecast-results__countries { grid-template-columns:repeat(5,minmax(0,1fr)); gap:5px; }
@@ -90,7 +136,7 @@
   .forecast-results__countries button > span > small { display:block; margin-top:3px; }
 }
 @media (max-width:400px) {
-  .forecast-conditions { grid-template-columns:minmax(0,1fr); }
+  .forecast-conditions__adjust { grid-template-columns:minmax(0,1fr); }
   .forecast-conditions__adjust { padding-top:18px; border-top:1px solid #e1e8ee; }
   .forecast-results__countries { grid-template-columns:repeat(3,minmax(0,1fr)); }
 }

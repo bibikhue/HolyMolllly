@@ -471,6 +471,11 @@ main:has(.dashboard-home) {
 .dashboard-panel--trend > section {
   overflow: hidden;
 }
+.dashboard-trend-legend { display:flex; justify-content:flex-end; gap:16px; margin:-4px 4px 12px; color:#718399; font-size:11px; }
+.dashboard-trend-legend span { display:flex; align-items:center; gap:6px; }
+.dashboard-trend-legend i { width:18px; height:3px; border-radius:2px; background:#2878f0; }
+.dashboard-trend-legend span:last-child:not(:first-child) i { background:#e34b4b; }
+.dashboard-trend-status { margin:8px 0 0; color:#718399; font-size:11px; }
 .dashboard-panel--trend .xtick text,
 .dashboard-panel--trend .ytick text {
   font-weight: 400;

@@ -9,7 +9,7 @@ const Plot = createPlotlyComponent(Plotly);
 const formatNumber = (value) => value.toLocaleString("ko-KR");
 
 /** series: [{ name, x, y, color? }]. Missing values should be null. */
-export default function LineChart({ title, showTitle = true, series = [], width = 880, height = 360, scale = 1, yTitle = "값", unit = "", formatValue = formatNumber, xAxis = {}, yAxis = {}, plotShapes, legendTitle = "국가", responsive = false, plotMargin = {}, lineWidth = 1.8 }) {
+export default function LineChart({ title, showTitle = true, showLegend, series = [], width = 880, height = 360, scale = 1, yTitle = "값", unit = "", formatValue = formatNumber, xAxis = {}, yAxis = {}, plotShapes, legendTitle = "국가", responsive = false, plotMargin = {}, lineWidth = 1.8 }) {
   const containerRef = useRef(null);
   const [measuredWidth, setMeasuredWidth] = useState(width);
   useLayoutEffect(() => {
@@ -38,6 +38,7 @@ export default function LineChart({ title, showTitle = true, series = [], width 
             width: responsive ? measuredWidth : width, height, margin: { t: 12, r: 12, b: 78, l: 64, ...plotMargin },
             paper_bgcolor: "transparent", plot_bgcolor: "transparent",
             shapes: plotShapes,
+            showlegend: showLegend,
             font: { family: "Pretendard, sans-serif", size: 12, color: "#4f6577" },
             xaxis: { type: "date", title: { text: "연월" }, tickformat: "%Y-%m", tickangle: -90, showgrid: false, showline: true, linecolor: "#cbd5df", automargin: true, ...xAxis },
             yaxis: { title: { text: yTitle }, rangemode: "tozero", gridcolor: "#edf1f5", zeroline: false, automargin: true, ...yAxis },

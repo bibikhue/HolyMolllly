@@ -1,0 +1,106 @@
+{
+  "training_period": [
+    "2023-01",
+    "2025-12"
+  ],
+  "validation_month_counts": {
+    "1": 8,
+    "2": 7,
+    "3": 6
+  },
+  "service_assets_updated": true,
+  "issue": "Service Taiwan/US/Japan train on 2024-2025; China/all-foreigner and every baseline model retain 2023-2025. Fixed weights during 2026 validation.",
+  "example": {
+    "district": "부산진구",
+    "country": "대만",
+    "target_month": "2023-01",
+    "actual_count": 20154,
+    "previous_year_count": 2,
+    "yoy_growth_pct": 1007600
+  },
+  "future_country_totals": [
+    {
+      "country": "대만",
+      "horizon": 1,
+      "predicted_count": 954333.7659015352
+    },
+    {
+      "country": "대만",
+      "horizon": 2,
+      "predicted_count": 990610.1722952337
+    },
+    {
+      "country": "대만",
+      "horizon": 3,
+      "predicted_count": 1075617.2015068159
+    },
+    {
+      "country": "미국",
+      "horizon": 1,
+      "predicted_count": 314395.696807883
+    },
+    {
+      "country": "미국",
+      "horizon": 2,
+      "predicted_count": 298796.3769841651
+    },
+    {
+      "country": "미국",
+      "horizon": 3,
+      "predicted_count": 272607.3489328764
+    },
+    {
+      "country": "외국인 전체",
+      "horizon": 1,
+      "predicted_count": 3870551.7725581722
+    },
+    {
+      "country": "외국인 전체",
+      "horizon": 2,
+      "predicted_count": 4649923.449165166
+    },
+    {
+      "country": "외국인 전체",
+      "horizon": 3,
+      "predicted_count": 4980053.451070379
+    },
+    {
+      "country": "일본",
+      "horizon": 1,
+      "predicted_count": 525247.6117395873
+    },
+    {
+      "country": "일본",
+      "horizon": 2,
+      "predicted_count": 687289.8207542252
+    },
+    {
+      "country": "일본",
+      "horizon": 3,
+      "predicted_count": 787911.583015333
+    },
+    {
+      "country": "중국",
+      "horizon": 1,
+      "predicted_count": 645268.7822939167
+    },
+    {
+      "country": "중국",
+      "horizon": 2,
+      "predicted_count": 657396.5862470779
+    },
+    {
+      "country": "중국",
+      "horizon": 3,
+      "predicted_count": 413787.0077217102
+    }
+  ],
+  "training_start_by_country": {
+    "대만": "2024-01-01",
+    "미국": "2024-01-01",
+    "일본": "2024-01-01",
+    "중국": "2023-01-01",
+    "외국인 전체": "2023-01-01"
+  },
+  "deployment": "Local workspace assets only; no production deployment"
+}

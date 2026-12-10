@@ -1,0 +1,40 @@
+{
+  "renderer": "matplotlib",
+  "format": "PNG",
+  "figures": 10,
+  "style": {
+    "historical_years": [
+      "#9BBFDF",
+      "#568DBD",
+      "#235A87"
+    ],
+    "current_year": "#A51D38",
+    "forecasts": [
+      "#D94A4F",
+      "#E98763",
+      "#B85B82"
+    ],
+    "legend": "bottom, two rows, 16pt"
+  },
+  "scope": "16 independent district forecasts summed by country",
+  "markets": [
+    "대만",
+    "미국",
+    "일본",
+    "중국",
+    "외국인 전체"
+  ],
+  "versions": [
+    "baseline",
+    "service"
+  ],
+  "evaluation": "Fixed training 2023-2025 (service Taiwan/US/Japan: 2024-2025); 1m Jan-Aug 2026, 2m Feb-Aug, 3m Mar-Aug; no refitting",
+  "zero_completion": "Absent nationality cells within observed district-month groups are zero-completed; entire unobserved months remain missing.",
+  "unit": "visit counts",
+  "years": [
+    2023,
+    2024,
+    2025,
+    2026
+  ]
+}

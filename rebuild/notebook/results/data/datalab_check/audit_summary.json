@@ -1,0 +1,54 @@
+{
+  "checked_date_kst": "2026-12-10",
+  "endpoint": "https://datalab.visitkorea.or.kr/visualize/getTempleteData.do",
+  "nationality_query": "LN_10_01_002",
+  "total_query": "LN_10_01_001",
+  "crosschecks": [
+    {
+      "month": "202601",
+      "district_code": "26320",
+      "returned_nationalities": 24,
+      "official_total": 13162.0,
+      "nationality_sum": 13163.0,
+      "difference": 1.0
+    },
+    {
+      "month": "202606",
+      "district_code": "26320",
+      "returned_nationalities": 24,
+      "official_total": 27195.0,
+      "nationality_sum": 27196.0,
+      "difference": 1.0
+    },
+    {
+      "month": "202602",
+      "district_code": "26320",
+      "returned_nationalities": 25,
+      "official_total": 13930.0,
+      "nationality_sum": 13929.0,
+      "difference": -1.0
+    },
+    {
+      "month": "202501",
+      "district_code": "26320",
+      "returned_nationalities": 23,
+      "official_total": 13987.0,
+      "nationality_sum": 13988.0,
+      "difference": 1.0
+    },
+    {
+      "month": "202501",
+      "district_code": "26470",
+      "returned_nationalities": 24,
+      "official_total": 21982.0,
+      "nationality_sum": 21982.0,
+      "difference": 0.0
+    }
+  ],
+  "finding": "Missing nationality rows persist in direct API re-query. Returned nationality counts sum to the official district-month foreigner total within one count in all five checks, including a complete 25-nationality control.",
+  "interpretation": "Zero completion of absent nationality cells inside successful district-month responses is a reasonable aggregation convention for the checked cases. It is not proof that every absent cell is physically zero.",
+  "not_verified": "No explicit official rule declaring all absent nationality rows to be zero was found.",
+  "recommended_scope": "Apply only to successful, nonempty district-month observations; keep failed requests and entirely unobserved months missing. Retain a zero-completion indicator and total reconciliation.",
+  "model_changes": "None: existing models, source CSV and evaluation results were not changed during this investigation.",
+  "official_metadata": "https://datalab.visitkorea.or.kr/datalab/portal/getMetaInfoList.do"
+}

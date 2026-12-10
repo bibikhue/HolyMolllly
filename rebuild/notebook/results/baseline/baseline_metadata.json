@@ -1,0 +1,40 @@
+{
+  "version": "baseline",
+  "granularity": "16 independent districts × 5 markets × 3 horizons",
+  "models": 240,
+  "features": [
+    "month",
+    "prev_year_cnt",
+    "lag_1",
+    "lag_2",
+    "lag_3",
+    "lag_6",
+    "growth_lag_1",
+    "growth_lag_2",
+    "growth_lag_3"
+  ],
+  "algorithm": "RandomForest: 200 trees, min_samples_leaf=2, random_state=42",
+  "target": "year-over-year growth (%), then reconstructed to nonnegative visitor counts",
+  "training_start": "2023-01-01",
+  "training_end": "2025-12-01",
+  "evaluation": "Fixed 2023-2025 training; 2026 sequential validation without refitting. 1m Jan-Aug, 2m Feb-Aug, 3m Mar-Aug.",
+  "validation_n_by_horizon": {
+    "1": 8,
+    "2": 7,
+    "3": 6
+  },
+  "source_sha256": "546ec0a46e51e1da432f13e53a61addc03c67671193d8e563c78f910ed532076",
+  "missing_policy": "Absent nationality cells within observed district-month groups are zero-completed by user instruction. Entirely unobserved district-months remain missing.",
+  "zero_filled_source_cells": 892,
+  "elapsed_seconds": 45.37354147620499,
+  "limitations": [
+    "Baseline uses month, previous-year count and visitor/growth lags. RF settings are fixed.",
+    "Baseline excludes holidays, FX, spending and events. The service model is trained separately with 26 features.",
+    "Do not infer causal effects of events, facilities, or policy changes from these predictions.",
+    "Zero-completed cells are an explicit modeling convention, not a claim that physical visitor counts were verified as zero. Source CSV remains unchanged.",
+    "City aggregation requires all 16 district forecasts; incomplete months excluded from comparison.",
+    "Cor2 = squared Pearson correlation, not R2; metrics use reconstructed visit counts.",
+    "Monthly data are assumed available at origin end; publication delays not simulated.",
+    "District sums contain repeated visits; they are not unique visitors across Busan."
+  ]
+}

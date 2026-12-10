@@ -1,0 +1,9 @@
+{
+  "source": "models/service/*.joblib: final models used by the service",
+  "model_count": 240,
+  "feature_count": 26,
+  "aggregation": "equal-weight arithmetic mean across all models",
+  "importance": "Random Forest impurity importance for year-over-year growth prediction",
+  "lag_grouping": false,
+  "sum_mean_importance": 1.0
+}

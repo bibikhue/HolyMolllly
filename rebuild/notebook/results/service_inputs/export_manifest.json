@@ -1,0 +1,22 @@
+{
+  "country_spending": {
+    "rows": 21529,
+    "sha256": "2615821f650cb7a23c2d528b11a63dd1630f553c10511da348bd871d31df7dbc"
+  },
+  "country_industry": {
+    "rows": 106699,
+    "sha256": "081eb5264d8b6dd23f4a0882d93a8cadb3777216d1360dba7fa2b85c23408fc8"
+  },
+  "interest": {
+    "rows": 3179,
+    "sha256": "90aa694fb476240e055ab9e88b094a95115320dc58c26534a3dc81cd9d832477"
+  },
+  "events": {
+    "rows": 7814,
+    "sha256": "134ac06a75359c1f6ddbcc0665cc9db9b2455c365a0585a9bc194f89a439418a"
+  },
+  "places": {
+    "rows": 15327,
+    "sha256": "9a531d2e858fd3cc1084b1016fe458d9268a7e9a7b7f62e7d9320904f4ddb1c1"
+  }
+}

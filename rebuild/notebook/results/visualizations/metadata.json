@@ -1,0 +1,25 @@
+{
+  "source": "independent district baseline/service only; archived sumation and pooled-country predictions excluded",
+  "figure_count": 51,
+  "district_count": 16,
+  "markets": [
+    "대만",
+    "미국",
+    "일본",
+    "중국",
+    "외국인 전체"
+  ],
+  "horizons": [
+    1,
+    2,
+    3
+  ],
+  "evaluation": "Fixed training 2023-2025 (service Taiwan/US/Japan: 2024-2025); 2026 validation at origins on/after 2025-12; no refitting",
+  "missing": "all eight months retained on x-axis; entire unobserved district-months remain missing",
+  "zero_completion": "Absent nationality cells in observed district-month groups are zero-completed; entirely unobserved groups remain missing.",
+  "series": [
+    "actual",
+    "baseline",
+    "service"
+  ]
+}

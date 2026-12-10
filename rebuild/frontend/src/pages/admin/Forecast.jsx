@@ -1,67 +1,129 @@
-import { useTranslation } from "react-i18next";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAnalysisFilter } from "../../components/analysisFilters";
+import { conditionKey, getConditionValues, updateConditionValues } from "./forecastConditions";
+import { predictMarkets } from "./forecastPredict";
+import { aggregateMarkets, withCityDistrict } from "./forecastAggregate";
+import ForecastChart from "./ForecastChart";
 import "./Forecast.css";
 
-const COUNTRIES = [{ name:"일본", code:"392" },{ name:"대만", code:"158" },{ name:"중국", code:"156" },{ name:"미국", code:"840" },{ name:"종합", code:"all" }];
-const CONDITIONS = ["축제·행사", "공연·전시", "체험 프로그램"];
-function TrendIcon() {
-  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M4 17l5-5 4 3 7-9M14 6h6v6" /></svg>;
+const COUNTRIES = [{ name: "일본", code: "392" }, { name: "대만", code: "158" }, { name: "중국", code: "156" }, { name: "미국", code: "840" }, { name: "전체 국가", code: "all" }];
+const formatNumber = value => Math.round(value).toLocaleString("ko-KR");
+const formatMonth = month => `${month.slice(0, 4)}년 ${Number(month.slice(5, 7))}월`;
+const HIDDEN_CONTROLS = new Set(["mapped_weekend_days", "mapped_capacity_days_log"]);
+async function loadJson(url, signal) {
+  const response = await fetch(url, { signal, cache: "no-store" });
+  if (!response.ok) throw new Error("예측 데이터를 불러오지 못했습니다.");
+  return response.json();
 }
 
 export default function AdminForecast() {
-  const { t } = useTranslation();
-  const [month, setMonth] = useAnalysisFilter("month");
   const [country, setCountry] = useAnalysisFilter("country");
-  const [horizon, setHorizon] = useState(1);
-  const [conditions, setConditions] = useState([0,0,0]);
+  const [districtFilter, setDistrict] = useAnalysisFilter("district");
   const [combined, setCombined] = useState(false);
+  const [allDistricts, setAllDistricts] = useState(false);
+  const [config, setConfig] = useState(null);
+  const [bundle, setBundle] = useState(null);
+  const [error, setError] = useState(null);
+  const [conditionEdits, setConditionEdits] = useState({});
+  const viewConfig = withCityDistrict(config);
+  const district = allDistricts ? "all" : config?.districts[districtFilter] ? districtFilter : "26350";
+  const selectDistrict = value => { setAllDistricts(value === "all"); if (value !== "all") setDistrict(value); };
+  const origin = config?.origin_month ?? "";
   const selected = combined ? COUNTRIES[4] : COUNTRIES.find(item => item.code === country) ?? COUNTRIES[0];
-  const selectCountry = (item) => { setCombined(item.code === "all"); if (item.code !== "all") setCountry(item.code); };
+  const selectCountry = item => { setCombined(item.code === "all"); if (item.code !== "all") setCountry(item.code); };
+  const conditions = getConditionValues(viewConfig, district, origin, conditionEdits);
+  const baselineConditions = viewConfig?.districts[district]?.months[origin];
+  const activeBundle = bundle?.district_code === district && bundle.origin_month === origin ? bundle : null;
+  const markets = activeBundle && conditions ? district === "all" ? aggregateMarkets(activeBundle.districts, config, conditions) : predictMarkets(activeBundle, conditions, config.controls) : null;
+  const market = markets?.[selected.code];
+  const districtName = viewConfig?.districts[district]?.name ?? "";
+  const errorText = error && (!error.district || error.district === district) ? error.message : "";
+
+  useEffect(() => {
+    const controller = new AbortController();
+    loadJson("/data/forecast/config.json", controller.signal)
+      .then(data => {
+        if (!data.origin_month || !Array.isArray(data.controls) || data.controls.filter(control => control.inference !== false).length !== 7 || !data.districts) throw new Error("예측 기준 자료를 확인해 주세요.");
+        if (!controller.signal.aborted) setConfig(data);
+      })
+      .catch(cause => { if (!controller.signal.aborted) setError({ message: cause.message }); });
+    return () => controller.abort();
+  }, []);
+
+  useEffect(() => {
+    if (!config) return;
+    const controller = new AbortController();
+    const codes = district === "all" ? Object.keys(config.districts) : [district];
+    Promise.all(codes.map(code => loadJson(config.districts[code].asset, controller.signal).then(data => {
+      if (data.origin_month !== config.origin_month || data.district_code !== code || !COUNTRIES.every(item => data.countries?.[item.code]?.forecasts?.length === 3)) throw new Error("모델과 예측 기준이 일치하지 않습니다.");
+      return data;
+    })))
+      .then(results => {
+        const data = district === "all" ? { district_code: "all", origin_month: config.origin_month, districts: results } : results[0];
+        if (!controller.signal.aborted) { setBundle(data); setError(null); }
+      })
+      .catch(cause => { if (!controller.signal.aborted) setError({ district, message: cause.message }); });
+    return () => controller.abort();
+  }, [config, district]);
+
+  const editCondition = (field, value) => setConditionEdits(previous => {
+    const values = getConditionValues(viewConfig, district, origin, previous);
+    if (!values) return previous;
+    return { ...previous, [conditionKey(district, origin)]: updateConditionValues(values, field, value) };
+  });
+  const resetConditions = () => setConditionEdits(previous => {
+    const next = { ...previous };
+    delete next[conditionKey(district, origin)];
+    return next;
+  });
 
   return <article className="forecast-page">
-    <header className="forecast-page__heading"><div><span>{t("관광 정책 지원")}</span><h1>{t("관광객 수 예측 시뮬레이션")}</h1></div><span className="forecast-page__preview">{t("화면 미리보기")}</span></header>
+    <header className="forecast-page__heading"><div><span>관광 정책 지원</span><h1>관광객 수 예측 시뮬레이션</h1></div></header>
     <div className="forecast-page__layout">
-      <aside className="forecast-conditions" aria-label={t("예측 조건")}>
+      <aside className="forecast-conditions" aria-label="예측 조건">
         <section className="forecast-conditions__scope">
-          <h2>{t("예측 기준")}</h2>
-          <label>{t("예측 모델")}<select value={selected.code} onChange={event => selectCountry(COUNTRIES.find(item => item.code === event.target.value))}>{COUNTRIES.map(item => <option key={item.code} value={item.code}>{item.code === "all" ? t("전체 국가 모델") : t("modelName", { name: t(item.name) })}</option>)}</select></label>
-          <label>{t("기준월")}<input type="month" value={month} onChange={event => setMonth(event.target.value)} /></label>
-          <fieldset><legend>{t("예측 시점")}</legend><div className="forecast-conditions__horizons">{[1,2,3].map(value => <button type="button" key={value} aria-pressed={horizon === value} onClick={() => setHorizon(value)}>{t("horizonMonths", { count: value })}</button>)}</div></fieldset>
+          <h2>예측 기준</h2>
+          <label>국가<select value={selected.code} onChange={event => selectCountry(COUNTRIES.find(item => item.code === event.target.value))}>{COUNTRIES.map(item => <option key={item.code} value={item.code}>{item.name}</option>)}</select></label>
+          <label>구군<select value={config ? district : ""} onChange={event => selectDistrict(event.target.value)} disabled={!config}>
+            {config ? <><option value="all">전체</option>{Object.entries(config.districts).map(([code, item]) => <option key={code} value={code}>{item.name}</option>)}</> : <option value="">불러오는 중…</option>}
+          </select></label>
         </section>
         <section className="forecast-conditions__adjust">
-          <div className="forecast-conditions__title"><h2>{t("조절 조건")}</h2><button type="button" onClick={() => setConditions([0,0,0])}>{t("초기화")}</button></div>
-          {CONDITIONS.map((name,index) => <div className="forecast-condition" key={name}>
-            <label htmlFor={`forecast-condition-${index}`}>{t(name)}<output>+{conditions[index]}<small>{t("건")}</small></output></label>
-            <input id={`forecast-condition-${index}`} type="range" min="0" max="10" step="1" value={conditions[index]} onChange={event => setConditions(previous => previous.map((value,i) => i === index ? Number(event.target.value) : value))} />
-            <div className="forecast-condition__scale"><span>{t("현재 유지")}</span><span>+10 {t("건")}</span></div>
-          </div>)}
+          <div className="forecast-conditions__title"><h2>조절 조건</h2><button type="button" onClick={resetConditions} disabled={!conditions}>초기화</button></div>
+          {conditions && config.controls.filter(control => control.inference !== false && !HIDDEN_CONTROLS.has(control.key)).map(control => {
+            const value = conditions[control.key], baseline = baselineConditions[control.key];
+            const difference = value - baseline;
+            const maximum = Math.max(10, value, baseline, viewConfig.districts[district].observed_maxima[control.key] ?? 0);
+            return <div className="forecast-condition" key={control.key}>
+              <label htmlFor={`forecast-condition-${control.key}`}><span>{control.label}</span><span className="forecast-condition__value">
+                <input id={`forecast-condition-${control.key}`} type="number" min="0" step="1" value={value} onChange={event => editCondition(control.key, event.target.value)} /><small>{control.unit}</small>
+              </span></label>
+              <input type="range" aria-label={`${control.label} 조절`} min="0" max={maximum} step="1" value={value} onChange={event => editCondition(control.key, event.target.value)} />
+              <div className="forecast-condition__scale"><span>기준 {formatNumber(baseline)} {control.unit}</span><output>{difference > 0 ? "+" : ""}{formatNumber(difference)} {control.unit}</output></div>
+            </div>;
+          })}
         </section>
-        <section className="forecast-conditions__fixed">
-          <h2><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><rect x="4" y="8" width="12" height="9" rx="2" /><path d="M6.5 8V5a3.5 3.5 0 017 0v3M10 11v3" /></svg>{t("기준값 유지")}</h2>
-          <p>{t("성별·연령 구성, 기존 방문 추세와 소비 특성은 기준 자료를 사용합니다.")}</p>
-        </section>
-        <button className="forecast-conditions__run" type="button" disabled><TrendIcon />{t("예측 준비 중")}</button>
       </aside>
       <div className="forecast-results">
-        <div className="forecast-results__heading"><h2>{t("예측 결과")}</h2><span>{selected.code === "all" ? t("전체 국가 모델") : t("modelName", { name: t(selected.name) })} · {t("horizonMonths", { count: horizon })}</span></div>
-        <div className="forecast-results__countries" aria-label={t("국가별 예측 결과")}>
-          {COUNTRIES.map(item => <button type="button" key={item.code} aria-pressed={selected.code === item.code} onClick={() => selectCountry(item)}>
-            <span>{t(item.name)}{item.code === "all" && <small>{t("전체 국가")}</small>}</span><strong>—<small>{t("명")}</small></strong><span className="forecast-results__change">{t("기준 대비 —")}</span>
-          </button>)}
-        </div>
+        {errorText && <p role="alert" className="forecast-results__error">{errorText}</p>}
+        {!markets && !errorText && <p role="status">예측 모델을 불러오는 중…</p>}
         <section className="forecast-comparison" aria-labelledby="forecast-comparison-title">
-          <div className="forecast-comparison__heading"><h2 id="forecast-comparison-title">{selected.name} 관광객 수 비교</h2><div className="forecast-comparison__legend"><span><i />{t("기준 예측")}</span><span><i />{t("조건 변경 후")}</span></div></div>
-          <div className="forecast-comparison__plot">
-            <span className="forecast-comparison__unit">관광객 수 (명)</span>
-            <div className="forecast-comparison__grid" aria-hidden="true">{[0,1,2,3,4].map(value => <i key={value} />)}</div>
-            <div className="forecast-comparison__empty"><span><TrendIcon /></span><strong>조건에 따른 관광객 수를 비교합니다</strong><p>예측 결과가 준비되면 그래프가 표시됩니다.</p></div>
-            <div className="forecast-comparison__axis"><span>{t("기준월")}</span><span>1개월 뒤</span><span>2개월 뒤</span><span>3개월 뒤</span></div>
+          <div className="forecast-comparison__heading"><h2 id="forecast-comparison-title">{selected.name} · {districtName} 관광객 수 추이 및 예측</h2>
+            <div className="forecast-comparison__legend"><span className="forecast-legend__actual"><i />실제</span><span><i />기준 예측</span><span><i />조건 변경 후</span></div>
           </div>
+          {market && <ForecastChart market={market} title={`${selected.name} · ${districtName} 관광객 수`} origin={origin} />}
         </section>
-        <section className="forecast-details" aria-labelledby="forecast-details-title">
-          <h2 id="forecast-details-title">{t("국가별 예측 비교")}</h2>
-          <div className="forecast-details__scroll"><table><thead><tr><th scope="col">{t("국가")}</th><th scope="col">{t("기준 예측")}</th><th scope="col">{t("조건 변경 후")}</th><th scope="col">{t("예상 변화")}</th></tr></thead><tbody>{COUNTRIES.map(item => <tr key={item.code}><th scope="row">{t(item.name)}</th><td>—</td><td>—</td><td>—</td></tr>)}</tbody></table></div>
+        <section className="forecast-importance" aria-labelledby="forecast-importance-title">
+          <div className="forecast-importance__heading"><h2 id="forecast-importance-title" title={allDistricts ? "구군별 모델 중요도를 해당 국가·예측월의 기준 예측 방문객 수로 가중평균합니다." : undefined}>예측 변수 중요도 TOP 5{allDistricts ? " · 구군 모델 종합" : ""}</h2></div>
+          <div className="forecast-importance__cards">
+            {market?.forecasts.map(row => <article className="forecast-importance__card" key={row.horizon}>
+              <header><h3>{row.horizon}개월 후</h3><span>{formatMonth(row.month)}</span></header>
+              {row.importance?.length ? <ol>{row.importance.slice(0, 5).map((item, index) => <li key={item.feature}>
+                <div className="forecast-importance__label"><span className="forecast-importance__rank">{index + 1}</span><span>{item.label}</span><strong>{(item.importance * 100).toFixed(1)}<small>%</small></strong></div>
+                <div className="forecast-importance__track" aria-hidden="true"><span style={{ width: `${item.importance * 100}%` }} /></div>
+              </li>)}</ol> : <p>변수 중요도 자료가 없습니다.</p>}
+            </article>)}
+          </div>
         </section>
       </div>
     </div>

@@ -1,0 +1,42 @@
+[
+  {
+    "month": "202601",
+    "district_code": "26320",
+    "returned_nationalities": 24,
+    "official_total": 13162.0,
+    "nationality_sum": 13163.0,
+    "difference": 1.0
+  },
+  {
+    "month": "202606",
+    "district_code": "26320",
+    "returned_nationalities": 24,
+    "official_total": 27195.0,
+    "nationality_sum": 27196.0,
+    "difference": 1.0
+  },
+  {
+    "month": "202602",
+    "district_code": "26320",
+    "returned_nationalities": 25,
+    "official_total": 13930.0,
+    "nationality_sum": 13929.0,
+    "difference": -1.0
+  },
+  {
+    "month": "202501",
+    "district_code": "26320",
+    "returned_nationalities": 23,
+    "official_total": 13987.0,
+    "nationality_sum": 13988.0,
+    "difference": 1.0
+  },
+  {
+    "month": "202501",
+    "district_code": "26470",
+    "returned_nationalities": 24,
+    "official_total": 21982.0,
+    "nationality_sum": 21982.0,
+    "difference": 0.0
+  }
+]
