@@ -6,14 +6,9 @@ export const faqCategories = [
     title: "주요 질문",
   },
   {
-    id: "outside",
-    label: "타 지역 창업 예정자",
-    title: "타 지역에서 부산으로 창업하려는 소상공인",
-  },
-  {
-    id: "local",
-    label: "부산 거주 창업 예정자",
-    title: "부산에 거주하며 창업하려는 소상공인",
+    id: "policy",
+    label: "부산시 관계자",
+    title: "부산시 관계자",
   },
   {
     id: "business",
@@ -29,14 +24,55 @@ export const faqCategories = [
 
 // 주요 질문은 기존 항목의 ID를 참조해 질문·답변을 함께 사용합니다.
 export const featuredFaqIds = [
-  "outside-01",
-  "outside-03",
+  "policy-01",
+  "policy-03",
   "business-02",
   "business-06",
   "visitor-04",
 ];
 
 export const faqItems = [
+  {
+    id: "policy-01",
+    category: "policy",
+    question: "부산의 외국인 방문·소비 현황은 어디에서 확인하나요?",
+    answer:
+      "‘부산 관광 한눈에’에서 조회 기간을 선택해 방문 규모, 월별 추이, 구·군별 현황과 업종별 카드 소비를 확인하세요. 국가별 차이는 ‘국가별 관광’에서 살펴볼 수 있습니다. 현재 방문·소비 수치는 예시 자료이므로 실제 정책 판단에 사용하기 전 자료 상태와 출처를 확인해 주세요.",
+    published: false,
+  },
+  {
+    id: "policy-02",
+    category: "policy",
+    question: "어느 구·군에 외국인 방문과 소비가 집중되는지 어떻게 비교하나요?",
+    answer:
+      "‘부산 관광 한눈에 → 지역별 현황’에서 같은 기준월의 방문객과 카드 소비액을 번갈아 비교하세요. 방문객이 많은 지역과 소비액이 큰 지역은 다를 수 있습니다. 구·군별 방문에는 중복이 포함될 수 있으므로 합계를 서로 다른 방문자의 수로 해석하지 마세요. 지역 지표만으로 정책 효과나 예산 배분 순위를 확정할 수는 없습니다.",
+    published: true,
+  },
+  {
+    id: "policy-03",
+    category: "policy",
+    question: "국가별 관광객 유치·홍보 대상을 검토하려면 무엇을 보나요?",
+    answer:
+      "‘국가별 관광 → 국가 비교’에서 같은 기준월의 방문 규모와 소비 수준을 비교하고, ‘국가별 상세’와 ‘계절성’에서 소비 업종과 월별 방문 패턴을 함께 살펴보세요. 시장 규모만으로 홍보 대상을 결정하기보다 사업 목적, 항공 접근성, 기존 홍보 실적 등 별도 자료도 검토하는 것이 좋습니다.",
+    published: true,
+  },
+  {
+    id: "policy-04",
+    category: "policy",
+    question: "관광수요 전망을 행사·관광정책 계획에 어떻게 참고하나요?",
+    answer:
+      "‘관광수요 전망’에서 예측 기준월, 대상 월, 예측값과 80%·95% 범위를 함께 확인해 준비 규모와 시기를 검토하세요. 현재 M1은 전년 같은 달 방문객 수를 사용하는 기준 예측입니다. 특정 행사로 인한 방문객 증가나 정책 효과를 예측한 값은 아니며, 행사 일정·예약·현장 운영 자료와 함께 참고해야 합니다.",
+    published: true,
+  },
+  {
+    id: "policy-05",
+    category: "policy",
+    question:
+      "정책 보고서에 활용하기 전 데이터의 출처와 기준은 어디에서 확인하나요?",
+    answer:
+      "푸터의 ‘데이터 출처·기준’과 각 화면의 자료 기준월·단위·집계 설명을 확인하세요. 보고서에는 조회 기간, 국가·지역 범위, 출처와 예시 자료 여부를 함께 적어 주세요. 현재 방문·소비 예시 수치를 실제 관광 통계로 인용하면 안 되며, 행사 일정과 예측 자료도 각각의 기준과 갱신 상태를 확인해야 합니다.",
+    published: true,
+  },
   {
     id: "common-01",
     category: "common",
@@ -154,10 +190,10 @@ export const faqItems = [
     id: "outside-01",
     category: "outside",
     question:
-      "부산을 잘 모르는데 외국인 대상 창업을 검토하려면 어떤 메뉴부터 보나요?",
+      "부산을 정말 잘 모르는데 외국인 대상 창업을 검토하려면 어떤 메뉴부터 보나요?",
     answer:
       "‘부산 관광 한눈에’에서 지역·업종별 구성을 보고 ‘국가별 관광’에서 방문 규모와 소비 특성을 살펴보세요. ",
-    published: true,
+    published: false,
   },
   {
     id: "outside-02",
@@ -173,7 +209,7 @@ export const faqItems = [
     question: "방문객이 가장 많은 구·군을 창업 입지로 선택해도 되나요?",
     answer:
       "구·군의 관광 지표만으로 특정 점포의 입지 적합성이나 매출을 판단할 수는 없습니다. 실제 자료 확인과 함께 임대료·경쟁 점포·접근성·현장 유동 등을 별도로 검토해야 합니다.",
-    published: true,
+    published: false,
   },
   {
     id: "outside-04",
@@ -181,7 +217,7 @@ export const faqItems = [
     question: "음식점·카페·소매점·숙박업을 검토할 때 어떤 소비 지표를 보나요?",
     answer:
       "업종별 카드 소비 비중과 월별 흐름, 국가별 소비 업종 구성을 함께 살펴보세요. 사이트의 업종 분류가 개별 사업 업종과 일치하는지 확인해야 하며, 소비 비중을 개별 점포의 예상 매출로 환산하지 마세요.",
-    published: true,
+    published: false,
   },
   {
     id: "outside-05",
@@ -197,7 +233,7 @@ export const faqItems = [
     question: "개업 시기를 검토할 때 월별 흐름과 계절성을 어떻게 함께 보나요?",
     answer:
       "월별 방문 추이와 국가별 계절성에서 반복적으로 나타나는 패턴을 비교해 보세요. 현재 예시 자료의 패턴을 실제 성수기로 확정하지 말고, 실제 통계와 준비 기간·운영 여건을 함께 검토해 주세요.",
-    published: true,
+    published: false,
   },
   {
     id: "outside-07",
@@ -246,7 +282,7 @@ export const faqItems = [
     question: "익숙한 생활권과 관광객이 많은 다른 구·군은 어떻게 비교하나요?",
     answer:
       "동일 기준월의 지역별 방문·소비 지표를 참고하되, 익숙한 고객층과 임대료·접근성·경쟁 점포를 별도로 비교해 주세요. 현재 자료만으로 어느 지역의 창업 성공 가능성이 높은지 판단할 수 없습니다.",
-    published: true,
+    published: false,
   },
   {
     id: "local-04",
@@ -254,7 +290,7 @@ export const faqItems = [
     question: "같은 구 안의 역세권·골목·상권별 방문 수요도 볼 수 있나요?",
     answer:
       "현재 확인한 화면의 지역 비교는 구·군 단위이며, 구·군 지도도 준비 중으로 표시됩니다. 역세권·골목·점포 주변의 상세 수요를 보여주는 기능은 확인되지 않았습니다.",
-    published: true,
+    published: false,
   },
   {
     id: "local-05",
@@ -270,7 +306,7 @@ export const faqItems = [
     question: "구상 중인 업종의 외국인 카드 소비 비중은 어디에서 보나요?",
     answer:
       "‘업종별 소비’에서 제공되는 업종의 비중과 월별 추이를 확인해 보세요. 예를 들어 음식점과 카페가 상위 분류로 함께 집계될 수 있으므로 내 업종에 해당하는 분류 범위를 확인해 주세요.",
-    published: true,
+    published: false,
   },
   {
     id: "local-07",
@@ -278,7 +314,7 @@ export const faqItems = [
     question: "관심 국가의 방문자는 어느 구·군을 주로 방문하나요?",
     answer:
       "‘국가별 상세’의 ‘주요 방문 구·군’을 확인해 보세요. 한 사람이 여러 지역을 방문할 수 있으므로 구·군별 수치를 합쳐 서로 다른 사람의 수로 해석하지 마세요.",
-    published: true,
+    published: false,
   },
   {
     id: "local-08",
@@ -287,7 +323,7 @@ export const faqItems = [
       "개업 목표 시기와 준비 기간을 정할 때 계절성을 어떻게 참고하나요?",
     answer:
       "관심 국가의 월별 방문 패턴을 살펴보고 준비·시험 운영에 필요한 기간을 함께 고려해 보세요. 성수기에 개업하는 것이 항상 유리하다고 단정하거나 예시 자료로 일정을 확정하지 마세요.",
-    published: true,
+    published: false,
   },
   {
     id: "local-09",
@@ -295,7 +331,7 @@ export const faqItems = [
     question: "주변 행사 일정을 개업 행사나 홍보 계획에 참고할 수 있나요?",
     answer:
       "달력의 행사 기간과 공식 장소를 확인해 후보 지역과의 관련성을 검토해 보세요. 지역명만으로 가까운 행사라고 가정하지 말고 실제 장소·동선·참가 대상도 확인해 주세요.",
-    published: true,
+    published: false,
   },
   {
     id: "local-10",
@@ -303,7 +339,7 @@ export const faqItems = [
     question: "방문객 수와 1인당 소비액을 창업 검토에 어떻게 함께 활용하나요?",
     answer:
       "방문객 수는 방문 규모를, 1인당 소비액은 사이트의 집계 기준으로 계산한 평균 수준을 보여줍니다. 두 지표를 함께 읽되 개별 고객의 여행예산이나 점포의 객단가·매출로 해석하지 마세요.",
-    published: true,
+    published: false,
   },
   {
     id: "business-01",
@@ -380,7 +416,7 @@ export const faqItems = [
       "부산을 처음 방문하는데 이 사이트에서 어떤 정보를 얻을 수 있나요?",
     answer:
       "부산 행사 일정과 외국인 방문·소비 지표를 확인할 수 있습니다. 현재 방문객·소비 수치는 예시 자료이며 여행 예약이나 개인 맞춤 일정 전체를 제공하는 서비스로 안내되어 있지는 않습니다.",
-    published: true,
+    published: false,
   },
   {
     id: "visitor-02",
