@@ -3,7 +3,10 @@ import DistrictSpendChart from "./DistrictSpendChart.jsx";
 import IndustrySpendSummary from "./IndustrySpendSummary.jsx";
 import MonthlyVisitorChart from "./MonthlyVisitorChart.jsx";
 import { useDashboardData } from "./useDashboardData.js";
+import { lazy, Suspense } from "react";
 import "./dashboard.css";
+
+const HomeCharacter = lazy(() => import("./HomeCharacter.jsx"));
 
 export default function Home() {
   const dashboard = useDashboardData();
@@ -30,6 +33,11 @@ export default function Home() {
           <MonthlyVisitorChart data={dashboard} />
           <DistrictSpendChart data={dashboard.districtSpend} month={dashboard.latestMonth} loading={dashboard.loading} />
         </div>
+      </div>
+      <div className="dashboard-home__character">
+        <Suspense fallback={<div className="home-character__loading" role="status">캐릭터를 불러오는 중입니다.</div>}>
+          <HomeCharacter />
+        </Suspense>
       </div>
     </div>
   );

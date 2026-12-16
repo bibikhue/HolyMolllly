@@ -1,0 +1,23 @@
+.home-character {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  min-width: 0;
+  align-items: center;
+  width: 100%;
+}
+.home-character__stage {
+  width: min(100%, 210px);
+  height: 180px;
+  overflow: hidden;
+  cursor: grab;
+}
+.home-character__stage:active { cursor: grabbing; }
+.home-character__loading { color: #64788b; font-size: 12px; text-align: center; }
+@media (max-width: 800px) {
+  .home-character__stage { height: 160px; }
+}
+@media print {
+  .dashboard-home { padding-bottom: 40px; }
+  .dashboard-home__character { display: none; }
+}

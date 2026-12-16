@@ -4,6 +4,7 @@ main:has(.dashboard-home) {
   background: #f3f6fa;
 }
 .dashboard-home {
+  position: relative;
   display: flex;
   flex-direction: column;
   flex: 1 0 auto;
@@ -12,6 +13,20 @@ main:has(.dashboard-home) {
   padding: 28px 0 40px;
   background: transparent;
   color: #17334d;
+}
+.dashboard-home__character {
+  position: absolute;
+  bottom: 4px;
+  right: calc(100% + 8px);
+  width: min(180px, calc((100vw - 100%) / 2 - 16px));
+}
+.dashboard-home__character .home-character__stage {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 3;
+}
+@media (max-width: 1479px) {
+  .dashboard-home__character { display: none; }
 }
 .dashboard-home__intro {
   display: block;
